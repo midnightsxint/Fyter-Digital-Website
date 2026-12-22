@@ -173,6 +173,33 @@ export function ProcurementPage() {
         </div>
       </SectionRule>
 
+      <SectionRule className="bg-[var(--paper)]">
+        <div className="container-fyter grid gap-10 md:grid-cols-2">
+          <div className="space-y-4 print-break-inside-avoid">
+            <FigureCaption figure="Plan" label="Illustrative schedule" />
+            <h2 className="section-heading">What staff would review.</h2>
+            <p>For a small migration, the agency and project lead could use these checkpoints. Document volume, approvals and integrations determine the actual schedule.</p>
+            <ol className="divide-y divide-[var(--hairline)]">
+              {[
+                ['Weeks 1–2','Inventory pages and documents, identify owners and agree on resident tasks.'],
+                ['Weeks 3–4','Approve navigation, CMS roles, prototype templates and redirect map.'],
+                ['Weeks 5–7','Migrate approved content and test search, keyboard access, forms and priority PDFs.'],
+                ['Week 8','Train editors, rehearse restore and rollback, then obtain agency acceptance before launch.'],
+              ].map(([week,detail])=><li key={week} className="grid grid-cols-[6rem_1fr] gap-3 py-3 text-sm"><strong>{week}</strong>{detail}</li>)}
+            </ol>
+          </div>
+          <div className="space-y-4">
+            <FigureCaption figure="Scope" label="Demonstration and options" />
+            <h2 className="section-heading">What you can verify today.</h2>
+            <p>In the fictional town directory, search for “sidewalk” and follow the notice to the agenda and meeting minutes. Review the resident path before specifying your own document library.</p>
+            <Link className="inline-link" to="/demo/municipal?q=sidewalk">Try the records search</Link>
+            <p>Emergency alerts, translated content, calendars, payments, service requests and GIS connections would require agency approval, vendor access and separate testing.</p>
+            <p>Ask your accessibility lead to confirm applicable ADA Title II obligations and exceptions. Our internal WCAG 2.2 AA target is an engineering goal. Include keyboard, assistive technology and document remediation checks in acceptance.</p>
+            <a href="https://www.ada.gov/resources/2024-03-08-web-rule/" className="inline-link">U.S. Department of Justice guidance on the web rule</a>
+          </div>
+        </div>
+      </SectionRule>
+
       {/* Project controls & Technical approach */}
       <SectionRule id="project-controls" className="bg-[var(--wash)] text-[var(--text)]">
         <div className="container-fyter grid grid-cols-1 gap-8 md:grid-cols-2">

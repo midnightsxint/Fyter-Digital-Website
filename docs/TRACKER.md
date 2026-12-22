@@ -15,3 +15,4 @@ Each numbered entry corresponds to a branch commit. Use git log --stat for the e
 11. Dockerfile, workflow, monitor, README, owner and deployment guides added. Non-root container ran offline. Probe passed and detected a simulated config mismatch. No hosting, live monitoring, DNS or production authorized. Next evidence-based evaluation.
 
 11a. scripts/check-restart.mjs exercised production HTTP to SQLite to synthetic fetch across an actual process restart. One dispatch and identical receipts passed. Added to quality workflow. No external delivery tested.
+12. FINAL_EVALUATION.md totals 75/100 across all 12 weighted rows. Original AI Studio categories unavailable, separate provisional grouping labeled. Approval withheld. Next owner decisions are the destination, sandbox and durable host. See OWNER_GUIDE and DEPLOYMENT.

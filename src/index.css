@@ -1263,3 +1263,22 @@ html[data-theme="civic-paper"] .on-dark a.inline-link-dark {color:#124ab6!import
   .masthead img {max-width:100px}
   .masthead .header-call {padding-inline:4px}
 }
+
+/* Keep optional controls out of the reading and form area on phones and short screens. */
+.studio-dock {padding-bottom: max(1rem, env(safe-area-inset-bottom))}
+.studio-dock button {min-height: 44px}
+@media (min-width: 1280px) and (min-height: 720px) {
+  .studio-dock {position: fixed; bottom: 1rem; right: 1rem; padding: 0; background: transparent}
+}
+@media (max-width: 639px) {
+  .hero-actions > :is(a,button) {width:100%;justify-content:center;text-align:center}
+  .page-display {font-size:clamp(1.875rem,8.7vw,2.75rem);line-height:1.1;overflow-wrap:anywhere}
+  .page-display + p {font-size:1.025rem;line-height:1.55}
+  main form :is(input:not([type=checkbox],[type=radio]),textarea,select) {font-size:1rem;min-height:46px}
+  main form :is(input,select,textarea) {scroll-margin-top:1rem}
+  main form [role=status] {overflow-wrap:anywhere}
+  .division-links {justify-content:space-between;column-gap:.45rem}
+  .division-links a {font-size:clamp(.76rem,3.55vw,.9rem)}
+  .header-call {min-width:44px;text-align:center}
+}
+.reveal-block:focus-within {opacity:1;transform:none;transition:none}

@@ -19,6 +19,7 @@ export const COMPANY = {
     alt: 'FYTER Digital logo',
   },
   // Explicitly unprovided values — replace null with verified details before launch.
+  founderPortrait: null as { src: string; alt: string } | null,
   streetAddress: null as string | null,
   mapPin: null as string | null,
   phone,

@@ -199,7 +199,7 @@ export function DarkPageHero({
                   {description}
                 </p>
               )}
-              {actions && <div className="flex flex-wrap gap-3 pt-2">{actions}</div>}
+              {actions && <div className="hero-actions flex flex-wrap items-center gap-3 pt-2">{actions}</div>}
               {footnote && <div className="pt-2">{footnote}</div>}
               {children}
             </div>
@@ -214,7 +214,7 @@ export function DarkPageHero({
                 {description}
               </p>
             )}
-            {actions && <div className="flex flex-wrap gap-3 pt-2">{actions}</div>}
+            {actions && <div className="hero-actions flex flex-wrap items-center gap-3 pt-2">{actions}</div>}
             {footnote && <div className="pt-2">{footnote}</div>}
             {children}
           </div>

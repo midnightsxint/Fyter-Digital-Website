@@ -130,12 +130,15 @@ export function AboutPage() {
         <div className="container-fyter space-y-12">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center border border-[var(--hairline)] bg-[var(--wash)] rounded-xl p-6 md:p-8">
             <div className="lg:col-span-3 flex items-center justify-center">
-              <div
+              {COMPANY.founderPortrait ? (
+                <img {...COMPANY.founderPortrait} loading="lazy" width={256} height={256}
+                  className="h-28 w-28 sm:h-32 sm:w-32 rounded-xl object-cover" />
+              ) : <div
                 aria-hidden="true"
                 className="flex h-28 w-28 sm:h-32 sm:w-32 items-center justify-center rounded-xl border border-[#2b4d7c] bg-[#040d1a] text-3xl font-bold tracking-tight text-white shadow-inner"
               >
                 MB
-              </div>
+              </div>}
             </div>
             <div className="lg:col-span-9 space-y-3">
               <FigureCaption figure="Leadership" label="Direct accountability" />

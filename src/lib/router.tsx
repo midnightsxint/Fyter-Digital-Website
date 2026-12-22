@@ -65,7 +65,8 @@ export function RouterProvider({ initialPath, children }: RouterProviderProps) {
   // The static HTML uses the path only. Apply query presets after hydration.
   useEffect(() => {
     if (initialPath && typeof window !== 'undefined') {
-      setLocation(parseHref(window.location.pathname + window.location.search + window.location.hash));
+      const current = window.location.pathname + window.location.search + window.location.hash;
+      if (current !== initialPath) setLocation(parseHref(current));
     }
     const click = (e: MouseEvent) => {
       const a = e.target instanceof Element ? e.target.closest('a') : null;

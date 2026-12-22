@@ -31,6 +31,13 @@ export interface ApprovedProject {
   casePath: string;
   desktopCaptureAlt: string;
   mobileCaptureAlt: string;
+  publication?: {
+    status: 'active' | 'historical' | 'pilot' | 'internal';
+    scope: string;
+    services: string[];
+    captures: { src: string; alt: string; width: number; height: number; date: string }[];
+    testimonial?: {quote: string; attribution: string; approvedOn: string};
+  };
   verifiedOutcome: { statement: string; date: string } | null;
   approvedExternalLink: string | null;
 }

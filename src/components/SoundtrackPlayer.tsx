@@ -316,6 +316,7 @@ export function SoundtrackPlayer() {
   // Close/minimize drawer on Escape and return focus to toggle trigger
   useEffect(() => {
     if (!isOpen) return;
+    panelWrapperRef.current?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsOpen(false);
@@ -437,7 +438,7 @@ export function SoundtrackPlayer() {
           aria-hidden={!isOpen}
           className={
             isOpen
-              ? 'fixed bottom-[72px] right-3 sm:absolute sm:bottom-[56px] sm:right-0 w-[340px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#2c5286] bg-[#040d1a]/96 backdrop-blur-xl text-white shadow-[0_24px_60px_-18px_rgba(0,0,0,0.88),0_0_0_1px_rgba(102,163,255,0.18)] overflow-hidden'
+              ? 'fixed bottom-[76px] right-3 max-h-[calc(100dvh-6rem)] overflow-y-auto w-[340px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#2c5286] bg-[#040d1a]/96 backdrop-blur-xl text-white shadow-[0_24px_60px_-18px_rgba(0,0,0,0.88),0_0_0_1px_rgba(102,163,255,0.18)]'
               : 'pointer-events-none fixed bottom-0 right-0 z-[-1] h-[200px] w-[200px] overflow-hidden opacity-[0.001]'
           }
         >
@@ -593,7 +594,7 @@ export function SoundtrackPlayer() {
               : `Open soundtrack player — ${activeTrack.title}`
             : 'Play FYTER Digital soundtrack'
         }
-        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2.5 rounded-full border border-[#345d96] bg-[#040d1a]/92 backdrop-blur-md px-0 sm:px-4 py-2 text-sm font-semibold text-white shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85),0_0_0_1px_rgba(102,163,255,0.2)] transition-all hover:border-[#66a3ff] hover:bg-[#091c36] cursor-pointer"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2.5 rounded-full border border-[#345d96] bg-[#040d1a]/92 backdrop-blur-md px-3 sm:px-4 py-2 text-sm font-semibold text-white shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85),0_0_0_1px_rgba(102,163,255,0.2)] transition-all hover:border-[#66a3ff] hover:bg-[#091c36] cursor-pointer"
       >
         {hasActivated && isPlaying && !isMuted ? (
           <span className="eq-bars" aria-hidden="true">
@@ -604,7 +605,7 @@ export function SoundtrackPlayer() {
         ) : (
           <Music2 size={16} aria-hidden="true" className="text-[#66a3ff] shrink-0" />
         )}
-        <span className="hidden sm:inline max-w-[160px] truncate text-xs sm:text-sm">
+        <span className="inline max-w-[108px] sm:max-w-[160px] truncate text-xs sm:text-sm">
           {hasActivated ? activeTrack.title : 'Soundtrack'}
         </span>
       </button>

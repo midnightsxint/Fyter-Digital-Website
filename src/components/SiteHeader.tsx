@@ -453,7 +453,7 @@ export function SiteHeader() {
         <nav
           id={mobileMenuId}
           aria-label="Mobile navigation"
-          className="lg:hidden border-t border-[var(--ink-border)] bg-[var(--ink)] max-h-[82vh] overflow-y-auto"
+          className="lg:hidden border-t border-[var(--ink-border)] bg-[var(--ink)] max-h-[calc(100dvh-4.6rem)] overscroll-contain overflow-y-auto"
         >
           <div className="container-fyter py-6 space-y-6">
             <div className="space-y-3">
@@ -474,8 +474,9 @@ export function SiteHeader() {
                         playToggle(0);
                         triggerHaptic('select');
                         setMobileOpen(false);
+                        mobileBtnRef.current?.focus();
                       }}
-                      className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-semibold cursor-pointer ${
+                      className={`flex min-h-[44px] items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-semibold cursor-pointer ${
                         active
                           ? 'border-[#60a5fa] bg-[#102b54] text-white'
                           : 'border-[var(--ink-border)] bg-[var(--obsidian)]/60 text-[#d4e3f6]'

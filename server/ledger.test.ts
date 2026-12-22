@@ -203,37 +203,68 @@ import { planHighLevel } from './highlevel';
 
 test('HighLevel plan separates routing, request keys, attribution, procurement dates and transactional messaging', () => {
   const mapping = {
-    locationId:'sandbox',
-    routes:Object.fromEntries(['commercial','government','enterprise','general','audit'].map(q=>[q,{pipelineId:q,stageId:'new',ownerId:q+'-owner'}])),
-    fields:{requestId:'reference',campaign:'campaign',page:'page',intent:'intent',rfp:'rfp',deadline:'deadline',timezone:'zone',followUp:'followUp'},
+    locationId: 'sandbox',
+    routes: Object.fromEntries(
+      ['commercial', 'government', 'enterprise', 'general', 'audit'].map((q) => [
+        q,
+        { pipelineId: q, stageId: 'new', ownerId: q + '-owner' },
+      ]),
+    ),
+    fields: {
+      requestId: 'reference',
+      campaign: 'campaign',
+      page: 'page',
+      intent: 'intent',
+      rfp: 'rfp',
+      deadline: 'deadline',
+      timezone: 'zone',
+      followUp: 'followUp',
+    },
   };
-  const config=readIntakeConfigFromEnv(env);
-  const shared={name:'Test Person',email:'User@example.org',campaignCode:'work',service:'website-design',business:'Fixture',objectives:'New website and services'};
-  const samples=[
-    {kind:'government_proposal',name:shared.name,email:shared.email,organization:'Town',scope:'Sample scope for migration',service:'municipal-websites',rfpReference:'test-ref',deadline:'2027-02-05',deadlineTimezone:'US Eastern'},
-    {...shared,kind:'commercial_proposal'},
-    {...shared,kind:'enterprise_proposal'},
-    {kind:'contact',name:shared.name,email:shared.email,intent:'inquiry',message:'Hello team'},
+  const config = readIntakeConfigFromEnv(env);
+  const shared = {
+    name: 'Test Person',
+    email: 'User@example.org',
+    campaignCode: 'work',
+    service: 'website-design',
+    business: 'Fixture',
+    objectives: 'New website and services',
+  };
+  const samples = [
+    {
+      kind: 'government_proposal',
+      name: shared.name,
+      email: shared.email,
+      organization: 'Town',
+      scope: 'Sample scope for migration',
+      service: 'municipal-websites',
+      rfpReference: 'test-ref',
+      deadline: '2027-02-05',
+      deadlineTimezone: 'US Eastern',
+    },
+    { ...shared, kind: 'commercial_proposal' },
+    { ...shared, kind: 'enterprise_proposal' },
+    { kind: 'contact', name: shared.name, email: shared.email, intent: 'inquiry', message: 'Hello team' },
     payload,
   ];
-  for(const [i,data] of samples.entries()) {
-    const queue=['government','commercial','enterprise','general','audit'][i];
-    const entry=buildIntakeEnvelope(inquiryPayloadSchema.parse(data),config);
-    assert.throws(()=>planHighLevel(entry,mapping,'2027-01-08'));
-    const plan=planHighLevel({...entry,routingTarget:queue},mapping,'2027-01-08');
-    const opp=plan.opportunity('sample-contact');
-    assert.equal(opp.pipelineId,queue);
-    assert.equal(plan.notification.ownerId,queue+'-owner');
-    assert.equal(plan.acknowledgment.key,entry.requestId+':receipt');
-    assert.equal(plan.acknowledgment.text.includes(shared.name),false);
-    assert.equal('dnd' in plan.contactUpsert,false);
-    if(i===0){
-      assert.equal(plan.contactUpsert.email,'user@example.org');
-      const values=Object.fromEntries(opp.customFields.map(f=>[f.id,f.field_value]));
-      assert.equal(values.rfp,'test-ref');
-      assert.equal(values.deadline,'2027-02-05');
-      assert.equal(values.zone,'US Eastern');
-      assert.equal(values.followUp,'2027-01-08');
+  for (const [i, data] of samples.entries()) {
+    const queue = ['government', 'commercial', 'enterprise', 'general', 'audit'][i];
+    const entry = buildIntakeEnvelope(inquiryPayloadSchema.parse(data), config);
+    assert.throws(() => planHighLevel(entry, mapping, '2027-01-08'));
+    const plan = planHighLevel({ ...entry, routingTarget: queue }, mapping, '2027-01-08');
+    const opp = plan.opportunity('sample-contact');
+    assert.equal(opp.pipelineId, queue);
+    assert.equal(plan.notification.ownerId, queue + '-owner');
+    assert.equal(plan.acknowledgment.key, entry.requestId + ':receipt');
+    assert.equal(plan.acknowledgment.text.includes(shared.name), false);
+    assert.equal('dnd' in plan.contactUpsert, false);
+    if (i === 0) {
+      assert.equal(plan.contactUpsert.email, 'user@example.org');
+      const values = Object.fromEntries(opp.customFields.map((f) => [f.id, f.field_value]));
+      assert.equal(values.rfp, 'test-ref');
+      assert.equal(values.deadline, '2027-02-05');
+      assert.equal(values.zone, 'US Eastern');
+      assert.equal(values.followUp, '2027-01-08');
     }
   }
 });

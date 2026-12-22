@@ -77,9 +77,9 @@ export function WorkPage() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3 shrink-0">
-                  <Link to={project.demoPath} className={isDark ? 'btn-on-dark' : 'btn-primary'}>
+                  {!project.publication && <Link to={project.demoPath} className={isDark ? 'btn-on-dark' : 'btn-primary'}>
                     {project.demoCtaLabel}
-                  </Link>
+                  </Link>}
                   <Link to={project.casePath} className={isDark ? 'btn-ghost-dark' : 'btn-secondary'}>
                     Read overview
                   </Link>
@@ -101,7 +101,15 @@ export function WorkPage() {
                   <span className="text-xs text-[var(--secondary)]">{project.tryPrompt}</span>
                 </div>
 
-                {project.slug === 'service-estimate' ? (
+                {project.publication ? (
+                <div className="space-y-4">
+                  {project.publication.captures.map(capture => <figure key={capture.src}>
+                    <img src={capture.src} alt={capture.alt} width={capture.width} height={capture.height}
+                      loading="lazy" className="rounded-lg w-full h-auto" />
+                    <figcaption className="mt-2 text-sm">Captured {capture.date}</figcaption>
+                  </figure>)}
+                </div>
+              ) : project.slug === 'service-estimate' ? (
                   <ServiceEstimatePreviewWidget showContainerSplit />
                 ) : (
                   <MunicipalSearchPreviewWidget showContainerSplit maxResults={4} />

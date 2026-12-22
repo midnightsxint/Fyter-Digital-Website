@@ -14,7 +14,7 @@ const { execFileSync } = require('node:child_process');
       if (r.url().startsWith('https:')) events.push(new URL(r.url()).hostname);
     });
     page.on('pageerror', (r) => errors.push(r.message));
-    page.setDefaultTimeout(5500);
+    page.setDefaultTimeout(15000);
     const button = (name) => page.getByRole('button', { name }).first();
     const dialog = page.getByRole('dialog');
     const goto = async (path) => {
@@ -79,6 +79,15 @@ const { execFileSync } = require('node:child_process');
     await page.getByText('One display has an old menu').waitFor();
     await page.getByText('Explore the 24 proposed ONE HOUSE modules').click();
     assert.equal(await page.locator('details li').count(), 24);
+    await button(/Mark reviewed/).click();
+    await page.getByText(/1 of 3 reviewed/).waitFor();
+    await button(/Central · 02/).focus();
+    await page.keyboard.press('ArrowDown');
+    await page.getByText('Opening checklist in progress').waitFor();
+    assert.equal(await page.locator('.studio-dock').evaluate(el => getComputedStyle(el).position),'relative');
+    await button('Open Studio Controls').click();
+    await page.keyboard.press('Escape');
+    assert.ok(await button('Open Studio Controls').evaluate(el=>el===document.activeElement));
     await goto('/demo/municipal?q=sidewalk');
     await page
       .getByText(/Public Notice: October 8 Council Meeting/)

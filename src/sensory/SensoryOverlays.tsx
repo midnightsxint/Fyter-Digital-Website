@@ -10,11 +10,11 @@ import { useSensory } from './SensoryEngine';
 
 /**
  * Engraved Upstate SC / Blue Ridge topographic elevation contour lines
- * with gentle scroll parallax + subtle procedural SVG noise grain.
+ * with gentle scroll parallax.
  */
 export function TopographicAtmosphere() {
   const { themeMode, reducedMotion } = useSensory();
-  const [parallaxY, setParallaxY] = useState(0);
+  const lines = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined' || reducedMotion || themeMode === 'civic-paper') return;
@@ -23,7 +23,7 @@ export function TopographicAtmosphere() {
       if (raf) return;
       raf = window.requestAnimationFrame(() => {
         raf = 0;
-        setParallaxY(Math.round(window.scrollY * -0.04));
+        lines.current?.style.setProperty('--offset', (Math.round(window.scrollY * -0.04) % 90) + 'px');
       });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -37,18 +37,6 @@ export function TopographicAtmosphere() {
 
   return (
     <>
-      {/* Subtle procedural film/anodized-metal grain */}
-      <div
-        aria-hidden="true"
-        className="no-print pointer-events-none fixed inset-0 z-10 opacity-[0.028]"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")",
-          backgroundRepeat: 'repeat',
-          backgroundSize: '180px 180px',
-        }}
-      />
-
       {/* Ultra-faint Greenville County / Blue Ridge contour lines */}
       <div
         aria-hidden="true"
@@ -57,11 +45,12 @@ export function TopographicAtmosphere() {
         }`}
       >
         <svg
+          ref={lines}
           viewBox="0 0 1440 900"
           preserveAspectRatio="xMidYMid slice"
           className="h-[115%] w-full will-change-transform"
           style={{
-            transform: reducedMotion ? undefined : `translate3d(0, ${parallaxY % 90}px, 0)`,
+            transform: reducedMotion ? undefined : `translate3d(0, var(--offset, 0px), 0)`,
           }}
         >
           <g

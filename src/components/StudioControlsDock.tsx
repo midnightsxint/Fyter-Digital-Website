@@ -14,7 +14,7 @@ import { useSensory } from '../sensory/SensoryEngine';
 import { THEME_MODES } from '../sensory/sensoryCore';
 
 /**
- * Unified glassmorphic "Studio Controls" dock anchored in the bottom-right
+ * Studio controls sit below the footer on smaller screens
  * beside the existing YouTube Soundtrack trigger — zero overlap at 320px.
  */
 export function StudioControlsDock() {
@@ -44,6 +44,7 @@ export function StudioControlsDock() {
 
   useEffect(() => {
     if (!controlsOpen) return;
+    document.getElementById(panelId)?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setControlsOpen(false);
@@ -52,7 +53,7 @@ export function StudioControlsDock() {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [controlsOpen, setControlsOpen]);
+  }, [controlsOpen, setControlsOpen, panelId]);
 
   const modes = THEME_MODES;
 
@@ -65,7 +66,7 @@ export function StudioControlsDock() {
       {controlsOpen && (
         <div
           id={panelId}
-          className="fixed bottom-[72px] right-3 sm:absolute sm:bottom-[56px] sm:right-0 flex flex-col w-[min(310px,calc(100vw-1.5rem))] max-h-[calc(100dvh-6rem)] rounded-2xl border border-[#2c5286] bg-[#040d1a]/96 backdrop-blur-xl text-white shadow-[0_24px_60px_-18px_rgba(0,0,0,0.9)] overflow-hidden"
+          className="fixed bottom-[76px] right-3 flex flex-col w-[min(310px,calc(100vw-1.5rem))] max-h-[calc(100dvh-6rem)] rounded-2xl border border-[#2c5286] bg-[#040d1a]/96 backdrop-blur-xl text-white shadow-[0_24px_60px_-18px_rgba(0,0,0,0.9)] overflow-hidden"
         >
           <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-[var(--ink-border)]">
             <div>
@@ -79,7 +80,7 @@ export function StudioControlsDock() {
                 triggerRef.current?.focus();
               }}
               aria-label="Close studio controls"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#b8cde6] hover:bg-[#102542] hover:text-white cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-md text-[#b8cde6] hover:bg-[#102542] hover:text-white cursor-pointer"
             >
               <X size={16} aria-hidden="true" />
             </button>
@@ -257,10 +258,10 @@ export function StudioControlsDock() {
           setControlsOpen(!controlsOpen);
           triggerHaptic('tick');
         }}
-        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-[#345d96] bg-[#040d1a]/92 backdrop-blur-md px-0 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85),0_0_0_1px_rgba(102,163,255,0.2)] transition-all hover:border-[#60a5fa] hover:bg-[#091c36] cursor-pointer"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-[#345d96] bg-[#040d1a]/92 backdrop-blur-md px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85),0_0_0_1px_rgba(102,163,255,0.2)] transition-all hover:border-[#60a5fa] hover:bg-[#091c36] cursor-pointer"
       >
         <SlidersHorizontal size={15} aria-hidden="true" className="text-[#60a5fa] shrink-0" />
-        <span className="hidden sm:inline">Studio</span>
+        <span className="inline">Studio</span>
       </button>
     </aside>
   );

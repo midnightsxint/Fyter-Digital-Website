@@ -1,5 +1,5 @@
 import { DirectContact } from '../components/DirectContact';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowRight, ChevronDown, FileText } from 'lucide-react';
 import { DemoWalkthroughPreview } from '../components/DemoWalkthroughPreview';
 import { DarkSectionRule, FigureCaption, SectionRule } from '../components/EditorialPrimitives';
@@ -30,7 +30,7 @@ export function HomePage() {
     reducedMotion,
     themeMode,
   } = useSensory();
-  const [heroParallax, setHeroParallax] = useState(0);
+  const hero = useRef<HTMLImageElement>(null);
 
   const heroMedia =
     themeMode === 'greenville-twilight'
@@ -48,7 +48,7 @@ export function HomePage() {
 
   useEffect(() => {
     if (typeof window === 'undefined' || reducedMotion || themeMode === 'civic-paper') {
-      setHeroParallax(0);
+      hero.current?.style.removeProperty('--offset');
       return;
     }
     let raf = 0;
@@ -56,7 +56,7 @@ export function HomePage() {
       if (raf) return;
       raf = window.requestAnimationFrame(() => {
         raf = 0;
-        setHeroParallax(Math.min(72, Math.round(window.scrollY * 0.14)));
+        hero.current?.style.setProperty('--offset', Math.min(72, Math.round(window.scrollY * 0.14)) + 'px');
       });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -71,6 +71,7 @@ export function HomePage() {
       {/* 01 Hero — Full-bleed backdrop adapting to Obsidian, Greenville Reedy River, or Blue Ridge Mountains */}
       <section className="on-dark relative overflow-hidden bg-[var(--obsidian)] text-white border-b border-[var(--ink-border)]">
         <img
+          ref={hero}
           src={heroMedia.src}
           alt=""
           aria-hidden="true"
@@ -84,7 +85,7 @@ export function HomePage() {
             themeMode === 'obsidian' ? 'object-center opacity-78' : 'object-center opacity-88'
           }`}
           style={{
-            transform: reducedMotion || themeMode === 'civic-paper' ? undefined : `translate3d(0, ${heroParallax}px, 0) scale(1.04)`,
+            transform: reducedMotion || themeMode === 'civic-paper' ? undefined : `translate3d(0, var(--offset, 0px), 0) scale(1.04)`,
           }}
         />
         <div
@@ -113,9 +114,9 @@ export function HomePage() {
           </p>
         )}
 
-        <div className="container-fyter relative z-10 pt-12 pb-16 md:pt-16 md:pb-24 lg:pt-20 lg:pb-28">
+        <div className="container-fyter relative z-10 pt-9 pb-12 md:pt-16 md:pb-24 lg:pt-20 lg:pb-28">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-10 lg:items-center">
-            <div className="lg:col-span-6 space-y-6">
+            <div className="lg:col-span-6 space-y-5 md:space-y-6">
               <FigureCaption
                 figure="01"
                 label="FYTER Digital  /  Greenville, SC"
@@ -126,7 +127,7 @@ export function HomePage() {
                 <span className="block text-[#60a5fa] mt-1">Built for Communities.</span>
               </h1>
               <p className="text-[1.0625rem] md:text-[1.25rem] leading-[1.58] text-white/82 max-w-[54ch]">
-                We build websites that turn service searches into estimate requests, help residents find public records and keep location details consistent across an entire business.
+                We build websites that help businesses win work, residents find public records and teams manage multiple locations.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link to="/proposal" className="btn-on-dark">
@@ -661,11 +662,6 @@ export function HomePage() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="figure-label">Tier 0{idx + 1}</span>
-                    {idx === 1 && (
-                      <span className="rounded bg-[#EDF3FF] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-[var(--primary)]">
-                        Most selected
-                      </span>
-                    )}
                   </div>
                   <h3 className="text-xl font-bold text-[var(--text)]">{tier.name}</h3>
                   <p className="text-sm font-medium text-[var(--text)]">{tier.tagline}</p>

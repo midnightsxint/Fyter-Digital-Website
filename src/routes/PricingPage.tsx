@@ -44,15 +44,17 @@ export function PricingPage() {
                   </div>
 
                   <div className="lg:col-span-5 space-y-3">
-                    <p className="figure-label">Typical scope</p>
+                    <p className="figure-label">Planning question</p>
+                    <p>{tier.scopeSummary}</p>
+                    {tier.deliverables.length > 0 && <>
                     <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--text)]">
                       {tier.deliverables.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
                     <p className="text-xs text-[var(--secondary)] pt-2">
-                      <strong className="text-[var(--text)]">Dependencies:</strong> {tier.dependencies}
-                    </p>
+                      {tier.dependencies}
+                    </p></>}
                   </div>
 
                   <div className="lg:col-span-3 flex flex-col lg:items-end justify-between gap-4">

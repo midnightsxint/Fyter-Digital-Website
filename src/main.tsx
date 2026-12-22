@@ -12,6 +12,10 @@ if (hasSsrContent) {
     void import('./routes/Inquiries').then(({ default: Forms }) =>
       hydrateRoot(container, <App initialPath={path} Forms={Forms} />),
     );
+  } else if (path !== '/') {
+    void import('./routes/Interior').then(({ default: Interior }) =>
+      hydrateRoot(container, <App initialPath={path} Interior={Interior} />),
+    );
   } else {
     hydrateRoot(container, <App initialPath={path} />);
   }

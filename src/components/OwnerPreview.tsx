@@ -69,6 +69,7 @@ const locations = [
 export function OwnerPreview() {
   const [selection, setSelection] = useState(0);
   const site = locations[selection];
+  const [reviewed, setReviewed] = useState<number[]>([]);
   return (
     <SectionRule className="bg-[var(--wash)]">
       <div className="container-fyter space-y-6">
@@ -82,25 +83,41 @@ export function OwnerPreview() {
           <div
             role="group"
             aria-label="Sample locations"
-            className="md:col-span-2 divide-y divide-[var(--hairline)]"
+            className="md:col-span-2 md:self-start divide-y divide-[var(--hairline)]"
           >
             {locations.map((row, i) => (
               <button
                 key={row.name}
                 type="button"
                 aria-pressed={i === selection}
+                aria-controls="owner-decision"
+                onKeyDown={(event) => {
+                  const step = ['ArrowDown', 'ArrowRight'].includes(event.key)
+                    ? 1
+                    : ['ArrowUp', 'ArrowLeft'].includes(event.key)
+                      ? -1
+                      : 0;
+                  if (!step) return;
+                  event.preventDefault();
+                  const next = (i + step + locations.length) % locations.length;
+                  setSelection(next);
+                  event.currentTarget.parentElement?.querySelectorAll('button')[next].focus();
+                }}
                 onClick={() => setSelection(i)}
                 className="flex items-center justify-between gap-4 text-left w-full p-5 hover:bg-slate-50 aria-pressed:bg-blue-50 aria-pressed:border-l-4 aria-pressed:border-blue-700 focus-visible:outline-offset-[-4px] cursor-pointer"
               >
                 <span className="font-semibold">{row.name}</span>
-                <span className="text-sm text-[var(--secondary)]">{row.state}</span>
+                <span className="text-sm text-[var(--secondary)]">
+                  {reviewed.includes(i) ? 'Reviewed' : row.state}
+                </span>
               </button>
             ))}
           </div>
           <div
+            id="owner-decision"
             aria-live="polite"
             aria-atomic="true"
-            className="md:col-span-3 p-6 md:p-9 space-y-3 border-t-4 border-[var(--primary)]"
+            className="md:col-span-3 min-w-0 p-5 md:p-9 space-y-3 border-t-4 border-[var(--primary)]"
           >
             <p className="figure-label">
               {site.name} · {site.screens} displays
@@ -108,6 +125,21 @@ export function OwnerPreview() {
             <h3 className="text-2xl font-bold">{site.note}</h3>
             <p>{site.task}</p>
             <p className="text-sm font-semibold">Assigned to {site.owner.toLowerCase()}</p>
+            <button
+              type="button"
+              className="btn-primary"
+              aria-pressed={reviewed.includes(selection)}
+              onClick={() =>
+                setReviewed((current) =>
+                  current.includes(selection) ? current.filter((i) => i !== selection) : [...current, selection],
+                )
+              }
+            >
+              {reviewed.includes(selection) ? 'Undo review' : 'Mark reviewed'}
+            </button>
+            <p className="text-sm text-[var(--secondary)]">
+              {reviewed.length} of {locations.length} reviewed · Simulation resets on leaving this page.
+            </p>
           </div>
         </div>
         <details className="border-y border-[var(--hairline)]">

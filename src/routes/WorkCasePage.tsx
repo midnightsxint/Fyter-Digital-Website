@@ -25,9 +25,9 @@ export function WorkCasePage({ slug }: { slug: string }) {
         media={project.division === 'Government' ? SITE_MEDIA.municipalCivic : SITE_MEDIA.commercialShowcase}
         actions={
           <>
-            <Link to={project.demoPath} className="btn-on-dark">
+            {!project.publication && <Link to={project.demoPath} className="btn-on-dark">
               {project.demoCtaLabel}
-            </Link>
+            </Link>}
             <Link
               to={project.division === 'Government' ? '/government/procurement' : '/proposal?division=commercial'}
               className="btn-ghost-dark"
@@ -42,7 +42,7 @@ export function WorkCasePage({ slug }: { slug: string }) {
         <div className="container-fyter space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <FigureCaption figure="Interactive excerpt" label="Try it directly" className="mb-1" />
+              <FigureCaption figure={project.publication ? 'Project evidence' : 'Interactive excerpt'} label={project.publication?.status ?? 'Try it directly'} className="mb-1" />
               <p className="text-sm text-[var(--secondary)]">{project.tryPrompt}</p>
             </div>
             <div
@@ -80,7 +80,15 @@ export function WorkCasePage({ slug }: { slug: string }) {
               viewportMode === 'phone' ? 'preview-frame-phone' : 'preview-frame-wide'
             }`}
           >
-            {project.slug === 'service-estimate' ? (
+            {project.publication ? (
+                <div className="space-y-4">
+                  {project.publication.captures.map(capture => <figure key={capture.src}>
+                    <img src={capture.src} alt={capture.alt} width={capture.width} height={capture.height}
+                      loading="lazy" className="rounded-lg w-full h-auto" />
+                    <figcaption className="mt-2 text-sm">Captured {capture.date}</figcaption>
+                  </figure>)}
+                </div>
+              ) : project.slug === 'service-estimate' ? (
               <ServiceEstimatePreviewWidget showContainerSplit />
             ) : (
               <MunicipalSearchPreviewWidget showContainerSplit maxResults={5} />
@@ -131,6 +139,16 @@ export function WorkCasePage({ slug }: { slug: string }) {
                   <dt className="text-[#9ec5ff]">Permission scope</dt>
                   <dd className="text-[#d4e2f4] mt-0.5 leading-relaxed">{project.permissionScope}</dd>
                 </div>
+                {project.publication && <div className="space-y-2 pt-3">
+                  <dt>Project scope · {project.publication.status}</dt>
+                  <dd>{project.publication.scope}</dd>
+                  <dt>Delivered services</dt>
+                  <dd>{project.publication.services.join(', ')}</dd>
+                  {project.publication.testimonial && <><dt>Testimonial</dt><dd>
+                    <blockquote>“{project.publication.testimonial.quote}”</blockquote>
+                    {project.publication.testimonial.attribution}
+                  </dd></>}
+                </div>}
                 {project.verifiedOutcome && (
                   <div className="pt-3">
                     <dt>Verified result · <time dateTime={project.verifiedOutcome.date}>{project.verifiedOutcome.date}</time></dt>
@@ -139,9 +157,9 @@ export function WorkCasePage({ slug }: { slug: string }) {
                 )}
               </dl>
               {project.approvedExternalLink && <a href={project.approvedExternalLink} className="inline-link-dark">Visit the approved project</a>}
-              <Link to={project.demoPath} className="btn-on-dark w-full">
+              {!project.publication && <Link to={project.demoPath} className="btn-on-dark w-full">
                 {project.demoCtaLabel}
-              </Link>
+              </Link>}
             </div>
           </aside>
         </div>

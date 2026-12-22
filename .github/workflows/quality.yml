@@ -23,7 +23,7 @@ jobs:
       - run: npm run lint && npm test && npm run build
       - run: npm exec --yes --package=bun@1.5.0 -- bun audit --production
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - name: Exercise production build and synthetic inquiries
         run: |
           export CHROME_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
@@ -32,7 +32,10 @@ jobs:
           trap 'kill "$server"' EXIT
           curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:3001/api/inquiries/status
           npm run check:http
+          npm run check:indexing
+          npm run check:browsers
           node scripts/check-restart.mjs
           npm run check:forms
           npm run check:ui
           npm run check:site -- ci
+          npm run bench -- ci

@@ -1,0 +1,6 @@
+{
+  "name": "FYTER Digital",
+  "description": "FYTER Digital LLC — website engineering and digital infrastructure for businesses, municipal governments and multi-location organizations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

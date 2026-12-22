@@ -1,0 +1,225 @@
+import React from 'react';
+import type { MediaAsset } from '../config/media';
+import { Link } from '../lib/router';
+
+export function FigureCaption({
+  figure,
+  label,
+  tone = 'light',
+  className = '',
+}: {
+  figure: string;
+  label: string;
+  tone?: 'light' | 'dark';
+  className?: string;
+}) {
+  return (
+    <div className={`flex items-center gap-3 ${className}`}>
+      <span
+        className={`inline-block h-[2px] w-8 shrink-0 ${
+          tone === 'dark' ? 'bg-gradient-to-r from-[#3b82f6] to-[#7ab3ff]' : 'bg-[var(--primary)]'
+        }`}
+        aria-hidden="true"
+      />
+      <span className={tone === 'dark' ? 'figure-label-dark' : 'figure-label'}>
+        {figure} · {label}
+      </span>
+    </div>
+  );
+}
+
+export function Breadcrumbs({
+  items,
+  tone = 'light',
+}: {
+  items: readonly { label: string; path: string }[];
+  tone?: 'light' | 'dark';
+}) {
+  if (items.length <= 1) return null;
+  const isDark = tone === 'dark';
+  return (
+    <nav aria-label="Breadcrumb" className="mb-6 no-print">
+      <ol
+        className={`flex flex-wrap items-center gap-2 text-sm ${
+          isDark ? 'text-[#bdd0e8]' : 'text-[var(--secondary)]'
+        }`}
+      >
+        {items.map((item, idx) => {
+          const isLast = idx === items.length - 1;
+          return (
+            <li key={item.path} className="flex items-center gap-2">
+              {idx > 0 && (
+                <span aria-hidden="true" className={isDark ? 'text-[#6c8bb3]' : 'text-[#8FA0B5]'}>
+                  /
+                </span>
+              )}
+              {isLast ? (
+                <span aria-current="page" className={`font-medium ${isDark ? 'text-white' : 'text-[var(--text)]'}`}>
+                  {item.label}
+                </span>
+              ) : (
+                <Link
+                  to={item.path}
+                  className={`underline underline-offset-2 ${
+                    isDark ? 'hover:text-[#9ec5ff]' : 'hover:text-[var(--primary)]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+export function SectionRule({
+  id,
+  className = '',
+  children,
+}: {
+  id?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className={`reg-rule py-12 md:py-16 lg:py-20 ${className}`}>
+      {children}
+    </section>
+  );
+}
+
+export function DarkSectionRule({
+  id,
+  className = '',
+  children,
+}: {
+  id?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className={`on-dark reg-rule-dark py-14 md:py-20 lg:py-24 ${className}`}>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * High-contrast obsidian/navy interior page hero with optional atmospheric
+ * photography and electric-blue hairline registration edge.
+ */
+export function DarkPageHero({
+  breadcrumbs,
+  figure,
+  label,
+  title,
+  description,
+  media,
+  aside,
+  actions,
+  footnote,
+  maxWidthClass = 'max-w-3xl',
+  compact = false,
+  children,
+}: {
+  breadcrumbs?: readonly { label: string; path: string }[];
+  figure: string;
+  label: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  media?: MediaAsset;
+  aside?: React.ReactNode;
+  actions?: React.ReactNode;
+  footnote?: React.ReactNode;
+  maxWidthClass?: string;
+  compact?: boolean;
+  children?: React.ReactNode;
+}) {
+  return (
+    <section className="on-dark relative overflow-hidden bg-[var(--obsidian)] text-white border-b border-[var(--ink-border)]">
+      {media && (
+        <>
+          <img
+            src={media.src}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-62"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, color-mix(in srgb, var(--obsidian) 93%, transparent) 0%, color-mix(in srgb, var(--ink) 72%, transparent) 58%, color-mix(in srgb, var(--obsidian) 38%, transparent) 100%)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(0deg, color-mix(in srgb, var(--obsidian) 95%, transparent) 0%, transparent 50%, color-mix(in srgb, var(--obsidian) 36%, transparent) 100%)',
+            }}
+          />
+        </>
+      )}
+      {!media && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 grid-texture-dark opacity-70"
+        />
+      )}
+      {/* Precision blue top highlight line */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#3b82f6]/55 to-transparent"
+      />
+
+      <div
+        className={`container-fyter relative z-10 ${
+          compact ? 'pt-9 pb-11 md:pt-12 md:pb-14' : 'pt-10 pb-14 md:pt-14 md:pb-20'
+        }`}
+      >
+        {breadcrumbs && <Breadcrumbs items={breadcrumbs} tone="dark" />}
+
+        {aside ? (
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-8 space-y-5">
+              <FigureCaption figure={figure} label={label} tone="dark" />
+              <h1 className="page-display text-white">{title}</h1>
+              {description && (
+                <p className="text-[1.125rem] md:text-[1.1875rem] leading-[1.58] text-[#cddbf0] max-w-[65ch]">
+                  {description}
+                </p>
+              )}
+              {actions && <div className="flex flex-wrap gap-3 pt-2">{actions}</div>}
+              {footnote && <div className="pt-2">{footnote}</div>}
+              {children}
+            </div>
+            <div className="lg:col-span-4">{aside}</div>
+          </div>
+        ) : (
+          <div className={`${maxWidthClass} space-y-5`}>
+            <FigureCaption figure={figure} label={label} tone="dark" />
+            <h1 className="page-display text-white">{title}</h1>
+            {description && (
+              <p className="text-[1.125rem] md:text-[1.1875rem] leading-[1.58] text-[#cddbf0]">
+                {description}
+              </p>
+            )}
+            {actions && <div className="flex flex-wrap gap-3 pt-2">{actions}</div>}
+            {footnote && <div className="pt-2">{footnote}</div>}
+            {children}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

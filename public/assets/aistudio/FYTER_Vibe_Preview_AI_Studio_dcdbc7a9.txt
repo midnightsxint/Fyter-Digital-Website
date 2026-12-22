@@ -1,0 +1,77 @@
+FYTER DIGITAL LLC  |  ORIGINAL VIBE PREVIEW  |  OFFLINE REFERENCE FOR GOOGLE AI STUDIO
+
+Continue editing the existing FYTER Digital website project. This file replaces the request to open the original Vibe Preview URL. Use it directly without fetching, embedding or linking to the old preview. Apply the changes in the project now. Preserve the existing routes, code, municipal demonstration, enterprise concept, forms and working functionality. Do not restart the project. If the previous website build is still being generated, integrate these decisions into that build.
+
+The following is a curated reference from the rendered original site. It contains selected wording, observed desktop styling, section order and the 16-page navigation map. It is not the source repository or an asset archive. The current FYTER master build instructions take precedence over the historical material below. Keep these notes out of the public UI.
+
+01   ORIGINAL VISUAL IDENTITY
+
+The old desktop view opens with a slim near-black navy header, the horizontal FYTER Digital logo at left, centered navigation, then a theme toggle and direct contact actions. The mark is a white angular F inside a blue circular sweep with a small star. Use only the actual logo if supplied. Otherwise show the text FYTER Digital without recreating the mark.
+
+The hero is a wide two-column composition. The left side has a short introductory label, bold multiline headline, supporting paragraph, consultation and telephone actions. The original heading is “All-In-One Business Growth Systems” with “Growth Systems” in light blue. The right side is a large framed screen with three platform visuals. A dark background with cyan circuit traces crosses behind the two columns. The most distinctive qualities are the split headline, high contrast, oversized type, strong horizontal alignment and prominent interface visual.
+
+Measured desktop styles from the original page
+• Header background rgba(2, 8, 23, 0.6) over dark content
+• Navigation Inter 16px, weight 400, near white #F8FAFC
+• Hero heading Montserrat 72px, weight 700, white #FFFFFF
+• Hero accent Montserrat 72px, weight 700, light blue #60A5FA
+• Hero description Inter 20px, weight 400, white at 80% opacity
+• Secondary headings Montserrat 36px, weight 700
+• Small supporting type Inter 14px, weight 400
+
+02   ORIGINAL HOMEPAGE IN READING ORDER
+
+Header — Home, About, Services, Pricing, Contact, Booking. Theme toggle, Call Now, Book Now.
+Hero — “We provide complete online platforms with CRMs, pipelines, reviews, websites, SEO, booking functions, and mobile/desktop apps.” This is historical positioning only. Do not claim a proprietary live app.
+Our Core Services — Complete Websites & SEO / CRM & Pipelines / Booking & Reviews. The first group helps people discover the business, the second organizes incoming requests and follow-up, and the third connects scheduling with reputation management. Each originally linked to Services.
+Our Simple Process — 01 Consultation & Strategy / 02 System Setup / 03 Launch & Scale. Keep the numbered progression as a short introduction to the current process page.
+Find Us — Regional location and map section. Use Greenville and Upstate South Carolina service-area text. Do not invent a visitor address.
+What Our Clients Say — Review cards and a widget placeholder. Omit until genuine approved proof is available.
+Scan to Connect — Enlargeable QR graphic. Omit until its final destination has been tested. Keep a direct accessible link if enabled.
+Ready to Get Started? — Short closing invitation and Contact Us Today.
+Footer — Company summary, core pages, resources, marketing links, contact and policies. Keep the useful grouping. Exclude sample social links and internal campaign utilities.
+
+03   ORIGINAL PAGE MAP AND HOW TO USE IT
+
+01 / — Use the two-column composition and the progression from service to process to contact.
+02 /about — “Nationwide Digital Growth”, “Complete Website Systems”, company story and Get in Touch. Keep Greenville roots and national availability by scope.
+03 /services — Website systems, planning, digital optimization and marketing. Replace broad categories with the specific services already defined in the new build.
+04 /pricing — Monthly/annual controls, setup fees and tier comparisons. Preserve comparison clarity only. Use the new Essential, Growth, Advanced and Enterprise scope options. Hide all amounts, billing selectors and popularity labels until approved. Keep municipal scopes separate.
+05 /contact — Direct contact, message form and coverage areas. Use fyterdigital@gmail.com. Never copy the old domain, phone, hours or response commitment without approval.
+06 /booking — Consultation, FAQ links and time selection. Route consultation requests to /contact?intent=consultation until a real calendar is connected. Never imply an appointment has been booked.
+07 /faq — Service scope, cost, included pages and CRM access. Integrate these questions into the relevant current pages. Explain which items depend on the agreement.
+08 /reviews — Review feed and video testimonials. Exclude all example reviews and unsupported numbers.
+09 /service-area — Southeast base and nationwide service. Integrate into About and Commercial.
+10 /portfolio — Featured projects and category browsing. Use /work with actual working FYTER demos. Do not import old sample projects.
+11 /blog — Featured article and latest articles. Omit until genuine editorial content is available.
+12 /ai-lead-capture — Assistant, qualification and information collection. Use accessible structured inquiry forms. Do not introduce a fictional employee or unconnected assistant.
+13 /ads-landing — Template for a local quote campaign. Exclude generic placeholders and guarantees. Keep the idea of one clear conversion action per service.
+14 /thank-you — Confirmation followed by next steps. Display only after verified receipt. Do not expose this as a public navigation destination.
+15 /privacy-policy — Rewrite in /privacy to reflect actual website data flows.
+16 /terms-of-service — Do not republish generic terms. Use reviewed terms only if provided.
+
+04   IMPLEMENT THESE CHANGES IN THE CURRENT BUILD
+
+Use one consistent FYTER identity. Preserve the approved master headline exactly.
+“Engineered for Business. Built for Communities.”
+
+Make the opening sentence navy on white, and the second sentence FYTER blue #155EEF. Keep the original light blue #60A5FA for contrast on deep navy only. Use the authentic logo on a solid navy masthead. Carry the original bold headline proportions into the current typography system. Use one display and one body family throughout. Avoid loading two competing sets of fonts.
+
+Use this supporting copy.
+“FYTER Digital designs, builds and manages websites and digital infrastructure for businesses, municipal governments and multi-location organizations.”
+
+Place Request a Proposal and Explore Our Work directly under the copy. In the original screen position show the actual interactive Business / Community selector. Let the visitor choose an appliance for an estimate or search for a council agenda. Reuse the working demonstration components. Keep the user's selection when opening the full demo. Do not autoplay a carousel, reproduce stock dashboard graphics, add fake metrics or place glowing lines over text.
+
+Commercial section heading — “From a website visit to a scheduled job.”
+Body — “A customer finds your service, asks for an estimate and gets a clear next step. We connect the pages they see to the calendar, inbox or CRM your team uses.”
+Show the three original service groups as compact linked rows. Explain how the inquiry reaches a person. Make booking conditional on a verified integration.
+
+Government section heading — “From a resident’s question to a public record.”
+Body — “A resident searching for sidewalk repairs should be able to find the meeting agenda and read the decision without knowing which department published it.”
+Link to the fictional municipal demonstration and procurement overview. Preserve their labels, accessibility guidance and existing workflows.
+
+Keep enterprise as a clearly labeled ONE HOUSE concept. Retain the existing mobile menu, proposal pathways, service detail pages, privacy and accessibility provisions, testing and source export requirements.
+
+Use a fluid 36–72px headline, 17–20px body and generous line height. Stack actions above the demo on small screens. Check at 320px, 390px, 768px and 1440px. Keep keyboard focus visible, labels readable, motion optional and no horizontal clipping. Preserve the original visual confidence without unverified rankings, reviews, fabricated offices, unapproved pricing or generic promises.
+
+Run available checks, fix regressions and show the updated working preview. Report what changed, what was tested and any missing assets. Keep the project private. Do not publish or send live form submissions.

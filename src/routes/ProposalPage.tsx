@@ -1,0 +1,758 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { DarkPageHero, SectionRule } from '../components/EditorialPrimitives';
+import { ErrorSummaryBox, FieldError, UnconfiguredDeliveryBanner } from '../components/InquiryFeedback';
+import { COMPANY } from '../config/company';
+import { SITE_MEDIA } from '../config/media';
+import { getCommercialTier } from '../config/pricing';
+import { findRoute } from '../config/routes';
+import { SERVICE_DETAILS } from '../content/services';
+import { Link, useRouter } from '../lib/router';
+import { useInquiryDelivery } from '../lib/useInquiryDelivery';
+import {
+  ALLOWED_COMMERCIAL_TIERS,
+  ALLOWED_DIVISIONS,
+  ALLOWED_SERVICE_SLUGS,
+  type Division,
+  type ServiceSlugOption,
+} from '../shared/inquirySchema';
+
+function parseDivision(value: string | null): Division {
+  if (value && (ALLOWED_DIVISIONS as readonly string[]).includes(value)) {
+    return value as Division;
+  }
+  return 'commercial';
+}
+
+function parseService(value: string | null): ServiceSlugOption {
+  if (value && (ALLOWED_SERVICE_SLUGS as readonly string[]).includes(value)) {
+    return value as ServiceSlugOption;
+  }
+  return 'general-scope';
+}
+
+function parseTier(value: string | null): string | undefined {
+  if (value && (ALLOWED_COMMERCIAL_TIERS as readonly string[]).includes(value)) {
+    return value;
+  }
+  return undefined;
+}
+
+export function ProposalPage() {
+  const meta = findRoute('/proposal');
+  const { location } = useRouter();
+  const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
+
+  const [division, setDivision] = useState<Division>(() => parseDivision(params.get('division')));
+  const [selectedService, setSelectedService] = useState<ServiceSlugOption>(() => parseService(params.get('service')));
+  const [selectedTier, setSelectedTier] = useState<string | undefined>(() =>
+    parseDivision(params.get('division')) === 'government' ? undefined : parseTier(params.get('tier')),
+  );
+
+  // Sync URL query params when navigated cleanly to a different preset
+  useEffect(() => {
+    const nextDiv = parseDivision(params.get('division'));
+    setDivision(nextDiv);
+    if (params.get('service')) setSelectedService(parseService(params.get('service')));
+    setSelectedTier(nextDiv === 'government' ? undefined : parseTier(params.get('tier')));
+  }, [params]);
+
+  // Separate state maps per division so hidden fields NEVER leak across division switches.
+  const [commercial, setCommercial] = useState({
+    name: '',
+    business: '',
+    email: '',
+    objectives: '',
+    phone: '',
+    currentSite: '',
+    industry: '',
+    budget: '',
+    timeline: '',
+    notes: '',
+    locationCount: '',
+    existingSystems: '',
+    websiteTrap: '',
+  });
+
+  const [government, setGovernment] = useState({
+    organization: '',
+    name: '',
+    email: '',
+    scope: '',
+    department: '',
+    position: '',
+    currentSite: '',
+    rfpReference: '',
+    solicitationUrl: '',
+    deadline: '',
+    deadlineTimezone: '',
+    additionalInfo: '',
+    websiteTrap: '',
+  });
+
+  const delivery = useInquiryDelivery();
+
+  const handleDivisionChange = (next: Division) => {
+    setDivision(next);
+    if (next === 'government') {
+      setSelectedTier(undefined);
+    }
+    delivery.clearErrors();
+  };
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+
+    if (division === 'government') {
+      const payload = {
+        kind: 'government_proposal' as const,
+        organization: government.organization,
+        name: government.name,
+        email: government.email,
+        service: selectedService,
+        scope: government.scope,
+        department: government.department,
+        position: government.position,
+        currentSite: government.currentSite,
+        rfpReference: government.rfpReference,
+        solicitationUrl: government.solicitationUrl,
+        deadline: government.deadline,
+        deadlineTimezone: government.deadlineTimezone,
+        additionalInfo: government.additionalInfo,
+        sourceRoute: '/proposal' as const,
+        websiteTrap: government.websiteTrap,
+      };
+      void delivery.submit(payload, {
+        Organization: government.organization,
+        Contact: government.name,
+        Email: government.email,
+        Service: selectedService,
+        'RFP reference': government.rfpReference || undefined,
+        Deadline: government.deadline ? `${government.deadline} ${government.deadlineTimezone}`.trim() : undefined,
+      });
+      return;
+    }
+
+    if (division === 'enterprise') {
+      const payload = {
+        kind: 'enterprise_proposal' as const,
+        name: commercial.name,
+        business: commercial.business,
+        email: commercial.email,
+        service: selectedService,
+        objectives: commercial.objectives,
+        phone: commercial.phone,
+        currentSite: commercial.currentSite,
+        industry: commercial.industry,
+        budget: commercial.budget,
+        timeline: commercial.timeline,
+        notes: commercial.notes,
+        tier: selectedTier,
+        locationCount: commercial.locationCount,
+        existingSystems: commercial.existingSystems,
+        sourceRoute: '/proposal' as const,
+        websiteTrap: commercial.websiteTrap,
+      };
+      void delivery.submit(payload, {
+        Organization: commercial.business,
+        Contact: commercial.name,
+        Email: commercial.email,
+        Service: selectedService,
+        Tier: selectedTier,
+        Locations: commercial.locationCount || undefined,
+      });
+      return;
+    }
+
+    const payload = {
+      kind: 'commercial_proposal' as const,
+      name: commercial.name,
+      business: commercial.business,
+      email: commercial.email,
+      service: selectedService,
+      objectives: commercial.objectives,
+      phone: commercial.phone,
+      currentSite: commercial.currentSite,
+      industry: commercial.industry,
+      budget: commercial.budget,
+      timeline: commercial.timeline,
+      notes: commercial.notes,
+      tier: selectedTier,
+      sourceRoute: '/proposal' as const,
+      websiteTrap: commercial.websiteTrap,
+    };
+    void delivery.submit(payload, {
+      Business: commercial.business,
+      Contact: commercial.name,
+      Email: commercial.email,
+      Service: selectedService,
+      Tier: selectedTier,
+    });
+  };
+
+  const activeTierObj = division !== 'government' ? getCommercialTier(selectedTier) : undefined;
+
+  return (
+    <div className="bg-[var(--obsidian)]">
+      <DarkPageHero
+        breadcrumbs={meta?.breadcrumb ?? []}
+        figure="Proposal"
+        label="Written scope request"
+        title="Tell us what the site needs to do."
+        description="Choose your organization type so we can ask the right questions."
+        media={SITE_MEDIA.heroBackdrop}
+        compact
+      />
+
+      <SectionRule className="bg-[var(--wash)] text-[var(--text)]">
+        <div className="container-fyter max-w-4xl">
+          {delivery.deliveryMode === 'unavailable' && <UnconfiguredDeliveryBanner />}
+
+          {delivery.phase === 'confirmed' ? (
+            <div role="status" className="rounded-lg border-2 border-[var(--municipal-accent)] bg-[var(--paper)] p-6 md:p-8 space-y-4">
+              <h2 className="text-2xl font-bold text-[var(--text)]">We received your request.</h2>
+              <p className="text-[var(--secondary)]">
+                Reference ID: <span className="font-mono text-[var(--text)]">{delivery.receipt?.requestId}</span>
+              </p>
+              <p className="text-sm text-[var(--secondary)]">
+                CRM sync status: {delivery.receipt?.crmSyncStatus ?? 'unconfirmed'}. Keep this reference for your
+                records.
+              </p>
+              <Link to="/" className="btn-secondary">
+                Return Home
+              </Link>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate className="rounded-lg border border-[var(--hairline)] bg-[var(--paper)] p-6 md:p-8 space-y-8">
+              <p className="text-sm text-[var(--secondary)]">
+                Required fields are marked <span className="font-semibold text-[var(--text)]">*</span>. All other fields
+                are optional. Do not include passwords, payment data or confidential records.
+              </p>
+
+              {/* Organization type selector */}
+              <fieldset>
+                <legend className="text-base font-bold text-[var(--text)] mb-3">Organization type *</legend>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {(
+                    [
+                      { value: 'commercial', label: 'Business', desc: 'Single business or regional service' },
+                      { value: 'government', label: 'Government', desc: 'Town, city, county or public agency' },
+                      { value: 'enterprise', label: 'Enterprise', desc: 'Multiple locations or branches' },
+                    ] as const
+                  ).map((opt) => {
+                    const active = division === opt.value;
+                    return (
+                      <label
+                        key={opt.value}
+                        className={`flex min-h-[64px] cursor-pointer flex-col justify-center rounded-md border px-4 py-3 transition-colors ${
+                          active
+                            ? 'border-2 border-[var(--primary)] bg-[var(--primary-soft)]'
+                            : 'border-[var(--control-border)] bg-[var(--paper)] hover:bg-[var(--wash)]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
+                          <input
+                            type="radio"
+                            name="division"
+                            value={opt.value}
+                            checked={active}
+                            onChange={() => handleDivisionChange(opt.value)}
+                            className="h-4 w-4 accent-[var(--primary)]"
+                          />
+                          <span>{opt.label}</span>
+                        </span>
+                        <span className="text-xs text-[var(--secondary)] pl-6 mt-0.5">{opt.desc}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {activeTierObj && (
+                <div className="rounded-md border border-[var(--hairline)] bg-[var(--wash)] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span>
+                    Selected commercial option: <strong className="text-[var(--text)]">{activeTierObj.name}</strong> (
+                    {activeTierObj.priceLabel})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTier(undefined)}
+                    className="text-xs font-medium text-[var(--primary)] underline cursor-pointer"
+                  >
+                    Clear option
+                  </button>
+                </div>
+              )}
+
+              <ErrorSummaryBox errors={delivery.errors} summaryRef={delivery.summaryRef} />
+
+              {/* Accessible spam honeypot */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="field-websiteTrap">Leave this field empty</label>
+                <input
+                  id="field-websiteTrap"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={division === 'government' ? government.websiteTrap : commercial.websiteTrap}
+                  onChange={(e) =>
+                    division === 'government'
+                      ? setGovernment((prev) => ({ ...prev, websiteTrap: e.target.value }))
+                      : setCommercial((prev) => ({ ...prev, websiteTrap: e.target.value }))
+                  }
+                />
+              </div>
+
+              {/* Shared requested service select */}
+              <div>
+                <label htmlFor="field-service" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                  Requested service *
+                </label>
+                <select
+                  id="field-service"
+                  value={selectedService}
+                  onChange={(e) => setSelectedService(e.target.value as ServiceSlugOption)}
+                  aria-invalid={Boolean(delivery.errors.service)}
+                  className="form-control"
+                >
+                  <option value="general-scope">Full website project / not sure yet</option>
+                  {SERVICE_DETAILS.map((s) => (
+                    <option key={s.slug} value={s.slug}>
+                      {s.shortTitle}
+                    </option>
+                  ))}
+                </select>
+                <FieldError id="err-service" message={delivery.errors.service} />
+              </div>
+
+              {division === 'government' ? (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="field-organization" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Municipality or organization *
+                      </label>
+                      <input
+                        id="field-organization"
+                        type="text"
+                        autoComplete="organization"
+                        value={government.organization}
+                        onChange={(e) => setGovernment((p) => ({ ...p, organization: e.target.value }))}
+                        aria-invalid={Boolean(delivery.errors.organization)}
+                        className="form-control"
+                      />
+                      <FieldError id="err-organization" message={delivery.errors.organization} />
+                    </div>
+                    <div>
+                      <label htmlFor="field-name" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Contact name *
+                      </label>
+                      <input
+                        id="field-name"
+                        type="text"
+                        autoComplete="name"
+                        value={government.name}
+                        onChange={(e) => setGovernment((p) => ({ ...p, name: e.target.value }))}
+                        aria-invalid={Boolean(delivery.errors.name)}
+                        className="form-control"
+                      />
+                      <FieldError id="err-name" message={delivery.errors.name} />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="field-email" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Official email *
+                      </label>
+                      <input
+                        id="field-email"
+                        type="email"
+                        autoComplete="email"
+                        value={government.email}
+                        onChange={(e) => setGovernment((p) => ({ ...p, email: e.target.value }))}
+                        aria-invalid={Boolean(delivery.errors.email)}
+                        className="form-control"
+                      />
+                      <FieldError id="err-email" message={delivery.errors.email} />
+                    </div>
+                    <div>
+                      <label htmlFor="field-department" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Department (optional)
+                      </label>
+                      <input
+                        id="field-department"
+                        type="text"
+                        value={government.department}
+                        onChange={(e) => setGovernment((p) => ({ ...p, department: e.target.value }))}
+                        className="form-control"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="field-scope" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      Project scope *
+                    </label>
+                    <textarea
+                      id="field-scope"
+                      rows={4}
+                      value={government.scope}
+                      onChange={(e) => setGovernment((p) => ({ ...p, scope: e.target.value }))}
+                      aria-invalid={Boolean(delivery.errors.scope)}
+                      placeholder="Describe resident tasks, content migration needs, editing roles or public notice goals."
+                      className="form-control"
+                    />
+                    <FieldError id="err-scope" message={delivery.errors.scope} />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="field-position" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Position / title (optional)
+                      </label>
+                      <input
+                        id="field-position"
+                        type="text"
+                        autoComplete="organization-title"
+                        value={government.position}
+                        onChange={(e) => setGovernment((p) => ({ ...p, position: e.target.value }))}
+                        className="form-control"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="field-currentSite" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Current public website (optional)
+                      </label>
+                      <input
+                        id="field-currentSite"
+                        type="url"
+                        placeholder="https://example.org"
+                        value={government.currentSite}
+                        onChange={(e) => setGovernment((p) => ({ ...p, currentSite: e.target.value }))}
+                        aria-invalid={Boolean(delivery.errors.currentSite)}
+                        className="form-control"
+                      />
+                      <FieldError id="err-currentSite" message={delivery.errors.currentSite} />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="field-rfpReference" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        RFP / solicitation reference (optional)
+                      </label>
+                      <input
+                        id="field-rfpReference"
+                        type="text"
+                        value={government.rfpReference}
+                        onChange={(e) => setGovernment((p) => ({ ...p, rfpReference: e.target.value }))}
+                        className="form-control"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="field-solicitationUrl" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Public solicitation URL (optional)
+                      </label>
+                      <input
+                        id="field-solicitationUrl"
+                        type="url"
+                        placeholder="https://example.org/bid"
+                        value={government.solicitationUrl}
+                        onChange={(e) => setGovernment((p) => ({ ...p, solicitationUrl: e.target.value }))}
+                        aria-invalid={Boolean(delivery.errors.solicitationUrl)}
+                        className="form-control"
+                      />
+                      <FieldError id="err-solicitationUrl" message={delivery.errors.solicitationUrl} />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="field-deadline" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Submission deadline date (optional)
+                      </label>
+                      <input
+                        id="field-deadline"
+                        type="date"
+                        value={government.deadline}
+                        onChange={(e) => setGovernment((p) => ({ ...p, deadline: e.target.value }))}
+                        aria-invalid={Boolean(delivery.errors.deadline)}
+                        className="form-control"
+                      />
+                      <FieldError id="err-deadline" message={delivery.errors.deadline} />
+                    </div>
+                    <div>
+                      <label htmlFor="field-deadlineTimezone" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Deadline time zone (optional)
+                      </label>
+                      <input
+                        id="field-deadlineTimezone"
+                        type="text"
+                        placeholder="e.g., ET (Eastern Time)"
+                        value={government.deadlineTimezone}
+                        onChange={(e) => setGovernment((p) => ({ ...p, deadlineTimezone: e.target.value }))}
+                        className="form-control"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="field-additionalInfo" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      Additional public solicitation details (optional)
+                    </label>
+                    <textarea
+                      id="field-additionalInfo"
+                      rows={3}
+                      value={government.additionalInfo}
+                      onChange={(e) => setGovernment((p) => ({ ...p, additionalInfo: e.target.value }))}
+                      className="form-control"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="field-name" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Full name *
+                      </label>
+                      <input
+                        id="field-name"
+                        type="text"
+                        autoComplete="name"
+                        value={commercial.name}
+                        onChange={(e) => setCommercial((p) => ({ ...p, name: e.target.value }))}
+                        aria-invalid={Boolean(delivery.errors.name)}
+                        className="form-control"
+                      />
+                      <FieldError id="err-name" message={delivery.errors.name} />
+                    </div>
+                    <div>
+                      <label htmlFor="field-business" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        {division === 'enterprise' ? 'Organization name *' : 'Business name *'}
+                      </label>
+                      <input
+                        id="field-business"
+                        type="text"
+                        autoComplete="organization"
+                        value={commercial.business}
+                        onChange={(e) => setCommercial((p) => ({ ...p, business: e.target.value }))}
+                        aria-invalid={Boolean(delivery.errors.business)}
+                        className="form-control"
+                      />
+                      <FieldError id="err-business" message={delivery.errors.business} />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="field-email" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Email address *
+                      </label>
+                      <input
+                        id="field-email"
+                        type="email"
+                        autoComplete="email"
+                        value={commercial.email}
+                        onChange={(e) => setCommercial((p) => ({ ...p, email: e.target.value }))}
+                        aria-invalid={Boolean(delivery.errors.email)}
+                        className="form-control"
+                      />
+                      <FieldError id="err-email" message={delivery.errors.email} />
+                    </div>
+                    <div>
+                      <label htmlFor="field-phone" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Telephone (optional)
+                      </label>
+                      <input
+                        id="field-phone"
+                        type="tel"
+                        autoComplete="tel"
+                        value={commercial.phone}
+                        onChange={(e) => setCommercial((p) => ({ ...p, phone: e.target.value }))}
+                        aria-invalid={Boolean(delivery.errors.phone)}
+                        className="form-control"
+                      />
+                      <FieldError id="err-phone" message={delivery.errors.phone} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="field-objectives" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      Project objectives *
+                    </label>
+                    <textarea
+                      id="field-objectives"
+                      rows={4}
+                      value={commercial.objectives}
+                      onChange={(e) => setCommercial((p) => ({ ...p, objectives: e.target.value }))}
+                      aria-invalid={Boolean(delivery.errors.objectives)}
+                      placeholder="What should visitors be able to do on the site, and what breaks down today?"
+                      className="form-control"
+                    />
+                    <FieldError id="err-objectives" message={delivery.errors.objectives} />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="field-currentSite" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Current website (optional)
+                      </label>
+                      <input
+                        id="field-currentSite"
+                        type="url"
+                        placeholder="https://example.com"
+                        value={commercial.currentSite}
+                        onChange={(e) => setCommercial((p) => ({ ...p, currentSite: e.target.value }))}
+                        aria-invalid={Boolean(delivery.errors.currentSite)}
+                        className="form-control"
+                      />
+                      <FieldError id="err-currentSite" message={delivery.errors.currentSite} />
+                    </div>
+                    <div>
+                      <label htmlFor="field-industry" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Industry (optional)
+                      </label>
+                      <input
+                        id="field-industry"
+                        type="text"
+                        value={commercial.industry}
+                        onChange={(e) => setCommercial((p) => ({ ...p, industry: e.target.value }))}
+                        className="form-control"
+                      />
+                    </div>
+                  </div>
+
+                  {division === 'enterprise' && (
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="field-locationCount" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                          Number of locations (optional)
+                        </label>
+                        <input
+                          id="field-locationCount"
+                          type="text"
+                          value={commercial.locationCount}
+                          onChange={(e) => setCommercial((p) => ({ ...p, locationCount: e.target.value }))}
+                          className="form-control"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="field-existingSystems" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                          Existing systems (optional)
+                        </label>
+                        <input
+                          id="field-existingSystems"
+                          type="text"
+                          placeholder="CRM, booking, POS or listings tools"
+                          value={commercial.existingSystems}
+                          onChange={(e) => setCommercial((p) => ({ ...p, existingSystems: e.target.value }))}
+                          className="form-control"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="field-budget" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Optional budget range
+                      </label>
+                      <input
+                        id="field-budget"
+                        type="text"
+                        value={commercial.budget}
+                        onChange={(e) => setCommercial((p) => ({ ...p, budget: e.target.value }))}
+                        className="form-control"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="field-timeline" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        Preferred timeline (optional)
+                      </label>
+                      <input
+                        id="field-timeline"
+                        type="text"
+                        value={commercial.timeline}
+                        onChange={(e) => setCommercial((p) => ({ ...p, timeline: e.target.value }))}
+                        className="form-control"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="field-notes" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      Additional notes (optional)
+                    </label>
+                    <textarea
+                      id="field-notes"
+                      rows={3}
+                      value={commercial.notes}
+                      onChange={(e) => setCommercial((p) => ({ ...p, notes: e.target.value }))}
+                      className="form-control"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {delivery.phase === 'draft_reviewed' && delivery.draftSummary && (
+                <div role="status" className="rounded-md border border-[var(--control-border)] bg-[var(--wash)] p-4 space-y-2">
+                  <p className="text-sm font-bold text-[var(--text)]">Local draft summary (nothing was sent)</p>
+                  <dl className="text-sm space-y-1">
+                    {Object.entries(delivery.draftSummary).map(([k, v]) =>
+                      v ? (
+                        <div key={k} className="flex flex-wrap gap-2">
+                          <dt className="text-[var(--secondary)] font-medium">{k}:</dt>
+                          <dd className="text-[var(--text)]">{v}</dd>
+                        </div>
+                      ) : null,
+                    )}
+                  </dl>
+                  <p className="text-sm text-[var(--secondary)] pt-1">
+                    To start your request now, email{' '}
+                    <a href={`mailto:${COMPANY.email}`} className="inline-link font-semibold">
+                      {COMPANY.email}
+                    </a>
+                    .
+                  </p>
+                </div>
+              )}
+
+              {delivery.statusMessage && delivery.phase !== 'draft_reviewed' && (
+                <p role="status" aria-live="polite" className="text-sm font-semibold text-[var(--text)]">
+                  {delivery.statusMessage}
+                </p>
+              )}
+
+              <div className="pt-4 border-t border-[var(--hairline)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-[var(--secondary)] max-w-md">
+                  We use these details only to review your request and respond. Read our{' '}
+                  <Link to="/privacy" className="inline-link">
+                    Privacy Policy
+                  </Link>
+                  .
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  {delivery.deliveryMode === 'configured' ? (
+                    <button type="submit" disabled={delivery.phase === 'sending'} className="btn-primary">
+                      {delivery.phase === 'sending' ? 'Sending your request…' : 'Request a proposal'}
+                    </button>
+                  ) : (
+                    <>
+                      <button type="submit" className="btn-secondary">
+                        Review draft locally
+                      </button>
+                      <a href={`mailto:${COMPANY.email}`} className="btn-primary">
+                        Email {COMPANY.email}
+                      </a>
+                    </>
+                  )}
+                </div>
+              </div>
+            </form>
+          )}
+        </div>
+      </SectionRule>
+    </div>
+  );
+}

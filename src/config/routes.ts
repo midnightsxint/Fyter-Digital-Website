@@ -1,0 +1,613 @@
+import { COMPANY } from '../config/company';
+
+export type RouteId =
+  | 'home'
+  | 'commercial'
+  | 'government'
+  | 'procurement'
+  | 'enterprise'
+  | 'services'
+  | 'service-website-design'
+  | 'service-local-search'
+  | 'service-automation'
+  | 'service-hosting'
+  | 'service-accessibility'
+  | 'service-municipal-websites'
+  | 'service-multi-location'
+  | 'work'
+  | 'work-service-estimate'
+  | 'work-municipal-services'
+  | 'demo-service'
+  | 'demo-municipal'
+  | 'process'
+  | 'about'
+  | 'pricing'
+  | 'proposal'
+  | 'contact'
+  | 'audit'
+  | 'accessibility'
+  | 'privacy'
+  | 'terms';
+
+export interface RouteMeta {
+  id: RouteId;
+  path: string;
+  navLabel: string;
+  title: string;
+  description: string;
+  indexable: boolean;
+  includeInSitemap: boolean;
+  isDemo?: boolean;
+  breadcrumb: { label: string; path: string }[];
+  ogTitle?: string;
+}
+
+/**
+ * Single typed registry for navigation, internal links, route metadata,
+ * static prerendering, and sitemap generation.
+ */
+export const ROUTES: readonly RouteMeta[] = [
+  {
+    id: 'home',
+    path: '/',
+    navLabel: 'Home',
+    title: 'FYTER Digital — Website Design in Greenville, SC & Municipal Websites',
+    description:
+      'FYTER Digital designs, builds and manages websites and digital infrastructure for businesses, municipal governments and multi-location organizations.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [{ label: 'Home', path: '/' }],
+  },
+  {
+    id: 'commercial',
+    path: '/commercial',
+    navLabel: 'Commercial',
+    title: 'Commercial Websites & Lead Paths | FYTER Digital',
+    description:
+      'Website design, redesign and lead routing for Greenville, Upstate and nationwide businesses, trades, automotive, retail and regional teams.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Commercial', path: '/commercial' },
+    ],
+  },
+  {
+    id: 'government',
+    path: '/government',
+    navLabel: 'Government',
+    title: 'Municipal & Government Websites | FYTER Digital',
+    description:
+      'Modern municipal websites, CMS workflows, resident service paths and accessibility planning for towns, cities, counties and public agencies.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Government', path: '/government' },
+    ],
+  },
+  {
+    id: 'procurement',
+    path: '/government/procurement',
+    navLabel: 'Procurement',
+    title: 'Procurement & Qualifications | FYTER Digital',
+    description:
+      'Printable overview of FYTER Digital LLC implementation steps, scope questions, project controls and solicitation contact details.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Government', path: '/government' },
+      { label: 'Procurement', path: '/government/procurement' },
+    ],
+  },
+  {
+    id: 'enterprise',
+    path: '/enterprise',
+    navLabel: 'Enterprise',
+    title: 'Multi-Location & Enterprise Standards | FYTER Digital',
+    description:
+      'Explore ONE HOUSE, FYTER Digital’s concept architecture for coordinating shared standards, local details and owner review across locations.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Enterprise', path: '/enterprise' },
+    ],
+  },
+  {
+    id: 'services',
+    path: '/services',
+    navLabel: 'Services Overview',
+    title: 'Services | FYTER Digital',
+    description:
+      'Choose website design, local search, inquiry automation, hosting, accessibility, municipal websites or multi-location systems.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Services', path: '/services' },
+    ],
+  },
+  {
+    id: 'service-website-design',
+    path: '/services/website-design',
+    navLabel: 'Website design & redesign',
+    title: 'Website Design, Redesign & Modernization | FYTER Digital',
+    description:
+      'Build a new website around your services or modernize an existing site with clear service-area pages, mobile prototypes and redirect maps.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Services', path: '/services' },
+      { label: 'Website design & redesign', path: '/services/website-design' },
+    ],
+  },
+  {
+    id: 'service-local-search',
+    path: '/services/local-search',
+    navLabel: 'Local search & listings',
+    title: 'Local Search, Listings & QR/NFC | FYTER Digital',
+    description:
+      'Keep hours, contact details and directions consistent across search pages, Google Business Profile, Apple Business Connect and QR/NFC destinations.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Services', path: '/services' },
+      { label: 'Local search & listings', path: '/services/local-search' },
+    ],
+  },
+  {
+    id: 'service-automation',
+    path: '/services/automation',
+    navLabel: 'Inquiry routing & automation',
+    title: 'Inquiry Routing & Follow-Up Automation | FYTER Digital',
+    description:
+      'Map every form or booking request to a named owner with documented CRM fields, notifications, duplicate handling and failure escalation.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Services', path: '/services' },
+      { label: 'Inquiry routing & automation', path: '/services/automation' },
+    ],
+  },
+  {
+    id: 'service-hosting',
+    path: '/services/hosting',
+    navLabel: 'Hosting & maintenance',
+    title: 'Hosting, Maintenance & Recovery | FYTER Digital',
+    description:
+      'Define publishing permissions, staging, TLS, monitoring, patch cycles, backups, verified restores and rollback plans.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Services', path: '/services' },
+      { label: 'Hosting & maintenance', path: '/services/hosting' },
+    ],
+  },
+  {
+    id: 'service-accessibility',
+    path: '/services/accessibility',
+    navLabel: 'Accessibility',
+    title: 'Accessibility for Pages & Documents | FYTER Digital',
+    description:
+      'Structured HTML, document and PDF review, keyboard testing, contrast verification and editorial coaching around real user tasks.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Services', path: '/services' },
+      { label: 'Accessibility', path: '/services/accessibility' },
+    ],
+  },
+  {
+    id: 'service-municipal-websites',
+    path: '/services/municipal-websites',
+    navLabel: 'Municipal CMS & migration',
+    title: 'Municipal CMS, Migration & Resident Services | FYTER Digital',
+    description:
+      'Plan legacy municipal site migrations with task-based navigation, permissioned CMS roles, archive redirects and staff training.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Services', path: '/services' },
+      { label: 'Municipal CMS & migration', path: '/services/municipal-websites' },
+    ],
+  },
+  {
+    id: 'service-multi-location',
+    path: '/services/multi-location',
+    navLabel: 'Multi-location systems',
+    title: 'Multi-Location Website Systems | FYTER Digital',
+    description:
+      'Set shared fields and local editing boundaries for multi-branch businesses, including location pages, listings and pilot acceptance tests.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Services', path: '/services' },
+      { label: 'Multi-location systems', path: '/services/multi-location' },
+    ],
+  },
+  {
+    id: 'work',
+    path: '/work',
+    navLabel: 'Our Work',
+    title: 'Our Work & Working Demonstrations | FYTER Digital',
+    description:
+      'Test original FYTER Digital working demonstrations for commercial service requests and municipal public record search.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Our Work', path: '/work' },
+    ],
+  },
+  {
+    id: 'work-service-estimate',
+    path: '/work/service-estimate',
+    navLabel: 'Service estimate demo',
+    title: 'Case Overview: Service Estimate Demonstration | FYTER Digital',
+    description:
+      'Original commercial FYTER demonstration showing conditional appliance repair selection, summary review and invalid-state clearing.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Our Work', path: '/work' },
+      { label: 'Service estimate', path: '/work/service-estimate' },
+    ],
+  },
+  {
+    id: 'work-municipal-services',
+    path: '/work/municipal-services',
+    navLabel: 'Municipal services demo',
+    title: 'Case Overview: Municipal Services Demonstration | FYTER Digital',
+    description:
+      'Original government FYTER demonstration showing normalized public record search, department browsing and linked meeting agendas and minutes.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Our Work', path: '/work' },
+      { label: 'Municipal services', path: '/work/municipal-services' },
+    ],
+  },
+  {
+    id: 'demo-service',
+    path: '/demo/service',
+    navLabel: 'Service Website Demonstration',
+    title: 'FYTER Digital — Service Website Demonstration',
+    description: 'Fictional appliance repair estimate walkthrough. No request will be sent.',
+    indexable: false,
+    includeInSitemap: false,
+    isDemo: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Our Work', path: '/work' },
+      { label: 'Service Demonstration', path: '/demo/service' },
+    ],
+  },
+  {
+    id: 'demo-municipal',
+    path: '/demo/municipal',
+    navLabel: 'Municipal Website Demonstration',
+    title: 'FYTER Digital — Municipal Website Demonstration',
+    description: 'Fictional Town of Alder Crossing website demonstration. Sample records only; no live alerts or public services.',
+    indexable: false,
+    includeInSitemap: false,
+    isDemo: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Our Work', path: '/work' },
+      { label: 'Municipal Demonstration', path: '/demo/municipal' },
+    ],
+  },
+  {
+    id: 'process',
+    path: '/process',
+    navLabel: 'Process',
+    title: 'How We Work & Handoff Process | FYTER Digital',
+    description:
+      'See what changes hands at each stage from defining scope and testing prototypes to verification, DNS launch and account transfer.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Process', path: '/process' },
+    ],
+  },
+  {
+    id: 'about',
+    path: '/about',
+    navLabel: 'About',
+    title: 'About FYTER Digital | Greenville, South Carolina',
+    description:
+      'FYTER Digital LLC is a website engineering and digital infrastructure firm founded by Michael Bardsley in Greenville, South Carolina.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'About', path: '/about' },
+    ],
+  },
+  {
+    id: 'pricing',
+    path: '/pricing',
+    navLabel: 'Commercial pricing',
+    title: 'Commercial Website Options | FYTER Digital',
+    description:
+      'Compare Essential, Growth, Advanced and Enterprise commercial website scopes. Written proposals confirm work, ownership and costs.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Commercial pricing', path: '/pricing' },
+    ],
+  },
+  {
+    id: 'proposal',
+    path: '/proposal',
+    navLabel: 'Request a Proposal',
+    title: 'Request a Proposal | FYTER Digital',
+    description:
+      'Tell FYTER Digital what your business, municipal agency or multi-location organization needs the website to accomplish.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Request a Proposal', path: '/proposal' },
+    ],
+  },
+  {
+    id: 'contact',
+    path: '/contact',
+    navLabel: 'Contact',
+    title: 'Contact FYTER Digital | Greenville, SC',
+    description:
+      'Start a project inquiry, consultation request, procurement question or capability statement request with FYTER Digital LLC.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Contact', path: '/contact' },
+    ],
+  },
+  {
+    id: 'audit',
+    path: '/audit',
+    navLabel: 'Get a Website Audit',
+    title: 'Request a Free Website Audit | FYTER Digital',
+    description:
+      'Request a manual review of your public website covering mobile usability, page speed, search basics, accessibility barriers and contact paths.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Website Audit', path: '/audit' },
+    ],
+  },
+  {
+    id: 'accessibility',
+    path: '/accessibility',
+    navLabel: 'Accessibility',
+    title: 'Accessibility Statement | FYTER Digital',
+    description:
+      'FYTER Digital’s WCAG 2.2 Level AA engineering objective and direct feedback contact for reporting any accessibility barrier.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Accessibility', path: '/accessibility' },
+    ],
+  },
+  {
+    id: 'privacy',
+    path: '/privacy',
+    navLabel: 'Privacy',
+    title: 'Privacy Policy | FYTER Digital LLC',
+    description:
+      'How FYTER Digital LLC handles contact form fields, technical logs, retention criteria, demonstrations and privacy requests.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Privacy', path: '/privacy' },
+    ],
+  },
+  {
+    id: 'terms',
+    path: '/terms',
+    navLabel: 'Terms of Service',
+    title: 'Terms of Service | FYTER Digital LLC',
+    description:
+      'Website terms governing access, interactive demonstrations, intellectual property, downloadable guides and inquiry submissions for FYTER Digital LLC.',
+    indexable: true,
+    includeInSitemap: true,
+    breadcrumb: [
+      { label: 'Home', path: '/' },
+      { label: 'Terms of Service', path: '/terms' },
+    ],
+  },
+] as const;
+
+export const NOT_FOUND_META: RouteMeta = {
+  id: 'home',
+  path: '/404',
+  navLabel: 'Not Found',
+  title: 'Page Not Found | FYTER Digital',
+  description: 'We couldn’t find that page.',
+  indexable: false,
+  includeInSitemap: false,
+  breadcrumb: [{ label: 'Home', path: '/' }],
+};
+
+export function normalizePathname(pathname: string): string {
+  const clean = pathname.split('?')[0].split('#')[0] || '/';
+  if (clean.length > 1 && clean.endsWith('/')) {
+    return clean.slice(0, -1);
+  }
+  return clean;
+}
+
+export function findRoute(pathname: string): RouteMeta | null {
+  const normalized = normalizePathname(pathname);
+  return ROUTES.find((route) => route.path === normalized) ?? null;
+}
+
+export function getSitemapRoutes(): RouteMeta[] {
+  return ROUTES.filter((route) => route.includeInSitemap && route.indexable);
+}
+
+/**
+ * Header navigation groups — single source of truth matching section 03.
+ */
+export const HEADER_NAV = {
+  solutions: {
+    label: 'Solutions',
+    items: [
+      { label: 'Commercial', description: 'Local businesses, trades, retail and regional teams', path: '/commercial' },
+      { label: 'Government', description: 'Municipalities, counties and public agencies', path: '/government' },
+      { label: 'Enterprise', description: 'Multi-location standards and local workflows', path: '/enterprise' },
+      { label: 'Get a Website Audit', description: 'Request a manual review of your public website', path: '/audit' },
+    ],
+  },
+  services: {
+    label: 'Services',
+    overview: { label: 'Services Overview', path: '/services' },
+    groups: [
+      {
+        heading: 'Business',
+        items: [
+          { label: 'Website design & redesign', path: '/services/website-design' },
+          { label: 'Local search & listings', path: '/services/local-search' },
+          { label: 'Inquiry routing & automation', path: '/services/automation' },
+        ],
+      },
+      {
+        heading: 'Public sector',
+        items: [
+          { label: 'Municipal CMS & migration', path: '/services/municipal-websites' },
+          { label: 'Accessibility', path: '/services/accessibility' },
+        ],
+      },
+      {
+        heading: 'Shared infrastructure',
+        items: [
+          { label: 'Hosting & maintenance', path: '/services/hosting' },
+          { label: 'Multi-location systems', path: '/services/multi-location' },
+        ],
+      },
+    ],
+    footerLinks: [
+      { label: 'Process', path: '/process' },
+      { label: 'Commercial pricing', path: '/pricing' },
+    ],
+  },
+  government: {
+    label: 'Government',
+    items: [
+      { label: 'Government Overview', description: 'Resident services, editing roles and accessibility', path: '/government' },
+      { label: 'Municipal Demonstration', description: 'Explore the fictional Town of Alder Crossing', path: '/demo/municipal' },
+      { label: 'Procurement & Qualifications', description: '13-step implementation and printable overview', path: '/government/procurement' },
+    ],
+  },
+} as const;
+
+export const FOOTER_GROUPS = [
+  {
+    heading: 'Solutions',
+    links: [
+      { label: 'Commercial', path: '/commercial' },
+      { label: 'Government', path: '/government' },
+      { label: 'Enterprise', path: '/enterprise' },
+      { label: 'Services Overview', path: '/services' },
+      { label: 'Get a Website Audit', path: '/audit' },
+    ],
+  },
+  {
+    heading: 'Work & process',
+    links: [
+      { label: 'Our Work', path: '/work' },
+      { label: 'Service estimate demo', path: '/demo/service' },
+      { label: 'Municipal demonstration', path: '/demo/municipal' },
+      { label: 'Process', path: '/process' },
+      { label: 'Commercial pricing', path: '/pricing' },
+    ],
+  },
+  {
+    heading: 'Start a project',
+    links: [
+      { label: 'Request a Proposal', path: '/proposal' },
+      { label: 'Contact', path: '/contact' },
+      { label: 'Procurement & Qualifications', path: '/government/procurement' },
+      { label: 'Accessibility', path: '/services/accessibility' },
+    ],
+  },
+  {
+    heading: 'Company',
+    links: [
+      { label: 'About FYTER Digital', path: '/about' },
+      { label: 'Accessibility Statement', path: '/accessibility' },
+      { label: 'Privacy Policy', path: '/privacy' },
+      { label: 'Terms of Service', path: '/terms' },
+      { label: COMPANY.email, path: `mailto:${COMPANY.email}`, external: true },
+    ],
+  },
+] as const;
+
+export function buildJsonLd(route: RouteMeta, productionOrigin: string | null): object[] {
+  if (!route.indexable) return [];
+  const baseUrl = productionOrigin ? productionOrigin.replace(/\/$/, '') : undefined;
+
+  const org: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: COMPANY.legalName,
+    alternateName: COMPANY.brandName,
+    email: COMPANY.email,
+    founder: {
+      '@type': 'Person',
+      name: COMPANY.founder,
+    },
+    areaServed: [
+      { '@type': 'City', name: 'Greenville', containedInPlace: { '@type': 'State', name: 'South Carolina' } },
+      { '@type': 'City', name: 'Spartanburg', containedInPlace: { '@type': 'State', name: 'South Carolina' } },
+      { '@type': 'City', name: 'Greer', containedInPlace: { '@type': 'State', name: 'South Carolina' } },
+      { '@type': 'City', name: 'Mauldin', containedInPlace: { '@type': 'State', name: 'South Carolina' } },
+      { '@type': 'City', name: 'Simpsonville', containedInPlace: { '@type': 'State', name: 'South Carolina' } },
+      { '@type': 'City', name: 'Anderson', containedInPlace: { '@type': 'State', name: 'South Carolina' } },
+      { '@type': 'Country', name: 'United States' },
+    ],
+  };
+  if (baseUrl) {
+    org.url = baseUrl;
+  }
+
+  const graph: object[] = [org];
+
+  if (route.path.startsWith('/services/')) {
+    const serviceSchema: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: route.navLabel,
+      description: route.description,
+      provider: {
+        '@type': 'Organization',
+        name: COMPANY.legalName,
+      },
+      areaServed: 'Greenville, South Carolina and nationwide by scope',
+    };
+    if (baseUrl) {
+      serviceSchema.url = `${baseUrl}${route.path}`;
+    }
+    graph.push(serviceSchema);
+  }
+
+  return graph;
+}

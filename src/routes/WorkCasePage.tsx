@@ -131,7 +131,14 @@ export function WorkCasePage({ slug }: { slug: string }) {
                   <dt className="text-[#9ec5ff]">Permission scope</dt>
                   <dd className="text-[#d4e2f4] mt-0.5 leading-relaxed">{project.permissionScope}</dd>
                 </div>
+                {project.verifiedOutcome && (
+                  <div className="pt-3">
+                    <dt>Verified result · <time dateTime={project.verifiedOutcome.date}>{project.verifiedOutcome.date}</time></dt>
+                    <dd>{project.verifiedOutcome.statement}</dd>
+                  </div>
+                )}
               </dl>
+              {project.approvedExternalLink && <a href={project.approvedExternalLink} className="inline-link-dark">Visit the approved project</a>}
               <Link to={project.demoPath} className="btn-on-dark w-full">
                 {project.demoCtaLabel}
               </Link>

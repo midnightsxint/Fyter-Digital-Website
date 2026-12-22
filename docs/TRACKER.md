@@ -10,3 +10,4 @@ Each numbered entry corresponds to a branch commit. Use git log --stat for the e
 6. CommercialPage now covers domain access, maintenance, deliverables, consultation and click to call. TypeScript passed. No unapproved pricing. Next government procurement.
 7. ProcurementPage adds illustrative review dates, record search, vendor dependencies and accessibility checks. TypeScript passed. Current legal applicability and government credentials require owner review. No contracts claimed. Next owner dashboard.
 8. OwnerPreview and EnterprisePage cover three simulated stores and all 24 proposed modules. TypeScript passed. No live systems, customer data or capacity claims. Next portfolio evidence.
+9. WorkCasePage, routes tests and asset register support dated outcomes and document withheld projects. TypeScript and 34 tests passed. Owner authorization and verifiable results remain required. Next regression checks.

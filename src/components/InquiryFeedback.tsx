@@ -3,20 +3,16 @@ import React from 'react';
 
 export type DeliveryMode = 'checking' | 'configured' | 'unavailable';
 
-export function UnconfiguredDeliveryBanner() {
+export function DeliveryBanner({mode}: {mode:DeliveryMode}) {
+  const notices = {
+    checking: 'Checking online delivery…',
+    configured: 'Online requests are available.',
+    unavailable: 'Draft only. Nothing will be sent.',
+  };
   return (
-    <div
-      role="status"
-      className="mb-8 rounded-lg border border-[#B54708] bg-[#FFF8EB] p-4 sm:p-5 text-[var(--text)]"
-    >
-      <p className="text-base font-semibold text-[#7A2E0E] mb-1">
-        Online delivery is unavailable. Contact us directly at{' '}
-        <DirectContact className="underline underline-offset-2 text-[#7A2E0E]" />.
-      </p>
-      <p className="text-sm text-[#63290E]">
-        No server intake endpoint is connected in this preview environment. You can validate your entries and review a
-        local summary below, but nothing is sent or saved online.
-      </p>
+    <div className="mb-8 rounded-lg border border-[var(--hairline)] bg-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+      <p role="status" className="font-semibold text-[var(--text)]">{notices[mode]}</p>
+      <DirectContact className="inline-link text-sm font-semibold" />
     </div>
   );
 }

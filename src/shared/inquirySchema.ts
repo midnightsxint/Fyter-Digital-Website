@@ -1,3 +1,4 @@
+import { ALLOWED_CAMPAIGN_CODES } from './campaign';
 import { z } from 'zod';
 
 /**
@@ -33,21 +34,6 @@ export const ALLOWED_CONTACT_INTENTS = [
 ] as const;
 
 export const ALLOWED_DIVISIONS = ['commercial', 'government', 'enterprise'] as const;
-
-export const ALLOWED_CAMPAIGN_CODES = [
-  'direct',
-  'home',
-  'commercial',
-  'government',
-  'procurement',
-  'enterprise',
-  'services',
-  'work',
-  'pricing',
-  'audit',
-  'about',
-  'footer',
-] as const;
 
 export const ALLOWED_SOURCE_ROUTES = [
   '/proposal',

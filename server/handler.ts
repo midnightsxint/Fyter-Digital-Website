@@ -106,7 +106,10 @@ export function createInquiryHandler(options?: {
   const rateBuckets = new Map<string, number[]>();
   const ledger = isIntakeConfigured(config) ? new Ledger(env.FYTER_LEDGER_PATH || ':memory:') : null;
 
+  let nextPrune = 0;
   const pruneCaches = (now: number) => {
+    if (now < nextPrune) return;
+    nextPrune = now + Math.min(windowMs, 60000);
     for (const [ip, hits] of rateBuckets.entries()) {
       const fresh = hits.filter((ts) => now - ts < windowMs);
       if (fresh.length === 0) rateBuckets.delete(ip);
@@ -165,8 +168,8 @@ export function createInquiryHandler(options?: {
     pruneCaches(now);
 
     const ipKey = req.clientIp || 'unknown';
-    const hits = rateBuckets.get(ipKey) ?? [];
-    if (hits.length >= maxPerWindow) {
+    const hits = (rateBuckets.get(ipKey) ?? []).filter((ts) => now - ts < windowMs);
+    if (hits.length >= maxPerWindow || (!hits.length && rateBuckets.size >= 50000)) {
       return {
         status: 429,
         headers: baseHeaders,
@@ -190,6 +193,11 @@ export function createInquiryHandler(options?: {
 
     if (!ledger) return { status: 503, headers: baseHeaders, body: { error: 'Online intake is unavailable.' } };
     const payload = parsed.data;
+    const expectedSource =
+      payload.kind === 'contact' ? '/contact' : payload.kind === 'audit' ? '/audit' : '/proposal';
+    if (payload.sourceRoute && payload.sourceRoute !== expectedSource) {
+      return { status: 422, headers: baseHeaders, body: { error: 'Invalid inquiry source.' } };
+    }
     const envelope = buildIntakeEnvelope(payload, config);
     const { requestId } = envelope;
     try {

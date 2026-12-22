@@ -186,7 +186,7 @@ export function SiteFooter() {
               SC Registered LLC
             </span>
             <span className="whitespace-nowrap">WCAG 2.2 AA Objective</span>
-            <span className="whitespace-nowrap">100% Client Account Ownership</span>
+            <span className="whitespace-nowrap">Client account ownership</span>
             <span className="whitespace-nowrap">Direct Greenville Engineering</span>
           </div>
           {COMPANY.capabilityPdfUrl && (

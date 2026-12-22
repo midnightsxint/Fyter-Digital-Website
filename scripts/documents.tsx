@@ -8,7 +8,7 @@ import { Statement } from '../src/components/Statement';
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/chromium' });
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-  const logo = 'data:image/png;base64,' + readFileSync('public' + COMPANY.logo.src).toString('base64');
+  const logo = 'data:image/webp;base64,' + readFileSync('public' + COMPANY.logo.src).toString('base64');
   const css = readFileSync('src/statement.css', 'utf8');
   await page.setContent(
     `<!DOCTYPE html><html lang="en"><head><title>${COMPANY.legalName} Municipal Capability Statement</title><style>body{margin:0}@page{size:letter;margin:0.55in}${css}</style></head><body>${renderToStaticMarkup(<Statement logo={logo} />)}</body></html>`,

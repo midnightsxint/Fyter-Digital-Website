@@ -30,7 +30,7 @@ export const THEME_MODES: readonly ThemeMeta[] = [
     shortLabel: 'Reedy River',
     detail: 'Liberty Bridge sunset & river teal',
     swatch: 'linear-gradient(135deg, #1b1130 0%, #8b3b6b 45%, #0e7490 100%)',
-    imageSrc: '/assets/aistudio/IMG_0546_dfe563b6.jpeg',
+    imageSrc: '/assets/aistudio/IMG_0546_dfe563b6.webp',
   },
   {
     id: 'blue-ridge',
@@ -38,7 +38,7 @@ export const THEME_MODES: readonly ThemeMeta[] = [
     shortLabel: 'Blue Ridge',
     detail: 'Misty alpine ridges & golden light',
     swatch: 'linear-gradient(135deg, #0b1b26 0%, #2c5b7c 55%, #c59b2d 100%)',
-    imageSrc: '/assets/aistudio/IMG_0547_b3b22804.jpeg',
+    imageSrc: '/assets/aistudio/IMG_0547_b3b22804.webp',
   },
   {
     id: 'civic-paper',

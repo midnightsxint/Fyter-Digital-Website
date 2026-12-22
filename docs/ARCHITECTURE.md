@@ -1,0 +1,6 @@
+# Architecture
+Node 24 runs Express on the configured PORT. In development Vite transforms index.html. Production loads the build metadata and refuses inconsistent indexing settings. scripts/prerender.ts renders the route registry via src/entry-server.tsx, with dedicated demo shells and 404 output. Static assets and API responses receive security headers. Only the server should serve dist. Never upload the whole folder to a static host.
+
+src/App.tsx switches typed paths inside the sensory and router providers, site layout, dialogs and error boundary. Inquiry pages render synchronously on the server and load separately in the browser. Browser query presets are applied after hydration. Page titles, descriptions, social tags, canonicals and JSON-LD follow route navigation. Demo state is isolated in memory. The company module contains only public information. scripts/documents.tsx uses Chromium to print the same Statement as the HTML viewer.
+
+The shared Zod schema feeds the client hook and handler. Ledger reservations precede any external dispatch. A trusted endpoint is the only route to the external CRM. SQLite enables restart recovery on one persistent host. Cloud Run local disks do not provide that guarantee. See INTEGRATIONS.md and DEPLOYMENT.md.

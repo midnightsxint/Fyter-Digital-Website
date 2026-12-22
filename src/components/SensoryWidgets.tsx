@@ -239,7 +239,7 @@ export function LiveNodePulse() {
       aria-label="Simulated infrastructure node status"
     >
       <span className="inline-block h-2 w-2 rounded-full bg-[#38bdf8] optical-pulse" aria-hidden="true" />
-      <span>Greenville Node · Active · 99.99%</span>
+      <span>Greenville node</span>
       <span className="text-[#60a5fa] tabular-nums">{latencyMs}ms</span>
       <span className="text-[#7fa0c8] normal-case tracking-normal">(simulated)</span>
     </div>

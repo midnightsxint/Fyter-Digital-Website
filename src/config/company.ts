@@ -13,9 +13,9 @@ export const COMPANY = {
   email: 'hello@fyterdigital.com',
   productionOrigin: 'https://fyterdigital.com',
   logo: {
-    src: '/assets/aistudio/FYTER_Digital_Tech_Logo_5ea4b1a0.png',
-    width: 2172,
-    height: 724,
+    src: '/assets/aistudio/fyter-brand.webp',
+    width: 720,
+    height: 240,
     alt: 'FYTER Digital logo',
   },
   // Explicitly unprovided values — replace null with verified details before launch.

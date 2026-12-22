@@ -52,14 +52,24 @@ export class Ledger {
     return this.db.prepare("SELECT id, created, state, reason FROM leads WHERE state!='accepted'").all();
   }
 
+  // Resolve an interrupted request only after an operator has checked provider records.
+  recover(id: string, now = Date.now()) {
+    return this.db
+      .prepare(
+        `UPDATE leads SET state='review',reason='interrupted'
+      WHERE id=? AND state IN ('pending','retrying') AND created < ? AND (state='pending' OR CAST(reason AS INTEGER) < ?)`,
+      )
+      .run(id, now - 300000, now - 300000).changes;
+  }
+
   // Explicit operator action only, after checking the provider for this ID.
-  claim(id: string) {
+  claim(id: string, now = Date.now()) {
     const row = this.db
       .prepare(
-        `UPDATE leads SET state='retrying' WHERE id=? AND state='review'
+        `UPDATE leads SET state='retrying',reason=? WHERE id=? AND state='review'
       RETURNING envelope`,
       )
-      .get(id);
+      .get(String(now), id);
     return row ? (JSON.parse(String(row.envelope)) as IntakeEnvelope) : null;
   }
 

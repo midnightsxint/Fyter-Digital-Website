@@ -1,4 +1,4 @@
-import { ALLOWED_CAMPAIGN_CODES } from '../shared/inquirySchema';
+import { ALLOWED_CAMPAIGN_CODES } from '../shared/campaign';
 import { findRoute } from '../config/routes';
 import { PUBLIC_FLAGS } from '../config/flags';
 

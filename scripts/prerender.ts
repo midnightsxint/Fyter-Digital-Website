@@ -1,3 +1,4 @@
+import { COMPANY } from '../src/config/company';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,16 +12,15 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 
 function escapeHtmlAttr(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('"', '&quot;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;');
+  return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 function buildHeadTags(route: RouteMeta, productionOrigin: string | null, indexingAllowed: boolean): string {
   const robotsValue = indexingAllowed && route.indexable ? 'index, follow' : 'noindex, nofollow, noarchive';
   const tags: string[] = [
+    `<meta name="fyter-indexing" content="${indexingAllowed ? 'enabled' : 'disabled'}" />`,
+    `<meta name="twitter:title" content="${escapeHtmlAttr(route.title)}" />`,
+    `<meta name="twitter:description" content="${escapeHtmlAttr(route.description)}" />`,
     `<meta name="robots" content="${robotsValue}" />`,
     `<meta property="og:title" content="${escapeHtmlAttr(route.ogTitle ?? route.title)}" />`,
     `<meta property="og:description" content="${escapeHtmlAttr(route.description)}" />`,
@@ -40,8 +40,16 @@ function buildHeadTags(route: RouteMeta, productionOrigin: string | null, indexi
   return tags.join('\n    ');
 }
 
-function applyTemplate(template: string, route: RouteMeta, appHtml: string, productionOrigin: string | null, indexingAllowed: boolean): string {
-  let html = template;
+function applyTemplate(
+  template: string,
+  route: RouteMeta,
+  appHtml: string,
+  productionOrigin: string | null,
+  indexingAllowed: boolean,
+): string {
+  let html = template
+    .replace(/<meta name="twitter:(title|description)"[^>]*>/g, '')
+    .replaceAll('content="/og-fyter-digital.png"', `content="${COMPANY.productionOrigin}/og-fyter-digital.png"`);
   // Replace title, description, robots, and placeholders cleanly
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtmlAttr(route.title)}</title>`);
   html = html.replace(
@@ -62,9 +70,16 @@ function main() {
     throw new Error('dist/index.html missing — run vite build before scripts/prerender.ts');
   }
   const template = fs.readFileSync(templatePath, 'utf-8');
-  const productionOrigin = isApprovedProductionOrigin(process.env.FYTER_PUBLIC_ORIGIN);
+  const productionOrigin = COMPANY.productionOrigin;
+  if (
+    process.env.FYTER_ALLOW_INDEXING === 'true' &&
+    isApprovedProductionOrigin(process.env.FYTER_PUBLIC_ORIGIN) !== productionOrigin
+  ) {
+    throw Error('Indexing requires the approved company origin.');
+  }
   const indexingAllowed = isIndexingEnabled(process.env);
 
+  fs.writeFileSync(path.join(DIST_DIR, 'build-info.json'), JSON.stringify({ productionOrigin, indexingAllowed }));
   let prerenderCount = 0;
 
   for (const route of ROUTES) {

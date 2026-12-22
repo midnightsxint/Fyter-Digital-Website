@@ -38,19 +38,19 @@ test('route paths are unique and JSON-LD contains only public organization facts
   assert.equal('address' in graph[0], false);
 });
 
-test('portfolio requires a publication scope and keeps fictional projects separate from client results',()=>{
- for(const project of PUBLISHED_PROJECTS){
-  assert.ok(project.permissionScope.trim());
-  assert.ok(project.objective.trim() && project.fyterContribution.trim());
-  if(project.relationship==='original demonstration'){
-   assert.equal(project.verifiedOutcome,null);
-   assert.equal(project.approvedExternalLink,null);
-   assert.equal(findRoute(project.demoPath)?.isDemo,true);
+test('portfolio requires a publication scope and keeps fictional projects separate from client results', () => {
+  for (const project of PUBLISHED_PROJECTS) {
+    assert.ok(project.permissionScope.trim());
+    assert.ok(project.objective.trim() && project.fyterContribution.trim());
+    if (project.relationship === 'original demonstration') {
+      assert.equal(project.verifiedOutcome, null);
+      assert.equal(project.approvedExternalLink, null);
+      assert.equal(findRoute(project.demoPath)?.isDemo, true);
+    }
+    if (project.verifiedOutcome) {
+      assert.match(project.verifiedOutcome.date, /^\d{4}-\d{2}-\d{2}$/);
+      assert.ok(project.verifiedOutcome.statement.trim());
+    }
+    if (project.approvedExternalLink) assert.equal(new URL(project.approvedExternalLink).protocol, 'https:');
   }
-  if(project.verifiedOutcome) {
-    assert.match(project.verifiedOutcome.date,/^\d{4}-\d{2}-\d{2}$/);
-    assert.ok(project.verifiedOutcome.statement.trim());
-  }
-  if(project.approvedExternalLink)assert.equal(new URL(project.approvedExternalLink).protocol,'https:');
- }
 });

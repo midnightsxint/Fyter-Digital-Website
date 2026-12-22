@@ -137,9 +137,9 @@ export function HomePage() {
                 </Link>
               </div>
               <nav aria-label="Explore divisions" className="division-links">
-                <Link to="/commercial">Commercial</Link>
-                <Link to="/government">Government</Link>
-                <Link to="/enterprise">Enterprise</Link>
+                <Link to="/commercial">Commercial <ArrowRight className="hidden sm:inline" size={15} aria-hidden="true" /></Link>
+                <Link to="/government">Government <ArrowRight className="hidden sm:inline" size={15} aria-hidden="true" /></Link>
+                <Link to="/enterprise">Enterprise <ArrowRight className="hidden sm:inline" size={15} aria-hidden="true" /></Link>
               </nav>
             </div>
 
@@ -586,7 +586,7 @@ export function HomePage() {
             {[
               {
                 label: 'Ownership',
-                title: '100% client control',
+                title: 'Client account ownership',
                 detail: 'Domains, hosting accounts, analytics and repositories remain registered in your organization’s name.',
                 link: { to: '/process', text: 'See handoff process' },
               },
@@ -756,7 +756,7 @@ export function HomePage() {
               ].map((phase) => (
                 <li
                   key={phase.num}
-                  className="rounded-lg border border-[#2b4d7c] bg-[#09182e]/90 px-5 py-4 flex flex-col gap-1.5"
+                  className="surface-dark rounded-lg border border-[#2b4d7c] bg-[#09182e]/90 px-5 py-4 flex flex-col gap-1.5"
                 >
                   <span className="figure-label-dark text-[#60a5fa]">{phase.num}</span>
                   <span className="text-base font-bold text-white">{phase.title}</span>

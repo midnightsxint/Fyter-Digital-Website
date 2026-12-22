@@ -1,7 +1,7 @@
 import { DirectContact } from '../components/DirectContact';
 import React, { useState } from 'react';
 import { DarkPageHero, SectionRule } from '../components/EditorialPrimitives';
-import { ErrorSummaryBox, FieldError, UnconfiguredDeliveryBanner } from '../components/InquiryFeedback';
+import { ErrorSummaryBox, FieldError, DeliveryBanner } from '../components/InquiryFeedback';
 import { SITE_MEDIA } from '../config/media';
 import { findRoute } from '../config/routes';
 import { Link } from '../lib/router';
@@ -61,7 +61,7 @@ export function AuditPage() {
 
       <SectionRule className="bg-[var(--wash)] text-[var(--text)]">
         <div className="container-fyter max-w-4xl">
-          {delivery.deliveryMode === 'unavailable' && <UnconfiguredDeliveryBanner />}
+          <DeliveryBanner mode={delivery.deliveryMode} />
 
           {delivery.phase === 'accepted' ? (
             <div role="status" className="rounded-lg border-2 border-[var(--municipal-accent)] bg-[var(--paper)] p-6 md:p-8 space-y-4">
@@ -205,7 +205,7 @@ export function AuditPage() {
                     </button>
                   ) : (
                     <>
-                      <button type="submit" className="btn-secondary">
+                      <button type="submit" className="btn-secondary" disabled={delivery.deliveryMode === 'checking'}>
                         Review draft locally
                       </button>
                       <DirectContact className="btn-primary" />

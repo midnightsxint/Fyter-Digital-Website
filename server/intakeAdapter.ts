@@ -177,7 +177,7 @@ export function buildIntakeEnvelope(
     campaignCode: payload.campaignCode ?? null,
     fields,
     crmMappingHint: {
-      tags: ['fyter-website',division,intent],
+      tags: ['fyter-website', division, intent],
       pipeline: payload.kind === 'audit' ? 'audit' : division,
       marketingOptIn: false,
       contactName: payload.name,

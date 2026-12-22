@@ -24,9 +24,6 @@ import { WorkCasePage } from './routes/WorkCasePage';
 import { ProcessPage } from './routes/ProcessPage';
 import { AboutPage } from './routes/AboutPage';
 import { PricingPage } from './routes/PricingPage';
-import { ProposalPage } from './routes/ProposalPage';
-import { ContactPage } from './routes/ContactPage';
-import { AuditPage } from './routes/AuditPage';
 import { AccessibilityPage } from './routes/AccessibilityPage';
 import { PrivacyPage } from './routes/PrivacyPage';
 import { TermsPage } from './routes/TermsPage';
@@ -46,7 +43,11 @@ function DemoLoadingState({ label }: { label: string }) {
   );
 }
 
-function RouteSwitch() {
+export const isInquiry = (path:string) => ['/proposal','/contact','/audit'].includes(path);
+const LazyInquiries = lazy(() => import('./routes/Inquiries'));
+type FormProps = { Forms?:React.ComponentType<{path:string}> };
+
+function RouteSwitch({Forms}:FormProps) {
   const { location } = useRouter();
   const path = location.pathname;
 
@@ -93,12 +94,12 @@ function RouteSwitch() {
     content = <AboutPage />;
   } else if (path === '/pricing') {
     content = <PricingPage />;
-  } else if (path === '/proposal') {
-    content = <ProposalPage />;
-  } else if (path === '/contact') {
-    content = <ContactPage />;
-  } else if (path === '/audit') {
-    content = <AuditPage />;
+  } else if (isInquiry(path)) {
+    content = Forms ? <Forms path={path}/> : (
+      <Suspense fallback={<p role="status" className="bg-white p-8">Loading the request form…</p>}>
+        <LazyInquiries path={path}/>
+      </Suspense>
+    );
   } else if (path === '/accessibility') {
     content = <AccessibilityPage />;
   } else if (path === '/privacy') {
@@ -112,7 +113,7 @@ function RouteSwitch() {
   return <SiteLayout>{content}</SiteLayout>;
 }
 
-export function App({ initialPath }: { initialPath?: string }) {
+export function App({ initialPath, Forms }: { initialPath?: string } & FormProps) {
   const [unveilPhase, setUnveilPhase] = useState<UnveilPhase>('idle');
   const isHoldingIntro = unveilPhase === 'enter' || unveilPhase === 'laser';
   const isUnveiling = unveilPhase === 'split';
@@ -137,7 +138,7 @@ export function App({ initialPath }: { initialPath?: string }) {
           >
             <TopographicAtmosphere />
             <RainOverlay />
-            <RouteSwitch />
+            <RouteSwitch Forms={Forms} />
             <SpecViewOverlay />
             <TabOrderXRay />
             <CommandPalette />

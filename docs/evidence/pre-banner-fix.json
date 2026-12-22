@@ -1,0 +1,114 @@
+[
+  {
+    "route": "/",
+    "width": 390,
+    "lcp": 692,
+    "layoutShiftSum": 0,
+    "bytes": 941466
+  },
+  {
+    "route": "/commercial",
+    "width": 390,
+    "lcp": 172,
+    "layoutShiftSum": 0,
+    "bytes": 789248
+  },
+  {
+    "route": "/government",
+    "width": 390,
+    "lcp": 340,
+    "layoutShiftSum": 0,
+    "bytes": 788818
+  },
+  {
+    "route": "/enterprise",
+    "width": 390,
+    "lcp": 180,
+    "layoutShiftSum": 0,
+    "bytes": 745138
+  },
+  {
+    "route": "/work",
+    "width": 390,
+    "lcp": 256,
+    "layoutShiftSum": 0,
+    "bytes": 696920
+  },
+  {
+    "route": "/proposal",
+    "width": 390,
+    "lcp": 220,
+    "layoutShiftSum": 0.11824539411206078,
+    "bytes": 822402
+  },
+  {
+    "route": "/contact",
+    "width": 390,
+    "lcp": 320,
+    "layoutShiftSum": 0.12000649572649573,
+    "bytes": 846808
+  },
+  {
+    "route": "/audit",
+    "width": 390,
+    "lcp": 240,
+    "layoutShiftSum": 0.07623054131054131,
+    "bytes": 894392
+  },
+  {
+    "route": "/",
+    "width": 1440,
+    "lcp": 600,
+    "layoutShiftSum": 0,
+    "bytes": 941466
+  },
+  {
+    "route": "/commercial",
+    "width": 1440,
+    "lcp": 372,
+    "layoutShiftSum": 0,
+    "bytes": 789248
+  },
+  {
+    "route": "/government",
+    "width": 1440,
+    "lcp": 396,
+    "layoutShiftSum": 0,
+    "bytes": 788818
+  },
+  {
+    "route": "/enterprise",
+    "width": 1440,
+    "lcp": 412,
+    "layoutShiftSum": 0,
+    "bytes": 745138
+  },
+  {
+    "route": "/work",
+    "width": 1440,
+    "lcp": 348,
+    "layoutShiftSum": 0,
+    "bytes": 696920
+  },
+  {
+    "route": "/proposal",
+    "width": 1440,
+    "lcp": 676,
+    "layoutShiftSum": 0.025069135802469136,
+    "bytes": 822402
+  },
+  {
+    "route": "/contact",
+    "width": 1440,
+    "lcp": 632,
+    "layoutShiftSum": 0.026841700960219476,
+    "bytes": 846808
+  },
+  {
+    "route": "/audit",
+    "width": 1440,
+    "lcp": 312,
+    "layoutShiftSum": 0.021080864197530864,
+    "bytes": 894392
+  }
+]

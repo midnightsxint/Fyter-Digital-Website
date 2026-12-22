@@ -33,7 +33,7 @@ function applySecurityHeaders(req: Request, res: Response, isIndexableRoute: boo
         "img-src 'self' data:",
         "font-src 'self'",
         "connect-src 'self'",
-        "frame-src https://www.youtube-nocookie.com",
+        'frame-src https://www.youtube-nocookie.com',
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
@@ -54,6 +54,16 @@ function applySecurityHeaders(req: Request, res: Response, isIndexableRoute: boo
 }
 
 async function startServer() {
+  if (isProd) {
+    const built = JSON.parse(fs.readFileSync(path.join(DIST_DIR, 'build-info.json'), 'utf8'));
+    if (
+      built.indexingAllowed !== isIndexingEnabled(process.env) ||
+      (built.indexingAllowed &&
+        built.productionOrigin !== isApprovedProductionOrigin(process.env.FYTER_PUBLIC_ORIGIN))
+    ) {
+      throw Error('Indexing configuration changed. Rebuild the static routes before starting.');
+    }
+  }
   const app = express();
   const httpServer = http.createServer(app);
   app.disable('x-powered-by');
@@ -71,6 +81,14 @@ async function startServer() {
   });
 
   const inquiryHandler = createInquiryHandler({ env: process.env });
+  if (
+    isProd &&
+    process.env.FYTER_INTAKE_ENABLED === 'true' &&
+    (!inquiryHandler.isConfigured() ||
+      !(isApprovedProductionOrigin(process.env.FYTER_PUBLIC_ORIGIN) || process.env.FYTER_ALLOWED_ORIGINS))
+  ) {
+    throw Error('Enabled intake requires approved HTTPS origins and a valid destination configuration.');
+  }
 
   // Capture raw body length for strict 32kb enforcement without logging contents.
   app.use(
@@ -186,7 +204,12 @@ async function startServer() {
     // Never serve the server bundle, the build manifest or direct HTML aliases.
     app.use((req, res, next) => {
       let url: string;
-      try { url = decodeURIComponent(req.path); } catch { res.sendStatus(400); return; }
+      try {
+        url = decodeURIComponent(req.path);
+      } catch {
+        res.sendStatus(400);
+        return;
+      }
       if (/\.(?:js|json|map)$/i.test(url) && !/^\/assets\/[\w-]+-[\w-]{8}\.js$/.test(url)) {
         res.sendStatus(404);
         return;
@@ -252,7 +275,9 @@ async function startServer() {
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`FYTER Digital server running on http://localhost:${PORT} (${isProd ? 'production' : 'development'})`);
+    console.log(
+      `FYTER Digital server running on http://localhost:${PORT} (${isProd ? 'production' : 'development'})`,
+    );
   });
 }
 

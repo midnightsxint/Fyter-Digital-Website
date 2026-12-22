@@ -1,7 +1,7 @@
 import { measure, rememberCampaign } from './measurement';
 import { COMPANY } from '../config/company';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { findRoute, NOT_FOUND_META, normalizePathname, type RouteMeta } from '../config/routes';
+import { buildJsonLd, findRoute, NOT_FOUND_META, normalizePathname, type RouteMeta } from '../config/routes';
 
 export interface RouterLocation {
   pathname: string;
@@ -67,17 +67,17 @@ export function RouterProvider({ initialPath, children }: RouterProviderProps) {
     if (initialPath && typeof window !== 'undefined') {
       setLocation(parseHref(window.location.pathname + window.location.search + window.location.hash));
     }
-    const click = (e:MouseEvent) => {
+    const click = (e: MouseEvent) => {
       const a = e.target instanceof Element ? e.target.closest('a') : null;
       if (!a) return;
-      if (a.protocol==='tel:') measure('telephone_click');
-      if (a.protocol==='mailto:') measure('email_click');
-      if (a.pathname===COMPANY.capabilityPdfUrl) measure('statement_click');
-      if (COMPANY.calendarUrl && a.href===COMPANY.calendarUrl) measure('calendar_click');
+      if (a.protocol === 'tel:') measure('telephone_click');
+      if (a.protocol === 'mailto:') measure('email_click');
+      if (a.pathname === COMPANY.capabilityPdfUrl) measure('statement_click');
+      if (COMPANY.calendarUrl && a.href === COMPANY.calendarUrl) measure('calendar_click');
     };
     document.addEventListener('click', click);
-    return ()=>document.removeEventListener('click', click);
-  },[initialPath]);
+    return () => document.removeEventListener('click', click);
+  }, [initialPath]);
 
   const [serviceDraft, setServiceDraft] = useState<{
     appliance: 'washer' | 'dryer' | 'refrigerator' | null;
@@ -105,16 +105,29 @@ export function RouterProvider({ initialPath, children }: RouterProviderProps) {
     const desc = document.querySelector('meta[name="description"]');
     if (desc) desc.setAttribute('content', meta.description);
     const robots = document.querySelector('meta[name="robots"]');
-    if (robots) {
-      // Preview stays non-indexable; demos always stay noindex.
-      if (!meta.indexable || meta.isDemo) {
-        robots.setAttribute('content', 'noindex, nofollow, noarchive');
-      } else {
-        // Keep server-injected indexing gate intact unless already marked indexable by production build
-        const current = robots.getAttribute('content') ?? '';
-        if (!current.includes('index, follow') || current.includes('noindex')) {
-          robots.setAttribute('content', 'noindex, nofollow, noarchive');
-        }
+    const indexed = document.querySelector('meta[name="fyter-indexing"]')?.getAttribute('content') === 'enabled';
+    robots?.setAttribute('content', indexed && meta.indexable ? 'index, follow' : 'noindex, nofollow, noarchive');
+    for (const tag of ['og:title', 'twitter:title', 'og:description', 'twitter:description']) {
+      document
+        .querySelector(`meta[property="${tag}"],meta[name="${tag}"]`)
+        ?.setAttribute('content', tag.endsWith('title') ? meta.title : meta.description);
+    }
+    document.head
+      .querySelectorAll('link[rel="canonical"],meta[property="og:url"],script[type="application/ld+json"]')
+      .forEach((el) => el.remove());
+    if (meta.indexable) {
+      const canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      canonical.href = new URL(meta.path, COMPANY.productionOrigin).href;
+      const og = document.createElement('meta');
+      og.setAttribute('property', 'og:url');
+      og.content = canonical.href;
+      document.head.append(canonical, og);
+      for (const schema of buildJsonLd(meta, COMPANY.productionOrigin)) {
+        const script = document.createElement('script');
+        script.type = 'application/ld+json';
+        script.textContent = JSON.stringify(schema);
+        document.head.append(script);
       }
     }
   }, [route]);
@@ -163,9 +176,14 @@ export function RouterProvider({ initialPath, children }: RouterProviderProps) {
       );
 
       const next = parseHref(to);
-      if (['/contact','/proposal','/audit'].includes(next.pathname) && next.pathname !== window.location.pathname) {
-        const path=window.location.pathname;
-        rememberCampaign(path==='/'?'home':path==='/government/procurement'?'procurement':path.split('/')[1]);
+      if (
+        ['/contact', '/proposal', '/audit'].includes(next.pathname) &&
+        next.pathname !== window.location.pathname
+      ) {
+        const path = window.location.pathname;
+        rememberCampaign(
+          path === '/' ? 'home' : path === '/government/procurement' ? 'procurement' : path.split('/')[1],
+        );
       }
       if (options?.replace) {
         window.history.replaceState({}, '', next.href);

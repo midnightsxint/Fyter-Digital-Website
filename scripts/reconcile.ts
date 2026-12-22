@@ -9,7 +9,9 @@ try {
   ledger.purge();
   const [action, id, approval] = process.argv.slice(2);
   if (!action || action === 'list') console.table(ledger.outstanding());
-  else if (action === 'retry' && approval === '--verified-absent') {
+  else if (action === 'recover' && approval === '--verified-absent') {
+    if (!ledger.recover(id)) throw Error('No stale attempt');
+  } else if (action === 'retry' && approval === '--verified-absent') {
     const config = readIntakeConfigFromEnv();
     if (!config.enabled) throw Error('Intake disabled');
     const envelope = ledger.claim(id);

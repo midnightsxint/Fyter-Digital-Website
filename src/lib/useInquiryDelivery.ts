@@ -62,10 +62,11 @@ export function useInquiryDelivery() {
   const submit = async (rawPayload: unknown, displaySummary?: Record<string, string | undefined>) => {
     if (inFlightRef.current) return;
     setErrors({});
-    setStatusMessage('');
+    setStatusMessage('Validating your request…');
 
     const parsed = inquiryPayloadSchema.safeParse(rawPayload);
     if (!parsed.success) {
+      setStatusMessage('Please review the highlighted fields.');
       setErrors(extractFieldErrors(parsed.error));
       setPhase('error');
       focusErrorSummary();
@@ -113,7 +114,7 @@ export function useInquiryDelivery() {
         if (data && data.status === 'accepted' && data.requestId) {
           accepted = true;
           measure('inquiry_accepted', category);
-          if (data.crmSyncStatus==='synced') measure('crm_synced', category);
+          if (data.crmSyncStatus === 'synced') measure('crm_synced', category);
           setReceipt(data);
           setPhase('accepted');
           setStatusMessage('Request accepted for processing.');

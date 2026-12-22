@@ -1,12 +1,20 @@
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import App from './App.tsx';
+import { normalizePathname } from './config/routes';
+import App, { isInquiry } from './App.tsx';
 import './index.css';
 
 const container = document.getElementById('root')!;
 const hasSsrContent = container.firstElementChild !== null && !container.innerHTML.includes('<!--ssr-html-->');
 
 if (hasSsrContent) {
-  hydrateRoot(container, <App initialPath={window.location.pathname} />);
+  const path = normalizePathname(window.location.pathname);
+  if (isInquiry(path)) {
+    void import('./routes/Inquiries').then(({ default: Forms }) =>
+      hydrateRoot(container, <App initialPath={path} Forms={Forms} />),
+    );
+  } else {
+    hydrateRoot(container, <App initialPath={path} />);
+  }
 } else {
   createRoot(container).render(<App />);
 }

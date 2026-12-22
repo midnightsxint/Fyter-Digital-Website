@@ -13,3 +13,5 @@ Each numbered entry corresponds to a branch commit. Use git log --stat for the e
 9. WorkCasePage, routes tests and asset register support dated outcomes and document withheld projects. TypeScript and 34 tests passed. Owner authorization and verifiable results remain required. Next regression checks.
 10. Updated client, server, build, assets and regression scripts. See TEST_REPORT, ACCESSIBILITY, SECURITY, PERFORMANCE, ARCHITECTURE, DESIGN_SYSTEM and evidence. 35 tests passed, all 27 routes and both themes checked. No field or real device results. Next staging and rollback.
 11. Dockerfile, workflow, monitor, README, owner and deployment guides added. Non-root container ran offline. Probe passed and detected a simulated config mismatch. No hosting, live monitoring, DNS or production authorized. Next evidence-based evaluation.
+
+11a. scripts/check-restart.mjs exercised production HTTP to SQLite to synthetic fetch across an actual process restart. One dispatch and identical receipts passed. Added to quality workflow. No external delivery tested.

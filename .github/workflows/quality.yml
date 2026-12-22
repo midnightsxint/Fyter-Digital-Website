@@ -32,6 +32,7 @@ jobs:
           trap 'kill "$server"' EXIT
           curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:3001/api/inquiries/status
           npm run check:http
+          node scripts/check-restart.mjs
           npm run check:forms
           npm run check:ui
           npm run check:site -- ci

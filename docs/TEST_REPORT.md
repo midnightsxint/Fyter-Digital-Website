@@ -13,6 +13,7 @@ Run on the production-refinement checkout with Node 24, Bun 1.5.0, Playwright, h
 | npm run check:ui | 320px mobile menu, focus return, telephone URL, theme reload, storage withdrawal, checklist download, PDF byte comparison and one-page modal print passed. Dashboard and municipal interactions and local draft passed. No third-party requests observed on this path. |
 | npm run check:site | 27 routes, 62 unique local URLs, no failed requests or image decodes, no document or right header overflow at seven widths. Three dialogs passed focus entry, Shift+Tab containment, Escape and restoration. Nine pages in each of two themes had zero axe violations for selected WCAG A/AA tags. |
 | npm run bench -- after and npm run check:metrics | See PERFORMANCE.md. |
+| node scripts/check-restart.mjs | Two production Express processes in succession shared a temporary private SQLite file. HTTP 201 became 200 on retry after restart with the same reference and one synthetic outbound dispatch. |
 | Production startup negative checks | Refused an indexing mismatch and enabled intake without a private ledger. |
 | Container | Non-root, read-only filesystem and no network. Home, enterprise, audit and disabled intake status returned 200. Server bundle and sitemap returned 404. |
 

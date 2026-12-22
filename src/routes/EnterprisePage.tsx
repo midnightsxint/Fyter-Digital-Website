@@ -1,3 +1,4 @@
+import { OwnerPreview } from '../components/OwnerPreview';
 import React, { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { DarkPageHero, DarkSectionRule, FigureCaption, SectionRule } from '../components/EditorialPrimitives';
@@ -181,6 +182,7 @@ export function EnterprisePage() {
         </div>
       </DarkSectionRule>
 
+      <OwnerPreview />
       <SectionRule id="pilot" className="bg-[var(--paper)] text-[var(--text)]">
         <div className="container-fyter grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8 space-y-3">

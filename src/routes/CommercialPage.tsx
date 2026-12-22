@@ -1,3 +1,4 @@
+import { COMPANY } from '../config/company';
 import React, { useState } from 'react';
 import { ListChecks } from 'lucide-react';
 import { DarkPageHero, DarkSectionRule, FigureCaption, SectionRule } from '../components/EditorialPrimitives';
@@ -55,6 +56,7 @@ export function CommercialPage() {
             <Link to="/demo/service" className="btn-ghost-dark">
               Try the estimate demo
             </Link>
+            <a href={COMPANY.phoneHref} className="inline-link-dark py-3">Call {COMPANY.phone}</a>
           </>
         }
       />
@@ -194,6 +196,27 @@ export function CommercialPage() {
               <ListChecks size={16} aria-hidden="true" />
               <span>View &amp; Download Local SEO Checklist</span>
             </button>
+          </div>
+        </div>
+      </SectionRule>
+      <SectionRule className="bg-[var(--paper)]">
+        <div className="container-fyter grid gap-8 lg:grid-cols-5">
+          <div className="lg:col-span-2 space-y-4">
+            <FigureCaption figure="03" label="Before you commit" />
+            <h2 className="section-heading">Who owns what after launch?</h2>
+            <p className="text-[var(--secondary)]">Bring your current site and one example of an inquiry you want to receive. We can start there.</p>
+            <Link className="btn-primary" to="/contact?division=commercial&intent=consultation">Request a consultation</Link>
+          </div>
+          <div className="lg:col-span-3">
+            {[
+              ['Can I keep my domain?', 'Yes, if you control it. We review the registrar, DNS and email settings with you before changing hosting. Your team should keep administrator access.'],
+              ['What will I receive?', 'The proposal identifies pages, forms, integrations, training and handoff files. We specify ownership, export options and third-party licenses in writing.'],
+              ['Do I need a maintenance plan?', 'We can scope hosting, updates, backups and restore tests separately. If you already have a provider, we agree on responsibilities before launch.'],
+              ['What happens after I inquire?', 'We review the job, service area and who should receive requests. After confirming scope, we can prepare a proposal with costs and acceptance checks.'],
+            ].map(([question,answer])=><details key={question} className="border-b border-[var(--hairline)]">
+              <summary className="cursor-pointer py-5 text-lg font-semibold">{question}</summary>
+              <p className="pb-6 text-[var(--secondary)] leading-relaxed">{answer}</p>
+            </details>)}
           </div>
         </div>
       </SectionRule>

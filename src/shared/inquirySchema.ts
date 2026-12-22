@@ -378,6 +378,9 @@ export interface IntakeEnvelope {
   campaignCode: string | null;
   fields: Record<string, string | undefined>;
   crmMappingHint: {
+    tags: string[];
+    pipeline: string;
+    marketingOptIn: false;
     contactName: string;
     email: string;
     organization: string | null;

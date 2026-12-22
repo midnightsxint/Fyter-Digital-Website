@@ -1,8 +1,11 @@
+import { campaignCode, measure } from './measurement';
 import { useEffect, useRef, useState } from 'react';
 import {
   buildClientRequestId,
   extractFieldErrors,
   inquiryPayloadSchema,
+  resolveDivisionFromPayload,
+  resolveIntentFromPayload,
   type DeliveryReceipt,
   type FieldErrorMap,
   type InquiryPayload,
@@ -72,6 +75,7 @@ export function useInquiryDelivery() {
     const payload: InquiryPayload = {
       ...parsed.data,
       idempotencyKey: attemptIdRef.current,
+      campaignCode: campaignCode(),
     };
 
     // Unconfigured delivery mode: validate locally and render honest local draft review with zero fake send.
@@ -84,6 +88,8 @@ export function useInquiryDelivery() {
       return;
     }
 
+    const category = resolveDivisionFromPayload(payload) + '/' + resolveIntentFromPayload(payload);
+    let accepted = false;
     inFlightRef.current = true;
     setPhase('sending');
     setStatusMessage('Sending your request…');
@@ -105,6 +111,9 @@ export function useInquiryDelivery() {
       if (response.status === 200 || response.status === 201) {
         const data = (await response.json()) as DeliveryReceipt;
         if (data && data.status === 'accepted' && data.requestId) {
+          accepted = true;
+          measure('inquiry_accepted', category);
+          if (data.crmSyncStatus==='synced') measure('crm_synced', category);
           setReceipt(data);
           setPhase('accepted');
           setStatusMessage('Request accepted for processing.');
@@ -161,6 +170,7 @@ export function useInquiryDelivery() {
       setStatusMessage('We couldn’t confirm receipt. Check with us before submitting again.');
     } finally {
       window.clearTimeout(timer);
+      if (!accepted) measure('inquiry_failed', category);
       inFlightRef.current = false;
     }
   };

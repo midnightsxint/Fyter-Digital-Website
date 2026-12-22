@@ -47,7 +47,9 @@ export function PrivacyPage() {
               Standard hosting infrastructure may record brief request metadata (such as timestamp, route path and
               HTTP status code) to operate and protect the site. The application server does not log inquiry form
               bodies. If an external intake relay or CRM connector is configured for production, submissions are routed
-              exclusively over authenticated HTTPS to that designated FYTER Digital intake destination.
+              over HTTPS to the designated intake destination. We include the form type and a limited campaign code,
+              without the full referring URL. We use these details to respond to your request. A request does not
+              subscribe you to marketing emails.
             </p>
           </div>
 
@@ -66,7 +68,9 @@ export function PrivacyPage() {
           <div className="space-y-2">
             <h2 className="text-xl font-bold text-[var(--text)]">Retention &amp; requests</h2>
             <p className="text-[var(--secondary)] leading-relaxed">
-              Project inquiries are kept only as long as reasonably needed to respond, evaluate scope or manage an
+              When sending is enabled, our intake queue retains unresolved requests for up to seven days
+              until its scheduled cleanup. On acceptance it removes the form contents and retains a receipt for
+              duplicate prevention. Separate correspondence and project inquiries are kept only as long as reasonably needed to respond, evaluate scope or manage an
               active agreement, subject to legal obligations and owner-confirmed retention schedules. To ask about
               access, correction or deletion of information you previously emailed or submitted, contact us at{' '}
               <DirectContact className="inline-link font-medium" />

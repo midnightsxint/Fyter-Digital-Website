@@ -1,3 +1,5 @@
+import { measure, rememberCampaign } from './measurement';
+import { COMPANY } from '../config/company';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { findRoute, NOT_FOUND_META, normalizePathname, type RouteMeta } from '../config/routes';
 
@@ -60,6 +62,23 @@ export function RouterProvider({ initialPath, children }: RouterProviderProps) {
     return parseHref('/');
   });
 
+  // The static HTML uses the path only. Apply query presets after hydration.
+  useEffect(() => {
+    if (initialPath && typeof window !== 'undefined') {
+      setLocation(parseHref(window.location.pathname + window.location.search + window.location.hash));
+    }
+    const click = (e:MouseEvent) => {
+      const a = e.target instanceof Element ? e.target.closest('a') : null;
+      if (!a) return;
+      if (a.protocol==='tel:') measure('telephone_click');
+      if (a.protocol==='mailto:') measure('email_click');
+      if (a.pathname===COMPANY.capabilityPdfUrl) measure('statement_click');
+      if (COMPANY.calendarUrl && a.href===COMPANY.calendarUrl) measure('calendar_click');
+    };
+    document.addEventListener('click', click);
+    return ()=>document.removeEventListener('click', click);
+  },[initialPath]);
+
   const [serviceDraft, setServiceDraft] = useState<{
     appliance: 'washer' | 'dryer' | 'refrigerator' | null;
     problem: string | null;
@@ -81,6 +100,7 @@ export function RouterProvider({ initialPath, children }: RouterProviderProps) {
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const meta = route ?? NOT_FOUND_META;
+    measure('visit');
     document.title = meta.title;
     const desc = document.querySelector('meta[name="description"]');
     if (desc) desc.setAttribute('content', meta.description);
@@ -143,6 +163,10 @@ export function RouterProvider({ initialPath, children }: RouterProviderProps) {
       );
 
       const next = parseHref(to);
+      if (['/contact','/proposal','/audit'].includes(next.pathname) && next.pathname !== window.location.pathname) {
+        const path=window.location.pathname;
+        rememberCampaign(path==='/'?'home':path==='/government/procurement'?'procurement':path.split('/')[1]);
+      }
       if (options?.replace) {
         window.history.replaceState({}, '', next.href);
       } else {

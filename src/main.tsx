@@ -6,7 +6,7 @@ const container = document.getElementById('root')!;
 const hasSsrContent = container.firstElementChild !== null && !container.innerHTML.includes('<!--ssr-html-->');
 
 if (hasSsrContent) {
-  hydrateRoot(container, <App />);
+  hydrateRoot(container, <App initialPath={window.location.pathname} />);
 } else {
   createRoot(container).render(<App />);
 }

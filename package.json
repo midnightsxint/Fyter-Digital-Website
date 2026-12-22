@@ -15,7 +15,8 @@
     "documents": "tsx scripts/documents.tsx",
     "check:site": "node scripts/check-site.cjs",
     "bench": "bash scripts/bench.sh",
-    "reconcile": "tsx scripts/reconcile.ts"
+    "reconcile": "tsx scripts/reconcile.ts",
+    "check:forms": "tsx scripts/check-forms.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

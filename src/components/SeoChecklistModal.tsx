@@ -1,3 +1,5 @@
+import { rememberInterface } from '../lib/preferences';
+import { useDialog } from '../lib/useDialog';
 import React, { useEffect, useId, useState } from 'react';
 import { Check, Copy, Download, ListChecks, X } from 'lucide-react';
 import { COMPANY } from '../config/company';
@@ -77,12 +79,13 @@ export function SeoChecklistModal() {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
   const headingId = useId();
+  const dialogRef = useDialog(open);
 
   useEffect(() => {
     const onOpen = () => {
       try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (raw) setChecked(JSON.parse(raw) as Record<string, boolean>);
+        const raw = rememberInterface() && window.localStorage.getItem(STORAGE_KEY);
+        setChecked(raw ? JSON.parse(raw) : {});
       } catch {
         // Ignore storage errors
       }
@@ -108,7 +111,7 @@ export function SeoChecklistModal() {
     setChecked((prev) => {
       const next = { ...prev, [key]: !prev[key] };
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        if (rememberInterface()) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {
         // Ignore storage errors
       }
@@ -150,6 +153,7 @@ export function SeoChecklistModal() {
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
@@ -163,7 +167,7 @@ export function SeoChecklistModal() {
                 Small Business Website &amp; Local SEO Checklist
               </h2>
               <p className="text-xs text-[var(--secondary)]">
-                {doneCount} of {total} completed · Saved automatically in this browser
+                {doneCount} of {total} completed · {rememberInterface() ? 'Saved on this device' : 'Temporary checklist'}
               </p>
             </div>
           </div>

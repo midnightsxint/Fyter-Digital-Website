@@ -119,7 +119,7 @@ export function SiteHeader() {
           style={{ transform: `scaleX(${scrollProgress})` }}
         />
       </div>
-      <div className="container-fyter flex h-[70px] items-center justify-between gap-4 lg:gap-8">
+      <div className="container-fyter flex h-[70px] items-center justify-between gap-3 xl:gap-4">
         {/* Zone 1: Authentic FYTER Digital logo linked home */}
         <Link
           to="/"
@@ -337,7 +337,7 @@ export function SiteHeader() {
           {COMPANY.phone && (
             <a
               href={COMPANY.phoneHref}
-              className="hidden 2xl:inline-flex min-h-[40px] items-center rounded-md border border-[#274268] bg-[#08172b]/80 px-2.5 text-xs font-mono text-[#d6e4f7] hover:border-[#60a5fa] hover:text-white whitespace-nowrap shrink-0"
+              className="hidden min-[1640px]:inline-flex min-h-[40px] items-center rounded-md border border-[#274268] bg-[#08172b]/80 px-2.5 text-xs font-mono text-[#d6e4f7] hover:border-[#60a5fa] hover:text-white whitespace-nowrap shrink-0"
             >
               {COMPANY.phone}
             </a>
@@ -418,7 +418,7 @@ export function SiteHeader() {
               playToggle(0);
               triggerHaptic('select');
             }}
-            className={`hidden xl:inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-2.5 text-xs font-mono uppercase tracking-[0.04em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+            className={`hidden min-[1400px]:inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-2.5 text-xs font-mono uppercase tracking-[0.04em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
               specView
                 ? 'border-[#38bdf8] bg-[#0ea5e9]/20 text-[#bae6fd]'
                 : 'border-[#274268] bg-[#08172b]/80 text-[#b7cde8] hover:border-[#60a5fa] hover:text-white'
@@ -432,6 +432,7 @@ export function SiteHeader() {
             Request a Proposal
           </Link>
 
+          <a href={COMPANY.phoneHref} className="header-call lg:hidden" aria-label={`Call FYTER Digital at ${COMPANY.phone}`}>Call</a>
           <button
             ref={mobileBtnRef}
             type="button"

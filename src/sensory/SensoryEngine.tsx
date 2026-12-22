@@ -1,3 +1,4 @@
+import { rememberInterface } from '../lib/preferences';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   HAPTIC_PATTERNS,
@@ -118,7 +119,7 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
     setSkyProfile(getSkyProfile(getGreenvilleHour()));
 
     try {
-      const savedTheme = window.localStorage.getItem('fyter-theme-mode');
+      const savedTheme = rememberInterface() && window.localStorage.getItem('fyter-theme-mode');
       if (savedTheme && isThemeMode(savedTheme)) {
         setThemeMode(savedTheme);
       }
@@ -149,7 +150,7 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      window.localStorage.setItem('fyter-theme-mode', themeMode);
+      if (rememberInterface()) window.localStorage.setItem('fyter-theme-mode', themeMode);
     } catch {
       // Ignore storage access errors
     }

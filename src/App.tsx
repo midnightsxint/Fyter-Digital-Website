@@ -114,7 +114,7 @@ function RouteSwitch() {
 
 export function App({ initialPath }: { initialPath?: string }) {
   const [unveilPhase, setUnveilPhase] = useState<UnveilPhase>('idle');
-  const isHoldingIntro = unveilPhase === 'enter' || unveilPhase === 'laser' || unveilPhase === 'armed';
+  const isHoldingIntro = unveilPhase === 'enter' || unveilPhase === 'laser';
   const isUnveiling = unveilPhase === 'split';
 
   return (

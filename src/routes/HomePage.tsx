@@ -8,7 +8,6 @@ import { ScrollReveal } from '../components/ScrollReveal';
 import {
   FailoverStressTest,
   GlassLoupeFrame,
-  HoldToCommitButton,
   LivingAtmosphereOverlay,
   LiveNodePulse,
   SiteTeardownSimulator,
@@ -18,11 +17,10 @@ import { SITE_MEDIA } from '../config/media';
 import { COMMERCIAL_TIERS } from '../config/pricing';
 import { HOME_FAQS } from '../content/faqs';
 import { HOME_PROCESS_STEPS } from '../content/process';
-import { Link, useRouter } from '../lib/router';
+import { Link } from '../lib/router';
 import { useSensory } from '../sensory/SensoryEngine';
 
 export function HomePage() {
-  const { navigate } = useRouter();
   const {
     playClick,
     playToggle,
@@ -120,7 +118,7 @@ export function HomePage() {
             <div className="lg:col-span-6 space-y-6">
               <FigureCaption
                 figure="01"
-                label="FYTER Digital  /  Greenville, South Carolina"
+                label="FYTER Digital  /  Greenville, SC"
                 tone="dark"
               />
               <h1 className="hero-display text-white">
@@ -128,8 +126,7 @@ export function HomePage() {
                 <span className="block text-[#60a5fa] mt-1">Built for Communities.</span>
               </h1>
               <p className="text-[1.0625rem] md:text-[1.25rem] leading-[1.58] text-white/82 max-w-[54ch]">
-                FYTER Digital designs, builds and manages websites and digital infrastructure for businesses, municipal
-                governments and multi-location organizations.
+                We build websites that turn service searches into estimate requests, help residents find public records and keep location details consistent across an entire business.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link to="/proposal" className="btn-on-dark">
@@ -139,13 +136,11 @@ export function HomePage() {
                   Explore Our Work
                 </Link>
               </div>
-              <div className="pt-4 border-t border-[#1e3556]/90 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono uppercase tracking-[0.06em] text-[#a7c2e2]">
-                <span className="whitespace-nowrap">Commercial Websites</span>
-                <span className="whitespace-nowrap text-[#3b82f6] hidden sm:inline" aria-hidden="true">/</span>
-                <span className="whitespace-nowrap">Municipal Platforms</span>
-                <span className="whitespace-nowrap text-[#3b82f6] hidden sm:inline" aria-hidden="true">/</span>
-                <span className="whitespace-nowrap">Multi-Location Systems</span>
-              </div>
+              <nav aria-label="Explore divisions" className="division-links">
+                <Link to="/commercial">Commercial</Link>
+                <Link to="/government">Government</Link>
+                <Link to="/enterprise">Enterprise</Link>
+              </nav>
             </div>
 
             <div className="lg:col-span-6">
@@ -907,12 +902,7 @@ export function HomePage() {
                   <DirectContact className="inline-link-dark" />
                 </p>
                 <div className="flex flex-wrap gap-3 pt-2">
-                  <HoldToCommitButton
-                    onCommit={() => navigate('/proposal')}
-                    className="btn-on-dark"
-                  >
-                    Request a Proposal
-                  </HoldToCommitButton>
+                  <Link to="/proposal" className="btn-on-dark">Request a Proposal</Link>
                   <Link to="/audit" className="btn-ghost-dark">
                     Get a Free Website Audit
                   </Link>

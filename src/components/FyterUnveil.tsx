@@ -1,17 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Volume2 } from 'lucide-react';
+
 import { COMPANY } from '../config/company';
 import { useSensory } from '../sensory/SensoryEngine';
-import {
-  armSoundtrackPrewarm,
-  cancelSoundtrackPrewarm,
-  triggerSoundtrackStart,
-} from './SoundtrackPlayer';
-
-export const UNVEIL_STORAGE_KEY = 'fyter_unveiled';
 export const REPLAY_UNVEIL_EVENT = 'fyter:replay-intro';
 
-export type UnveilPhase = 'idle' | 'enter' | 'laser' | 'armed' | 'split' | 'done';
+export type UnveilPhase = 'idle' | 'enter' | 'laser' | 'split' | 'done';
 
 const MATRIX_GLYPHS = '01FYTER0123456789ABCDEF<>/{}[]';
 
@@ -196,7 +189,7 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
   const [phase, setPhase] = useState<UnveilPhase>('idle');
   const [runId, setRunId] = useState(0);
   const timersRef = useRef<number[]>([]);
-  const enterBtnRef = useRef<HTMLButtonElement | null>(null);
+
   const { primeAudio, playGateUnlockSwoosh } = useSensory();
   const audioRef = useRef({ primeAudio, playGateUnlockSwoosh });
   audioRef.current = { primeAudio, playGateUnlockSwoosh };
@@ -216,124 +209,27 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
     [onPhaseChange],
   );
 
-  const markSessionSeen = useCallback(() => {
-    try {
-      window.sessionStorage.setItem(UNVEIL_STORAGE_KEY, '1');
-    } catch {
-      // Ignore restricted storage contexts
-    }
-  }, []);
+  const unlockAndSplit = useCallback((withSound:boolean) => {
+    clearTimers();
+    if (withSound) audioRef.current.playGateUnlockSwoosh();
+    updatePhase('split');
+    timersRef.current.push(window.setTimeout(() => updatePhase('done'), 1150));
+  }, [clearTimers, updatePhase]);
 
-  // Trigger vault-door split with synchronized tech unlock swoosh + soundtrack start.
-  // Called synchronously inside user click/keypress so browsers allow Web Audio & unmuted YouTube autoplay.
-  const unlockAndSplit = useCallback(
-    (withSound: boolean) => {
-      clearTimers();
-      markSessionSeen();
-
-      if (withSound) {
-        audioRef.current.playGateUnlockSwoosh();
-        triggerSoundtrackStart({ openPanel: false });
-      } else {
-        cancelSoundtrackPrewarm();
-      }
-
-      updatePhase('split');
-
-      // 1150ms after split begins: unmount overlay cleanly from DOM
-      timersRef.current.push(
-        window.setTimeout(() => {
-          updatePhase('done');
-        }, 1150),
-      );
-    },
-    [clearTimers, markSessionSeen, updatePhase],
-  );
-
-  const startSequence = useCallback(
-    (mode: 'first-load' | 'replay') => {
-      clearTimers();
-      if (typeof window === 'undefined') return;
-
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (prefersReduced) {
-        if (mode === 'first-load') markSessionSeen();
-        if (mode === 'replay') {
-          audioRef.current.playGateUnlockSwoosh();
-          triggerSoundtrackStart({ openPanel: false });
-        }
-        updatePhase('done');
-        return;
-      }
-
-      if (mode === 'first-load') {
-        markSessionSeen();
-      }
-
-      // Pre-warm the hidden YouTube iframe muted while the doors are closed so mobile
-      // tap-to-enter can trigger unmuted playback synchronously inside the user gesture.
-      armSoundtrackPrewarm();
-
-      setRunId((n) => n + 1);
-      updatePhase('enter');
-
-      // 550ms: Vertical laser seam ignites + telemetry switches online
-      timersRef.current.push(
-        window.setTimeout(() => {
-          updatePhase('laser');
-        }, 550),
-      );
-
-      if (mode === 'replay') {
-        // Replay Intro was triggered by a real click gesture, so auto-split at 1150ms with swoosh + soundtrack
-        timersRef.current.push(
-          window.setTimeout(() => {
-            unlockAndSplit(true);
-          }, 1150),
-        );
-      } else {
-        // First load pauses briefly once online so the visitor's click unlocks audio & unmuted soundtrack cleanly
-        timersRef.current.push(
-          window.setTimeout(() => {
-            updatePhase('armed');
-          }, 820),
-        );
-      }
-    },
-    [clearTimers, markSessionSeen, unlockAndSplit, updatePhase],
-  );
-
-  // Initial once-per-session playback check (client-only so SSR remains immediately accessible)
+  // The site opens directly. Only an explicit replay starts the brand animation.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    let alreadyPlayed = false;
-    try {
-      alreadyPlayed = window.sessionStorage.getItem(UNVEIL_STORAGE_KEY) === '1';
-    } catch {
-      alreadyPlayed = false;
-    }
-
-    if (alreadyPlayed) {
-      updatePhase('done');
-    } else {
-      startSequence('first-load');
-    }
-
-    return clearTimers;
-  }, [clearTimers, startSequence, updatePhase]);
-
-  // Listen for footer "Replay Intro" trigger (user click gesture)
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
     const onReplay = () => {
-      // Prime Web Audio + pre-warm soundtrack inside the click gesture so Safari/Chrome permit playback when the doors split
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      clearTimers();
       audioRef.current.primeAudio();
-      armSoundtrackPrewarm();
-      startSequence('replay');
+      setRunId(n => n + 1);
+      updatePhase('enter');
+      timersRef.current.push(window.setTimeout(() => updatePhase('laser'), 550),
+        window.setTimeout(() => unlockAndSplit(true), 1150));
     };
     window.addEventListener(REPLAY_UNVEIL_EVENT, onReplay);
-    return () => window.removeEventListener(REPLAY_UNVEIL_EVENT, onReplay);
-  }, [startSequence]);
+    return () => {clearTimers();window.removeEventListener(REPLAY_UNVEIL_EVENT,onReplay)};
+  }, [clearTimers, updatePhase, unlockAndSplit]);
 
   // Allow instant silent skip via Escape key so keyboard users are never trapped
   useEffect(() => {
@@ -349,8 +245,7 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
 
   if (phase === 'idle' || phase === 'done') return null;
 
-  const isLaser = phase === 'laser' || phase === 'armed' || phase === 'split';
-  const isArmed = phase === 'armed';
+  const isLaser = phase === 'laser' || phase === 'split';
   const isSplitting = phase === 'split';
 
   return (
@@ -515,36 +410,9 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
               : '0 0 8px 1px rgba(0, 210, 255, 0.75)',
           }}
         />
-        <span>{isLaser ? 'INFRASTRUCTURE ONLINE // 16MS' : 'GREENVILLE NODE // CALIBRATING'}</span>
+        <span>{isLaser ? 'FYTER DIGITAL // GREENVILLE, SC' : 'FYTER DIGITAL // INTRO'}</span>
       </div>
 
-      {/* Synchronized Click-to-Enter Audio Gate Trigger (ensures 100% browser autoplay for swoosh + soundtrack) */}
-      {isArmed && (
-        <div className="fixed left-1/2 top-1/2 z-40 mt-[152px] sm:mt-[168px] flex -translate-x-1/2 flex-col items-center gap-3">
-          <button
-            ref={enterBtnRef}
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              unlockAndSplit(true);
-            }}
-            className="unveil-enter-btn touch-manipulation inline-flex min-h-[44px] items-center gap-2.5 whitespace-nowrap rounded-full border border-[#38bdf8] bg-[#05152b] px-6 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-[0_0_28px_-4px_rgba(0,180,255,0.72)] transition-colors hover:border-[#bae6fd] hover:bg-[#0b2750] hover:shadow-[0_0_36px_-2px_rgba(0,210,255,0.88)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc]"
-          >
-            <Volume2 size={14} aria-hidden="true" className="text-[#38bdf8]" />
-            <span>Click to Enter · Sound On</span>
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              unlockAndSplit(false);
-            }}
-            className="rounded-full bg-[#020611]/90 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#9ec5ef] underline-offset-4 hover:text-white hover:underline cursor-pointer"
-          >
-            Enter silently
-          </button>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { useDialog } from '../lib/useDialog';
 import { Statement } from './Statement';
 import React, { useEffect, useId, useState } from 'react';
 import { Check, Download, ExternalLink, FileText, Printer, X } from 'lucide-react';
@@ -20,6 +21,7 @@ export function CapabilityStatementModal() {
   const [open, setOpen] = useState(false);
   const [downloadState, setDownloadState] = useState<'idle' | 'downloading' | 'done' | 'error'>('idle');
   const headingId = useId();
+  const dialogRef = useDialog(open);
 
   useEffect(() => {
     const onOpen = () => {
@@ -72,6 +74,7 @@ export function CapabilityStatementModal() {
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}

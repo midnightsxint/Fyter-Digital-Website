@@ -106,7 +106,7 @@ export function DemoWalkthroughPreview({ variant }: { variant: 'commercial' | 'm
           className={`rounded-md border px-3 py-2 text-xs transition-all duration-300 ${
             step >= 1
               ? 'border-[var(--municipal-accent)]/40 bg-[#F4F9F8]'
-              : 'border-[var(--municipal-border)] bg-white opacity-70'
+              : 'border-[var(--municipal-border)] bg-white'
           }`}
         >
           <p className="font-semibold text-[var(--text)]">October 8, 2026 · Council Room</p>

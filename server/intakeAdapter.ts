@@ -1,3 +1,5 @@
+import { isIP } from 'node:net';
+import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
 import {
   SCHEMA_VERSION,
@@ -11,6 +13,8 @@ import {
 
 export interface IntakeAdapterConfig {
   enabled: boolean;
+  mode: 'relay' | 'webhook';
+  successCodes: number[];
   endpointUrl: string | null;
   authToken: string | null;
   timeoutMs: number;
@@ -21,7 +25,11 @@ export type AdapterResult =
   | { ok: true; receipt: DeliveryReceipt }
   | { ok: false; code: 'unconfigured' | 'timeout' | 'upstream_error' | 'invalid_receipt' };
 
-export function readIntakeConfigFromEnv(env: Record<string, string | undefined> = process.env): IntakeAdapterConfig {
+export function readIntakeConfigFromEnv(
+  env: Record<string, string | undefined> = process.env,
+): IntakeAdapterConfig {
+  const mode = env.FYTER_INTAKE_MODE?.trim() || 'relay';
+  const successCodes = (env.FYTER_WEBHOOK_SUCCESS_CODES ?? '200,201,202,204').split(',').map(Number);
   const enabled = env.FYTER_INTAKE_ENABLED === 'true';
   const rawUrl = env.FYTER_INTAKE_ENDPOINT_URL?.trim() || null;
   const authToken = env.FYTER_INTAKE_AUTH_TOKEN?.trim() || null;
@@ -32,7 +40,20 @@ export function readIntakeConfigFromEnv(env: Record<string, string | undefined> 
   if (rawUrl) {
     try {
       const u = new URL(rawUrl);
-      if (u.protocol === 'https:' && !u.username && !u.password) {
+      const host = u.hostname;
+      const approved = env.FYTER_INTAKE_HOST?.trim().toLowerCase();
+      if (
+        u.protocol === 'https:' &&
+        !u.username &&
+        !u.password &&
+        !u.hash &&
+        !u.port &&
+        host.includes('.') &&
+        !isIP(host) &&
+        !/(^|\.)(localhost|local|internal|lan|home|arpa)\.?$/.test(host) &&
+        !host.endsWith('.') &&
+        (approved ? host === approved : mode === 'relay' && env.NODE_ENV !== 'production')
+      ) {
         endpointUrl = u.toString();
       }
     } catch {
@@ -41,7 +62,15 @@ export function readIntakeConfigFromEnv(env: Record<string, string | undefined> 
   }
 
   return {
-    enabled: Boolean(enabled && endpointUrl && authToken),
+    enabled: Boolean(
+      enabled &&
+      endpointUrl &&
+      (mode === 'relay'
+        ? authToken
+        : mode === 'webhook' && successCodes.every((code) => Number.isInteger(code) && code >= 200 && code < 300)),
+    ),
+    mode: mode === 'webhook' ? mode : 'relay',
+    successCodes,
     endpointUrl,
     authToken,
     timeoutMs,
@@ -56,7 +85,7 @@ export function readIntakeConfigFromEnv(env: Record<string, string | undefined> 
 }
 
 export function isIntakeConfigured(config: IntakeAdapterConfig): boolean {
-  return Boolean(config.enabled && config.endpointUrl && config.authToken);
+  return Boolean(config.enabled && config.endpointUrl && (config.mode === 'webhook' || config.authToken));
 }
 
 /**
@@ -72,7 +101,8 @@ export function buildIntakeEnvelope(
 ): IntakeEnvelope {
   const division = resolveDivisionFromPayload(payload);
   const intent = resolveIntentFromPayload(payload);
-  const routingTarget = payload.kind === 'audit' ? (config.routes.audit ?? config.routes.commercial) : config.routes[division];
+  const routingTarget =
+    payload.kind === 'audit' ? (config.routes.audit ?? config.routes.commercial) : config.routes[division];
 
   const fields: Record<string, string | undefined> = {};
   let organization: string | null = null;
@@ -141,7 +171,9 @@ export function buildIntakeEnvelope(
     division,
     intent,
     routingTarget,
-    sourceRoute: payload.sourceRoute ?? (payload.kind === 'audit' ? '/audit' : payload.kind === 'contact' ? '/contact' : '/proposal'),
+    sourceRoute:
+      payload.sourceRoute ??
+      (payload.kind === 'audit' ? '/audit' : payload.kind === 'contact' ? '/contact' : '/proposal'),
     campaignCode: payload.campaignCode ?? null,
     fields,
     crmMappingHint: {
@@ -149,7 +181,12 @@ export function buildIntakeEnvelope(
       email: payload.email,
       organization,
       source: `fyter-website:${intent}`,
-      ownerRole: division === 'government' ? 'public-sector-lead' : division === 'enterprise' ? 'enterprise-lead' : 'commercial-lead',
+      ownerRole:
+        division === 'government'
+          ? 'public-sector-lead'
+          : division === 'enterprise'
+            ? 'enterprise-lead'
+            : 'commercial-lead',
       nextAction: intent === 'capability' ? 'Send approved capability statement' : 'Review scope and respond',
       solicitationDeadline,
       followUpDueDate: null,
@@ -162,7 +199,7 @@ export async function deliverToIntakeEndpoint(
   config: IntakeAdapterConfig,
   fetchImpl: typeof fetch = fetch,
 ): Promise<AdapterResult> {
-  if (!isIntakeConfigured(config) || !config.endpointUrl || !config.authToken) {
+  if (!isIntakeConfigured(config) || !config.endpointUrl) {
     return { ok: false, code: 'unconfigured' };
   }
 
@@ -172,10 +209,12 @@ export async function deliverToIntakeEndpoint(
   try {
     const response = await fetchImpl(config.endpointUrl, {
       method: 'POST',
+      redirect: 'error',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        Authorization: `Bearer ${config.authToken}`,
+        ...(config.authToken ? { Authorization: `Bearer ${config.authToken}` } : {}),
+        'Idempotency-Key': envelope.requestId,
         'X-FYTER-Request-Id': envelope.requestId,
         'X-FYTER-Schema-Version': envelope.schemaVersion,
       },
@@ -183,34 +222,34 @@ export async function deliverToIntakeEndpoint(
       signal: controller.signal,
     });
 
-    clearTimeout(timer);
-
-    if (!response.ok) {
+    if (
+      !response.ok ||
+      response.redirected ||
+      (config.mode === 'webhook' && !config.successCodes.includes(response.status))
+    ) {
+      void response.body?.cancel().catch(() => {});
       return { ok: false, code: 'upstream_error' };
     }
-
-    // Never assume a generic 200 OK proves durable acceptance or CRM sync.
-    const data = (await response.json().catch(() => null)) as Partial<DeliveryReceipt> | null;
-    if (!data || data.status !== 'accepted' || data.requestId !== envelope.requestId) {
-      return { ok: false, code: 'invalid_receipt' };
+    if (config.mode === 'webhook') {
+      void response.body?.cancel().catch(() => {});
+      return {
+        ok: true,
+        receipt: { requestId: envelope.requestId, status: 'accepted', crmSyncStatus: 'unconfirmed' },
+      };
     }
-
-    const crmSyncStatus =
-      data.crmSyncStatus === 'synced' || data.crmSyncStatus === 'queued' ? data.crmSyncStatus : 'unconfirmed';
-
-    return {
-      ok: true,
-      receipt: {
-        requestId: data.requestId,
-        status: 'accepted',
-        crmSyncStatus,
-      },
-    };
-  } catch (err) {
+    const receipt = z
+      .object({
+        status: z.literal('accepted'),
+        requestId: z.literal(envelope.requestId),
+        crmSyncStatus: z.enum(['synced', 'queued', 'unconfirmed']).default('unconfirmed'),
+      })
+      .safeParse(await response.json().catch(() => null));
+    if (controller.signal.aborted) return { ok: false, code: 'timeout' };
+    if (!receipt.success) return { ok: false, code: 'invalid_receipt' };
+    return { ok: true, receipt: receipt.data };
+  } catch {
+    return { ok: false, code: controller.signal.aborted ? 'timeout' : 'upstream_error' };
+  } finally {
     clearTimeout(timer);
-    if (err instanceof Error && err.name === 'AbortError') {
-      return { ok: false, code: 'timeout' };
-    }
-    return { ok: false, code: 'upstream_error' };
   }
 }

@@ -9,7 +9,8 @@ import {
 } from '../shared/inquirySchema';
 import type { DeliveryMode } from '../components/InquiryFeedback';
 
-export type SubmitPhase = 'idle' | 'sending' | 'confirmed' | 'timeout' | 'rate_limited' | 'error' | 'unavailable' | 'draft_reviewed';
+export type SubmitPhase =
+  'idle' | 'sending' | 'accepted' | 'timeout' | 'rate_limited' | 'error' | 'unavailable' | 'draft_reviewed';
 
 export function useInquiryDelivery() {
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('checking');
@@ -88,7 +89,7 @@ export function useInquiryDelivery() {
     setStatusMessage('Sending your request…');
 
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 10000);
+    const timer = window.setTimeout(() => controller.abort(), 18000);
 
     try {
       const response = await fetch('/api/inquiries', {
@@ -101,32 +102,44 @@ export function useInquiryDelivery() {
         signal: controller.signal,
       });
 
-      window.clearTimeout(timer);
-
       if (response.status === 200 || response.status === 201) {
         const data = (await response.json()) as DeliveryReceipt;
         if (data && data.status === 'accepted' && data.requestId) {
           setReceipt(data);
-          setPhase('confirmed');
-          setStatusMessage('We received your request.');
+          setPhase('accepted');
+          setStatusMessage('Request accepted for processing.');
           attemptIdRef.current = buildClientRequestId();
           return;
         }
         setPhase('timeout');
-        setStatusMessage('We couldn’t confirm receipt. Please retry or email us.');
+        setStatusMessage('We couldn’t confirm receipt. Check with us before submitting again.');
         return;
       }
 
       if (response.status === 429) {
         setPhase('rate_limited');
-        setStatusMessage('Please wait before trying again, or contact us by email.');
+        setStatusMessage('Please wait before trying again.');
         return;
       }
 
-      if (response.status === 503) {
+      if ([409, 502, 503].includes(response.status)) {
+        const data = await response.json().catch(() => ({}));
+        if (data.requestId) {
+          setPhase('timeout');
+          setStatusMessage(
+            `Delivery is unconfirmed. Please call with reference ${data.requestId} before resubmitting.`,
+          );
+          return;
+        }
+        if (response.status === 409) {
+          setPhase('error');
+          setStatusMessage('This attempt has already been used. Contact us before changing your request.');
+          return;
+        }
+
         setDeliveryMode('unavailable');
         setPhase('unavailable');
-        setStatusMessage('Online delivery is unavailable. Email fyterdigital@gmail.com to start your request.');
+        setStatusMessage('Online delivery is unavailable. Please contact us directly.');
         return;
       }
 
@@ -142,12 +155,12 @@ export function useInquiryDelivery() {
 
       // Ambiguous failure: preserve same idempotencyKey for safe retry.
       setPhase('timeout');
-      setStatusMessage('We couldn’t confirm receipt. Please retry or email us.');
+      setStatusMessage('We couldn’t confirm receipt. Check with us before submitting again.');
     } catch {
-      window.clearTimeout(timer);
       setPhase('timeout');
-      setStatusMessage('We couldn’t confirm receipt. Please retry or email us.');
+      setStatusMessage('We couldn’t confirm receipt. Check with us before submitting again.');
     } finally {
+      window.clearTimeout(timer);
       inFlightRef.current = false;
     }
   };

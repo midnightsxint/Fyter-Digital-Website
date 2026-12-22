@@ -1,9 +1,6 @@
-import { randomUUID } from 'node:crypto';
-import {
-  extractFieldErrors,
-  inquiryPayloadSchema,
-  type DeliveryReceipt,
-} from '../src/shared/inquirySchema';
+import { Ledger } from './ledger';
+import { isIP } from 'node:net';
+import { extractFieldErrors, inquiryPayloadSchema } from '../src/shared/inquirySchema';
 import {
   buildIntakeEnvelope,
   deliverToIntakeEndpoint,
@@ -28,7 +25,6 @@ export interface HandlerResponse {
 }
 
 const MAX_BODY_BYTES = 32 * 1024;
-const IDEMPOTENCY_TTL_MS = 15 * 60 * 1000;
 
 export function isApprovedProductionOrigin(raw: string | undefined): string | null {
   if (!raw) return null;
@@ -37,6 +33,15 @@ export function isApprovedProductionOrigin(raw: string | undefined): string | nu
     if (parsed.protocol !== 'https:') return null;
     if (parsed.username || parsed.password) return null;
     const host = parsed.hostname.toLowerCase();
+    if (
+      parsed.pathname !== '/' ||
+      parsed.search ||
+      parsed.hash ||
+      !host.includes('.') ||
+      isIP(host) ||
+      host.endsWith('.localhost')
+    )
+      return null;
     if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local')) return null;
     return parsed.origin;
   } catch {
@@ -59,12 +64,7 @@ export function isSameOriginRequest(
   extraAllowedOrigins: string[] = [],
 ): boolean {
   const originHeader = getHeader(headers, 'origin');
-  // Non-browser curl/test requests without Origin must still pass JSON content-type;
-  // browsers always send Origin on cross-origin and same-origin POST fetch requests.
-  if (!originHeader) {
-    return true;
-  }
-
+  if (!originHeader) return false;
   let parsedOrigin: URL;
   try {
     parsedOrigin = new URL(originHeader);
@@ -72,14 +72,12 @@ export function isSameOriginRequest(
     return false;
   }
 
+  if (parsedOrigin.origin !== originHeader || !['http:', 'https:'].includes(parsedOrigin.protocol)) return false;
   if (extraAllowedOrigins.includes(parsedOrigin.origin)) {
     return true;
   }
 
-  const host = (getHeader(headers, 'x-forwarded-host') ?? getHeader(headers, 'host') ?? '')
-    .split(',')[0]
-    .trim()
-    .toLowerCase();
+  const host = (getHeader(headers, 'host') ?? '').split(',')[0].trim().toLowerCase();
 
   if (!host) return false;
   return parsedOrigin.host.toLowerCase() === host;
@@ -106,12 +104,9 @@ export function createInquiryHandler(options?: {
 
   // Note: For multi-instance production deployments, replace with a shared edge/Redis rate limiter.
   const rateBuckets = new Map<string, number[]>();
-  const idempotencyReceipts = new Map<string, { receipt: DeliveryReceipt; expiresAt: number }>();
+  const ledger = isIntakeConfigured(config) ? new Ledger(env.FYTER_LEDGER_PATH || ':memory:') : null;
 
   const pruneCaches = (now: number) => {
-    for (const [key, entry] of idempotencyReceipts.entries()) {
-      if (entry.expiresAt <= now) idempotencyReceipts.delete(key);
-    }
     for (const [ip, hits] of rateBuckets.entries()) {
       const fresh = hits.filter((ts) => now - ts < windowMs);
       if (fresh.length === 0) rateBuckets.delete(ip);
@@ -137,7 +132,7 @@ export function createInquiryHandler(options?: {
     };
 
     const contentType = getHeader(req.headers, 'content-type') ?? '';
-    if (!contentType.toLowerCase().includes('application/json')) {
+    if (contentType.split(';')[0].trim().toLowerCase() !== 'application/json') {
       return {
         status: 415,
         headers: baseHeaders,
@@ -153,7 +148,12 @@ export function createInquiryHandler(options?: {
       };
     }
 
-    if (!isSameOriginRequest(req.headers, extraAllowedOrigins)) {
+    const origin = getHeader(req.headers, 'origin');
+    const allowed = [isApprovedProductionOrigin(env.FYTER_PUBLIC_ORIGIN), ...extraAllowedOrigins];
+    if (
+      !isSameOriginRequest(req.headers, extraAllowedOrigins) ||
+      (env.NODE_ENV === 'production' && (!origin?.startsWith('https://') || !allowed.includes(origin)))
+    ) {
       return {
         status: 403,
         headers: baseHeaders,
@@ -170,7 +170,7 @@ export function createInquiryHandler(options?: {
       return {
         status: 429,
         headers: baseHeaders,
-        body: { error: 'Please wait before trying again, or contact us by email.' },
+        body: { error: 'Please wait before trying again.' },
       };
     }
     hits.push(now);
@@ -188,64 +188,38 @@ export function createInquiryHandler(options?: {
       };
     }
 
-    // Never log request bodies — validate and route strictly in memory.
+    if (!ledger) return { status: 503, headers: baseHeaders, body: { error: 'Online intake is unavailable.' } };
     const payload = parsed.data;
-    if (payload.idempotencyKey) {
-      const existing = idempotencyReceipts.get(payload.idempotencyKey);
-      if (existing && existing.expiresAt > now) {
+    const envelope = buildIntakeEnvelope(payload, config);
+    const { requestId } = envelope;
+    try {
+      const existing = ledger.reserve(payload, envelope, now);
+      if (existing === 'conflict') {
         return {
-          status: 200,
+          status: 409,
           headers: baseHeaders,
-          body: existing.receipt as unknown as Record<string, unknown>,
+          body: { error: 'This reference belongs to a different request.' },
         };
       }
-    }
-
-    if (!isIntakeConfigured(config)) {
-      return {
-        status: 503,
-        headers: baseHeaders,
-        body: {
-          error: 'Online delivery is unavailable. Email fyterdigital@gmail.com to start your request.',
-        },
-      };
-    }
-
-    const requestId = `fyter_${randomUUID()}`;
-    const envelope = buildIntakeEnvelope(payload, config, requestId, new Date(now).toISOString());
-    const result = await deliverToIntakeEndpoint(envelope, config, fetchImpl);
-
-    if (!result.ok) {
-      if (result.code === 'unconfigured') {
+      if (existing) {
+        if (existing.receipt) return { status: 200, headers: baseHeaders, body: JSON.parse(existing.receipt) };
         return {
-          status: 503,
+          status: 409,
           headers: baseHeaders,
-          body: {
-            error: 'Online delivery is unavailable. Email fyterdigital@gmail.com to start your request.',
-          },
+          body: { requestId: existing.id, error: 'Pending verification.' },
         };
       }
-      return {
-        status: 502,
-        headers: baseHeaders,
-        body: {
-          error: 'We couldn’t confirm receipt. Please retry or email us.',
-        },
-      };
+      const result = await deliverToIntakeEndpoint(envelope, config, fetchImpl);
+      if (result.ok === false) {
+        ledger.uncertain(requestId, result.code);
+        return { status: 502, headers: baseHeaders, body: { requestId, error: 'Delivery needs verification.' } };
+      }
+      ledger.finish(requestId, result.receipt);
+      return { status: 201, headers: baseHeaders, body: { ...result.receipt } };
+    } catch {
+      console.error(JSON.stringify({ event: 'fyter.intake.storage_error', requestId }));
+      return { status: 503, headers: baseHeaders, body: { requestId, error: 'Unable to verify intake.' } };
     }
-
-    if (payload.idempotencyKey) {
-      idempotencyReceipts.set(payload.idempotencyKey, {
-        receipt: result.receipt,
-        expiresAt: now + IDEMPOTENCY_TTL_MS,
-      });
-    }
-
-    return {
-      status: 201,
-      headers: baseHeaders,
-      body: result.receipt as unknown as Record<string, unknown>,
-    };
   };
 
   return {

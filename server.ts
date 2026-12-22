@@ -57,7 +57,18 @@ async function startServer() {
   const app = express();
   const httpServer = http.createServer(app);
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  app.set('trust proxy', process.env.FYTER_TRUST_PROXY === '1' ? 1 : false);
+  if (isProd && process.env.FYTER_INTAKE_ENABLED === 'true') {
+    const file = process.env.FYTER_LEDGER_PATH;
+    if (!file || !path.isAbsolute(file) || path.resolve(file).startsWith(ROOT_DIR + path.sep)) {
+      throw new Error('Provide a private, persistent ledger outside the web project.');
+    }
+    process.umask(0o077);
+  }
+  app.use((req, res, next) => {
+    applySecurityHeaders(req, res, Boolean(findRoute(req.path)?.indexable));
+    next();
+  });
 
   const inquiryHandler = createInquiryHandler({ env: process.env });
 
@@ -172,11 +183,31 @@ async function startServer() {
       }
     });
   } else {
+    // Never serve the server bundle, the build manifest or direct HTML aliases.
+    app.use((req, res, next) => {
+      let url: string;
+      try { url = decodeURIComponent(req.path); } catch { res.sendStatus(400); return; }
+      if (/\.(?:js|json|map)$/i.test(url) && !/^\/assets\/[\w-]+-[\w-]{8}\.js$/.test(url)) {
+        res.sendStatus(404);
+        return;
+      }
+      if (/\.html$/i.test(url)) {
+        const target = url.replace(/\/index\.html$/i, '') || '/';
+        if (target.startsWith('/') && findRoute(target)) res.redirect(301, findRoute(target)!.path);
+        else res.sendStatus(404);
+        return;
+      }
+      next();
+    });
     // Serve static assets from dist/
     app.use(
       express.static(DIST_DIR, {
         index: false,
         redirect: false,
+        setHeaders(res, filename) {
+          if (/[/]assets[/][\w-]+-[\w-]{8}\.(js|css)$/.test(filename))
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        },
       }),
     );
 

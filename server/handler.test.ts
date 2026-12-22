@@ -5,8 +5,14 @@ import { createInquiryHandler, isApprovedProductionOrigin, isIndexingEnabled } f
 test('indexing gate requires both explicit flag and valid non-local HTTPS origin', () => {
   assert.equal(isIndexingEnabled({}), false);
   assert.equal(isIndexingEnabled({ FYTER_ALLOW_INDEXING: 'true' }), false);
-  assert.equal(isIndexingEnabled({ FYTER_ALLOW_INDEXING: 'true', FYTER_PUBLIC_ORIGIN: 'http://example.com' }), false);
-  assert.equal(isIndexingEnabled({ FYTER_ALLOW_INDEXING: 'true', FYTER_PUBLIC_ORIGIN: 'https://localhost:3000' }), false);
+  assert.equal(
+    isIndexingEnabled({ FYTER_ALLOW_INDEXING: 'true', FYTER_PUBLIC_ORIGIN: 'http://example.com' }),
+    false,
+  );
+  assert.equal(
+    isIndexingEnabled({ FYTER_ALLOW_INDEXING: 'true', FYTER_PUBLIC_ORIGIN: 'https://localhost:3000' }),
+    false,
+  );
   assert.equal(isApprovedProductionOrigin('https://fyter-example.com/'), 'https://fyter-example.com');
   assert.equal(
     isIndexingEnabled({ FYTER_ALLOW_INDEXING: 'true', FYTER_PUBLIC_ORIGIN: 'https://fyter-example.com' }),
@@ -148,4 +154,158 @@ test('generic 200 without matching accepted receipt is rejected as unconfirmed (
     clientIp: '10.0.0.9',
   });
   assert.equal(res.status, 502);
+});
+
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { readIntakeConfigFromEnv } from './intakeAdapter';
+
+const webhook = {
+  FYTER_INTAKE_MODE: 'webhook',
+  FYTER_INTAKE_ENABLED: 'true',
+  FYTER_INTAKE_ENDPOINT_URL: 'https://hooks.example.org/collect',
+  FYTER_INTAKE_HOST: 'hooks.example.org',
+  FYTER_WEBHOOK_SUCCESS_CODES: '200,202,204',
+};
+const request = {
+  path: '/api/inquiries',
+  method: 'POST',
+  headers: { host: 'example.org', origin: 'https://example.org', 'content-type': 'application/json' },
+  body: {
+    name: 'Test Person',
+    email: 'test@example.org',
+    kind: 'audit',
+    publicUrl: 'https://example.org',
+    idempotencyKey: 'req_sample_123',
+  },
+};
+
+test('webhook accepts only configured codes without asserting CRM delivery', async () => {
+  for (const code of [200, 202, 204, 201, 302, 401, 500]) {
+    let options: RequestInit | undefined;
+    const handler = createInquiryHandler({
+      env: webhook,
+      fetchImpl: async (_, init) => {
+        options = init;
+        return new Response(code === 204 ? null : 'OK', { status: code });
+      },
+    });
+    const r = await handler.handlePost(request);
+    assert.equal(options?.redirect, 'error');
+    assert.equal(new Headers(options?.headers).has('authorization'), false);
+    assert.equal(new Headers(options?.headers).get('idempotency-key'), r.body.requestId);
+    if ([200, 202, 204].includes(code)) {
+      assert.equal(r.status, 201);
+      assert.equal(r.body.crmSyncStatus, 'unconfirmed');
+    } else assert.equal(r.status, 502);
+  }
+});
+
+test('relay rejects wrong IDs, invalid statuses and malformed receipts', async () => {
+  for (const data of [{ requestId: 'other', status: 'accepted' }, { status: 'OK' }, null]) {
+    const handler = createInquiryHandler({
+      env: { ...webhook, FYTER_INTAKE_MODE: 'relay', FYTER_INTAKE_AUTH_TOKEN: 'fixture' },
+      fetchImpl: async () => Response.json(data),
+    });
+    assert.equal((await handler.handlePost(request)).status, 502);
+  }
+});
+
+test('rejects missing approval, unsafe destinations and invalid configuration', () => {
+  for (const url of [
+    'http://hooks.example.org',
+    'https://u:p@hooks.example.org',
+    'https://127.0.0.1',
+    'https://localhost',
+    'https://unapproved.example.org',
+    'https://hooks.example.org:8443',
+  ]) {
+    assert.equal(readIntakeConfigFromEnv({ ...webhook, FYTER_INTAKE_ENDPOINT_URL: url }).enabled, false);
+  }
+  for (const fields of [
+    { FYTER_INTAKE_HOST: '' },
+    { FYTER_INTAKE_MODE: 'relay' },
+    { FYTER_INTAKE_MODE: 'other' },
+    { FYTER_WEBHOOK_SUCCESS_CODES: '500' },
+  ]) {
+    assert.equal(readIntakeConfigFromEnv({ ...webhook, ...fields }).enabled, false);
+  }
+});
+
+test('origin, schema, JSON type, honeypot and rate checks run before dispatch', async () => {
+  let calls = 0;
+  const h = createInquiryHandler({
+    env: { ...webhook, FYTER_RATE_LIMIT_MAX: '2' },
+    fetchImpl: async () => {
+      calls++;
+      return new Response();
+    },
+  });
+  for (const origin of ['', 'null', 'https://other.example']) {
+    assert.equal(
+      (
+        await h.handlePost({
+          ...request,
+          headers: { ...request.headers, origin, 'x-forwarded-host': 'other.example' },
+        })
+      ).status,
+      403,
+    );
+  }
+  assert.equal(
+    (await h.handlePost({ ...request, headers: { ...request.headers, 'content-type': 'text/plain' } })).status,
+    415,
+  );
+  for (const body of [{}, { ...request.body, websiteTrap: 'bot' }])
+    assert.equal((await h.handlePost({ ...request, body })).status, 422);
+  assert.equal((await h.handlePost(request)).status, 429);
+  assert.equal(calls, 0);
+});
+
+test('timeout remains reviewable without blind resend, including concurrent submissions', async () => {
+  let calls = 0;
+  const h = createInquiryHandler({
+    config: { ...readIntakeConfigFromEnv(webhook), timeoutMs: 20 },
+    fetchImpl: async (_, init) => {
+      calls++;
+      return new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(new Error('abort'))));
+    },
+  });
+  const first = h.handlePost(request);
+  const duplicate = await h.handlePost(request);
+  assert.equal(duplicate.status, 409);
+  const res = await first;
+  assert.equal(res.status, 502);
+  assert.equal(res.body.requestId, duplicate.body.requestId);
+  assert.equal((await h.handlePost(request)).status, 409);
+  assert.equal(calls, 1);
+});
+
+test('same attempt survives handler recreation and cannot be rebound', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fyter-test-'));
+  try {
+    let calls = 0;
+    const start = () =>
+      createInquiryHandler({
+        env: { ...webhook, FYTER_LEDGER_PATH: join(dir, 'test.db') },
+        fetchImpl: async () => {
+          calls++;
+          return new Response('ok');
+        },
+      });
+    const first = await start().handlePost(request);
+    const restarted = start();
+    const retry = await restarted.handlePost(request);
+    assert.equal(first.status, 201);
+    assert.equal(retry.status, 200);
+    assert.equal(first.body.requestId, retry.body.requestId);
+    assert.equal(
+      (await restarted.handlePost({ ...request, body: { ...request.body, name: 'Someone else' } })).status,
+      409,
+    );
+    assert.equal(calls, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

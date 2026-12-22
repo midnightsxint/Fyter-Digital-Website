@@ -63,11 +63,12 @@ export function AuditPage() {
         <div className="container-fyter max-w-4xl">
           {delivery.deliveryMode === 'unavailable' && <UnconfiguredDeliveryBanner />}
 
-          {delivery.phase === 'confirmed' ? (
+          {delivery.phase === 'accepted' ? (
             <div role="status" className="rounded-lg border-2 border-[var(--municipal-accent)] bg-[var(--paper)] p-6 md:p-8 space-y-4">
-              <h2 className="text-2xl font-bold text-[var(--text)]">We received your request.</h2>
+              <h2 className="text-2xl font-bold text-[var(--text)]">Request accepted for processing.</h2>
+              <p>{delivery.receipt?.crmSyncStatus === 'synced' ? 'Our intake relay reports that your request was recorded in the CRM.' : 'Delivery to our team is not yet confirmed. Keep this reference for follow-up.'}</p>
               <p className="text-sm text-[var(--secondary)]">
-                Reference ID: <span className="font-mono text-[var(--text)]">{delivery.receipt?.requestId}</span>
+                Reference ID: <span className="font-mono break-all text-[var(--text)]">{delivery.receipt?.requestId}</span>
               </p>
               <Link to="/" className="btn-secondary">
                 Return Home

@@ -1,0 +1,4 @@
+# FYTER engineering
+Work on production-refinement. Keep main and baseline-ai-studio intact. Read docs/MASTER_DIRECTIVE.md and docs/TRACKER.md before resuming. Record each phase, files, tests, limits and next work in the tracker. Keep business facts in src/config/company.ts and routes in src/config/routes.ts. Never invent contact details, customers, prices, compliance or delivery. Only public information may enter the client build. Use isolated test adapters, keep intake and indexing disabled and never deploy, spend or change DNS without founder approval.
+
+Use Node 24, Bun 1.5 frozen install and npm scripts from this directory. Run npm run lint, npm test and npm run build. Run NODE_ENV=production PORT=3001 npm start for browser checks. Check the three intake pages, keyboard navigation, privacy, real 404s, noindex and print before release. No worktree is needed for isolated cloud tasks.

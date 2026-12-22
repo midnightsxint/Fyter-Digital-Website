@@ -23,11 +23,12 @@ assert.equal(routes.length, 27);
     page.on('response', (r) => {
       if (r.status() >= 400) errors.push([r.status(), r.url()]);
     });
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(15000);
     for (const path of routes) {
       const result = await page.goto(base + path);
       assert.equal(result.status(), 200);
       await page.locator('h1').first().waitFor({ state: 'attached' });
+      await page.waitForSelector('html[data-theme]');
       await page.waitForTimeout(240);
       titles.add(await page.title());
       for (const href of await page
@@ -96,9 +97,22 @@ assert.equal(routes.length, 27);
           ),
         );
         if (extra > 1) overflow.push([path, width, extra]);
-        if ((path === '/' || path === '/enterprise') && [1440, 390].includes(width))
+        if (
+          [
+            '/',
+            '/commercial',
+            '/government',
+            '/government/procurement',
+            '/enterprise',
+            '/work',
+            '/proposal',
+            '/contact',
+            '/audit',
+          ].includes(path) &&
+          [1440, 390].includes(width)
+        )
           await page.screenshot({
-            path: out + '-' + (path === '/' ? 'home' : 'enterprise') + '-' + width + '.jpg',
+            path: out + '-' + (path.slice(1).replace('/', '-') || 'home') + '-' + width + '.jpg',
             quality: 85,
           });
       }

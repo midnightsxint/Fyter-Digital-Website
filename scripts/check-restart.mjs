@@ -37,6 +37,8 @@ const env = {
   FYTER_LEDGER_PATH: join(dir, 'fixture.sqlite'),
   FYTER_STORAGE: 'persistent-single-host',
   FYTER_RETENTION_APPROVED: 'true',
+  FYTER_BACKUP_DIR: dir,
+  FYTER_OPERATOR_ID: 'fixture-operator',
   FYTER_LOOPBACK: 'true',
   FYTER_ROUTE_COMMERCIAL: 'commercial',
   FYTER_ROUTE_ENTERPRISE: 'enterprise',
@@ -105,9 +107,33 @@ try {
   assert.equal(retry.status, 200);
   assert.deepEqual(await retry.json(), receipt);
   await stop();
+  const operate = (args, input) =>
+    execFileSync(process.execPath, ['--import', 'tsx', 'scripts/reconcile.ts', ...args], {
+      env,
+      input,
+      encoding: 'utf8',
+    });
+  const evidence = {
+    crmRecordId: 'fixture-contact',
+    opportunityId: 'fixture-opportunity',
+    providerReference: 'test-job',
+    notification: 'sent',
+    acknowledgment: 'sent',
+  };
+  operate(['delivered', receipt.requestId, '--verified'], JSON.stringify(evidence));
+  operate(['resolve', receipt.requestId, '--verified']);
+  operate(['backup']);
+  assert.match(operate(['monitor']), /"freshBackup":true/);
+  await start();
+  const resolved = await post();
+  assert.equal(resolved.status, 200);
+  assert.deepEqual(await resolved.json(), { ...receipt, crmSyncStatus: 'synced' });
+  await stop();
   assert.equal(output.split('OUTBOUND ').length - 1, 1);
   assert.ok(output.includes('OUTBOUND ' + receipt.requestId));
-  console.log('Production Express, SQLite restart and replay passed. Exactly one synthetic outbound dispatch.');
+  console.log(
+    'Express, SQLite restart, verified resolution, backup, monitor and replay passed. Exactly one synthetic outbound dispatch.',
+  );
 } finally {
   await stop();
   rmSync(dir, { recursive: true, force: true });

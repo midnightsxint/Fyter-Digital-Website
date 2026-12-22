@@ -84,10 +84,10 @@ const { execFileSync } = require('node:child_process');
     await button(/Central · 02/).focus();
     await page.keyboard.press('ArrowDown');
     await page.getByText('Opening checklist in progress').waitFor();
-    assert.equal(await page.locator('.studio-dock').evaluate(el => getComputedStyle(el).position),'relative');
+    assert.equal(await page.locator('.studio-dock').evaluate((el) => getComputedStyle(el).position), 'relative');
     await button('Open Studio Controls').click();
     await page.keyboard.press('Escape');
-    assert.ok(await button('Open Studio Controls').evaluate(el=>el===document.activeElement));
+    assert.ok(await button('Open Studio Controls').evaluate((el) => el === document.activeElement));
     await goto('/demo/municipal?q=sidewalk');
     await page
       .getByText(/Public Notice: October 8 Council Meeting/)

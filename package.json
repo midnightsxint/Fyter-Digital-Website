@@ -18,6 +18,8 @@
     "reconcile": "tsx scripts/reconcile.ts",
     "check:forms": "tsx scripts/check-forms.ts",
     "check:ui": "node scripts/check-ui.cjs",
+    "check:indexing": "tsx scripts/check-indexing.ts",
+    "check:browsers": "node scripts/check-browsers.cjs chromium firefox webkit",
     "check:http": "tsx scripts/check-http.ts",
     "check:metrics": "node scripts/route-metrics.cjs"
   },

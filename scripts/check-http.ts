@@ -9,7 +9,9 @@ for (const route of ROUTES) {
   assert.equal(r.status, 200, route.path);
   assert.match(r.headers.get('x-robots-tag') ?? '', /noindex/);
   assert.match(r.headers.get('content-security-policy') ?? '', /script-src 'self'/);
+  assert.match(r.headers.get('content-security-policy') ?? '', /frame-ancestors 'self'$/);
   const body = await r.text();
+  assert.doesNotMatch(body, /Most selected|\$999|\$1,500|\$2,000|seven days|FYTER_INTAKE_AUTH_TOKEN/);
   titles.add(body.match(/<title>(.+?)<\/title>/)?.[1]);
   descriptions.add(body.match(/name="description" content="(.+?)"/)?.[1]);
   assert.ok(body.includes('content="' + COMPANY.productionOrigin + '/og-fyter-digital.png"'));

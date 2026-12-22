@@ -68,9 +68,12 @@ export function PrivacyPage() {
           <div className="space-y-2">
             <h2 className="text-xl font-bold text-[var(--text)]">Retention &amp; requests</h2>
             <p className="text-[var(--secondary)] leading-relaxed">
-              When sending is enabled, our intake queue retains unresolved requests for up to seven days
-              until its scheduled cleanup. On acceptance it removes the form contents and retains a receipt for
-              duplicate prevention. Separate correspondence and project inquiries are kept only as long as reasonably needed to respond, evaluate scope or manage an
+              When sending is enabled, we keep a recovery copy until we verify delivery. We flag unresolved
+              requests for follow-up. After verification we remove the form contents from the intake queue.
+              Limited delivery references expire under our approved retention schedule after resolution.
+              We keep a temporary duplicate-prevention record. Your browser history entry may hold a random
+              retry code, without your form contents, to protect against duplicate submissions on reload.
+              We retain separate correspondence and project inquiries only as needed to respond, evaluate scope or manage an
               active agreement, subject to legal obligations and owner-confirmed retention schedules. To ask about
               access, correction or deletion of information you previously emailed or submitted, contact us at{' '}
               <DirectContact className="inline-link font-medium" />

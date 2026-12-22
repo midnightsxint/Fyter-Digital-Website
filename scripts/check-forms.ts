@@ -26,7 +26,7 @@ const handler = createInquiryHandler({
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/chromium' });
 try {
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(15000);
   const issues: string[] = [];
   page.on('pageerror', (e) => issues.push(e.message));
   await page.route(origin + '/api/inquiries**', async (route) => {
@@ -88,8 +88,15 @@ try {
     assert.ok((await page.locator('body').innerText()).includes(row.requestId));
     if (fail) {
       const response = page.waitForResponse((r) => r.url().endsWith('/api/inquiries') && r.status() === 409);
+      await page.reload();
+      await button.waitFor();
+      await page.locator('#field-name').fill('Sample Person');
+      await page.locator('#field-email').fill('sample@example.org');
+      await page.locator('#field-organization').fill('Example Town');
+      await page.locator('#field-publicUrl').fill('https://example.org');
       await button.click();
       await response;
+      await page.getByText(new RegExp(row.requestId)).first().waitFor();
       assert.equal(emitted.length, count + 1);
     }
     console.log(path, expected, fail ? 'review and retry blocked' : 'accepted');

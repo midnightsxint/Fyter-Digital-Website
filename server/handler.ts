@@ -1,5 +1,6 @@
-import { Ledger } from './ledger';
-import { isIP } from 'node:net';
+import { Ledger, retentionPolicy } from './ledger';
+import { isApprovedProductionOrigin } from './origin';
+export { isApprovedProductionOrigin } from './origin';
 import { extractFieldErrors, inquiryPayloadSchema } from '../src/shared/inquirySchema';
 import {
   buildIntakeEnvelope,
@@ -25,29 +26,6 @@ export interface HandlerResponse {
 }
 
 const MAX_BODY_BYTES = 32 * 1024;
-
-export function isApprovedProductionOrigin(raw: string | undefined): string | null {
-  if (!raw) return null;
-  try {
-    const parsed = new URL(raw.trim());
-    if (parsed.protocol !== 'https:') return null;
-    if (parsed.username || parsed.password) return null;
-    const host = parsed.hostname.toLowerCase();
-    if (
-      parsed.pathname !== '/' ||
-      parsed.search ||
-      parsed.hash ||
-      !host.includes('.') ||
-      isIP(host) ||
-      host.endsWith('.localhost')
-    )
-      return null;
-    if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local')) return null;
-    return parsed.origin;
-  } catch {
-    return null;
-  }
-}
 
 export function isIndexingEnabled(env: Record<string, string | undefined> = process.env): boolean {
   return env.FYTER_ALLOW_INDEXING === 'true' && isApprovedProductionOrigin(env.FYTER_PUBLIC_ORIGIN) !== null;
@@ -104,7 +82,9 @@ export function createInquiryHandler(options?: {
 
   // Note: For multi-instance production deployments, replace with a shared edge/Redis rate limiter.
   const rateBuckets = new Map<string, number[]>();
-  const ledger = isIntakeConfigured(config) ? new Ledger(env.FYTER_LEDGER_PATH || ':memory:') : null;
+  const ledger = isIntakeConfigured(config)
+    ? new Ledger(env.FYTER_LEDGER_PATH || ':memory:', retentionPolicy(env))
+    : null;
 
   let nextPrune = 0;
   const pruneCaches = (now: number) => {

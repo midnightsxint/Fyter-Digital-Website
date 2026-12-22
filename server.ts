@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { requireDurableIntake } from './server/storage';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -37,7 +38,7 @@ function applySecurityHeaders(req: Request, res: Response, isIndexableRoute: boo
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
-        "frame-ancestors 'self' https://aistudio.google.com https://makersuite.google.com",
+        "frame-ancestors 'self'",
       ].join('; '),
     );
   }
@@ -69,10 +70,7 @@ async function startServer() {
   app.disable('x-powered-by');
   app.set('trust proxy', process.env.FYTER_TRUST_PROXY === '1' ? 1 : false);
   if (isProd && process.env.FYTER_INTAKE_ENABLED === 'true') {
-    const file = process.env.FYTER_LEDGER_PATH;
-    if (!file || !path.isAbsolute(file) || path.resolve(file).startsWith(ROOT_DIR + path.sep)) {
-      throw new Error('Provide a private, persistent ledger outside the web project.');
-    }
+    requireDurableIntake(process.env, ROOT_DIR);
     process.umask(0o077);
   }
   app.use((req, res, next) => {
@@ -93,7 +91,8 @@ async function startServer() {
   // Capture raw body length for strict 32kb enforcement without logging contents.
   app.use(
     express.json({
-      limit: '36kb',
+      limit: '32kb',
+      inflate: false,
       verify: (req: Request & { rawBodyBytes?: number }, _res, buf) => {
         req.rawBodyBytes = buf.length;
       },
@@ -110,7 +109,7 @@ async function startServer() {
       res.status(400).json({ error: 'Invalid JSON request.' });
       return;
     }
-    next(err);
+    res.status(err.status === 415 ? 415 : 400).json({ error: 'Unsupported request.' });
   });
 
   app.get('/api/inquiries/status', (req, res) => {
@@ -274,7 +273,12 @@ async function startServer() {
     });
   }
 
-  httpServer.listen(PORT, '0.0.0.0', () => {
+  app.use((_error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    console.error(JSON.stringify({event:'fyter.server.error'}));
+    if (!res.headersSent) res.status(500).send('Internal server error');
+    else res.end();
+  });
+  httpServer.listen(PORT, process.env.FYTER_LOOPBACK === 'true' ? '127.0.0.1' : '0.0.0.0', () => {
     console.log(
       `FYTER Digital server running on http://localhost:${PORT} (${isProd ? 'production' : 'development'})`,
     );

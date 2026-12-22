@@ -197,6 +197,26 @@ export function buildIntakeEnvelope(
   };
 }
 
+// Receipts are small. Bound decoded bytes even for chunked/compressed responses.
+async function readReceipt(response: Response) {
+  const reader = response.body?.getReader();
+  if (!reader) return null;
+  const decoder = new TextDecoder();
+  let bytes = 0,
+    json = '';
+  for (;;) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    bytes += chunk.value.byteLength;
+    if (bytes > 8192) {
+      void reader.cancel().catch(() => {});
+      return null;
+    }
+    json += decoder.decode(chunk.value, { stream: true });
+  }
+  return JSON.parse(json + decoder.decode());
+}
+
 export async function deliverToIntakeEndpoint(
   envelope: IntakeEnvelope,
   config: IntakeAdapterConfig,
@@ -246,7 +266,7 @@ export async function deliverToIntakeEndpoint(
         requestId: z.literal(envelope.requestId),
         crmSyncStatus: z.enum(['synced', 'queued', 'unconfirmed']).default('unconfirmed'),
       })
-      .safeParse(await response.json().catch(() => null));
+      .safeParse(await readReceipt(response).catch(() => null));
     if (controller.signal.aborted) return { ok: false, code: 'timeout' };
     if (!receipt.success) return { ok: false, code: 'invalid_receipt' };
     return { ok: true, receipt: receipt.data };

@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -34,6 +35,13 @@ const env = {
   FYTER_WEBHOOK_SUCCESS_CODES: '200',
   FYTER_ALLOWED_ORIGINS: 'https://staging.example',
   FYTER_LEDGER_PATH: join(dir, 'fixture.sqlite'),
+  FYTER_STORAGE: 'persistent-single-host',
+  FYTER_RETENTION_APPROVED: 'true',
+  FYTER_LOOPBACK: 'true',
+  FYTER_ROUTE_COMMERCIAL: 'commercial',
+  FYTER_ROUTE_ENTERPRISE: 'enterprise',
+  FYTER_ROUTE_GOVERNMENT: 'government',
+  FYTER_ROUTE_GENERAL: 'general',
   FYTER_ROUTE_AUDIT: 'audit-fixture',
 };
 let child,
@@ -83,6 +91,7 @@ const post = () =>
     }),
   });
 try {
+  execFileSync(process.execPath, ['--import', 'tsx', 'scripts/reconcile.ts', 'init'], { env });
   await start();
   assert.deepEqual(await (await fetch(base + '/status')).json(), { configured: true });
   const initial = await post();

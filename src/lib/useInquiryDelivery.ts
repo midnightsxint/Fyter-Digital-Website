@@ -73,6 +73,24 @@ export function useInquiryDelivery() {
       return;
     }
 
+    // Preserve only an opaque retry key across reloads of the same history entry.
+    if (deliveryMode === 'configured') {
+      try {
+        const previous = history.state?.fyterAttempt;
+        if (
+          previous?.path === location.pathname &&
+          typeof previous.id === 'string' &&
+          /^req_[a-zA-Z0-9_-]{10,80}$/.test(previous.id)
+        )
+          attemptIdRef.current = previous.id;
+        history.replaceState(
+          { ...history.state, fyterAttempt: { path: location.pathname, id: attemptIdRef.current } },
+          '',
+        );
+      } catch {
+        /* Isolated browsers still have the in-memory attempt. */
+      }
+    }
     const payload: InquiryPayload = {
       ...parsed.data,
       idempotencyKey: attemptIdRef.current,
@@ -113,6 +131,12 @@ export function useInquiryDelivery() {
         const data = (await response.json()) as DeliveryReceipt;
         if (data && data.status === 'accepted' && data.requestId) {
           accepted = true;
+          try {
+            if (history.state?.fyterAttempt?.id === payload.idempotencyKey)
+              history.replaceState({ ...history.state, fyterAttempt: null }, '');
+          } catch {
+            /* Do not turn an accepted request into an error. */
+          }
           measure('inquiry_accepted', category);
           if (data.crmSyncStatus === 'synced') measure('crm_synced', category);
           setReceipt(data);

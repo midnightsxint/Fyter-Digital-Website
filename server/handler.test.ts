@@ -314,7 +314,7 @@ import { Ledger } from './ledger';
 import { buildIntakeEnvelope } from './intakeAdapter';
 import { inquiryPayloadSchema } from '../src/shared/inquirySchema';
 
-test('review claim is exclusive, expires after seven days and recovers stale attempts', () => {
+test('stale recovery and exclusive retry cannot silently expire unresolved work', () => {
   const ledger = new Ledger();
   try {
     const payload = inquiryPayloadSchema.parse(request.body);
@@ -323,12 +323,14 @@ test('review claim is exclusive, expires after seven days and recovers stale att
     assert.equal(ledger.reserve(payload, entry, now), null);
     assert.equal(ledger.recover(entry.requestId, now), 0);
     assert.equal(ledger.recover(entry.requestId, now + 400000), 1);
-    assert.equal(ledger.claim(entry.requestId, now + 400000)?.requestId, entry.requestId);
+    assert.equal(ledger.claim(entry.requestId, 'op'), null);
+    assert.equal(ledger.failed(entry.requestId,'op'),1);
+    assert.equal(ledger.claim(entry.requestId, 'op', now + 400000)?.requestId, entry.requestId);
     assert.equal(ledger.recover(entry.requestId, now + 400001), 0);
-    assert.equal(ledger.claim(entry.requestId), null);
+    assert.equal(ledger.claim(entry.requestId, 'op'), null);
     assert.equal(ledger.outstanding().length, 1);
     ledger.purge(now + 8 * 86400000);
-    assert.equal(ledger.outstanding().length, 0);
+    assert.equal(ledger.outstanding().length, 1);
   } finally {
     ledger.close();
   }

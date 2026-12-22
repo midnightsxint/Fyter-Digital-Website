@@ -16,3 +16,8 @@ Each numbered entry corresponds to a branch commit. Use git log --stat for the e
 
 11a. scripts/check-restart.mjs exercised production HTTP to SQLite to synthetic fetch across an actual process restart. One dispatch and identical receipts passed. Added to quality workflow. No external delivery tested.
 12. FINAL_EVALUATION.md totals 75/100 across all 12 weighted rows. Original AI Studio categories unavailable, separate provisional grouping labeled. Approval withheld. Next owner decisions are the destination, sandbox and durable host. See OWNER_GUIDE and DEPLOYMENT.
+
+## Phase II
+
+- A. Verified clean production-refinement at 6d0c337, all 13 commits, draft #1, main/tag d219dba and green hosted run 51173447595. Frozen install, 35 tests, 27-route build and crawl, 18 axe checks and restart replay passed. Reproduced loss of an eight-day pending record. Local Lighthouse ran much slower than Phase I. Preserve both measurements and recheck after interface changes.
+- B. server/{ledger,origin,storage,handler,intakeAdapter,highlevel}, server.ts, .env.example, reconciliation and restart scripts, form hook and privacy page. Versioned SQLite migration, guarded storage, operator evidence and notification closure, backups, status alarms, private HighLevel field mapping, reload protection, bounded relay response and frame policy. First 40 tests passed including fault injection, restoration and concurrency. Next exercise the mapping, end-to-end scripts and visual changes. No active provider or persistent production host.

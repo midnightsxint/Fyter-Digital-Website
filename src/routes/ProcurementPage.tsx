@@ -1,3 +1,4 @@
+import { DirectContact } from '../components/DirectContact';
 import React from 'react';
 import { Download, Printer } from 'lucide-react';
 import { triggerCapabilityStatement } from '../components/CapabilityStatementModal';
@@ -63,10 +64,8 @@ export function ProcurementPage() {
                 Please use your agency’s authorized communication channel and share only public solicitation material.
               </p>
               <p>
-                Direct email:{' '}
-                <a href={`mailto:${COMPANY.email}`} className="inline-link-dark font-medium">
-                  {COMPANY.email}
-                </a>
+                Direct contact:{' '}
+                <DirectContact className="inline-link-dark font-medium" />
               </p>
               <p className="text-xs text-[#a5bedd]">
                 No past public awards are claimed here. References are provided only with explicit clearance and
@@ -111,7 +110,7 @@ export function ProcurementPage() {
         <p className="text-xs font-mono uppercase">{COMPANY.legalName} · {COMPANY.locationFull}</p>
         <h1 className="text-2xl font-bold mt-1">Procurement &amp; Qualifications Overview</h1>
         <p className="text-sm mt-2">
-          Founded by {COMPANY.founder}. Direct email: {COMPANY.email}. No past public awards are claimed here.
+          Founded by {COMPANY.founder}. Phone {COMPANY.phone}. No past public awards are claimed here.
         </p>
       </div>
 

@@ -1,3 +1,4 @@
+import { DirectContact } from '../components/DirectContact';
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, ChevronDown, FileText } from 'lucide-react';
 import { DemoWalkthroughPreview } from '../components/DemoWalkthroughPreview';
@@ -903,9 +904,7 @@ export function HomePage() {
                 </h2>
                 <p className="text-sm text-[#c4d5eb] pt-1">
                   Greenville &amp; Upstate South Carolina · Available nationwide by scope ·{' '}
-                  <a href={`mailto:${COMPANY.email}`} className="inline-link-dark">
-                    {COMPANY.email}
-                  </a>
+                  <DirectContact className="inline-link-dark" />
                 </p>
                 <div className="flex flex-wrap gap-3 pt-2">
                   <HoldToCommitButton

@@ -4,3 +4,4 @@ Each numbered entry corresponds to a branch commit. Use git log --stat for the e
 
 1. Added AGENTS, audit, roadmap, directive, scripts/check-site.cjs, bench.sh and before evidence. Baseline checks passed except focus and contrast. Generic relay 502 reproduced. Next fix intake.
 2. server.ts, server/*, .env.example, scripts/reconcile and intake hook/pages add HTTPS modes, SQLite reservation, review queue, headers and honest confirmation states. TypeScript and 33 tests pass. Requires private disk, sandbox contract, monitoring and verified receipts. Next synchronize identity.
+3. Updated company, routes, components, forms, print styles, PDF, OG, package tools and lock. Removed public AI briefs preserved in baseline. Owner supplied domain, main email and phone, no address. Tagged one-page PDF, text, typecheck, 33 tests and 27-route build verified. Next exercise intake and CRM mapping. Provider undecided.

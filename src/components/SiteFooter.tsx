@@ -118,12 +118,12 @@ export function SiteFooter() {
                 <span>Serving Greenville, Spartanburg, Greer, Mauldin, Simpsonville &amp; Anderson, SC · Nationwide by scope</span>
               </p>
               {COMPANY.streetAddress && (
-                <p className="pl-5 text-[#cbd7e8]">{COMPANY.streetAddress}</p>
+                <p className="pl-5 text-[#cbd7e8]">Mail only · {COMPANY.streetAddress}</p>
               )}
               {COMPANY.phone && (
                 <p className="flex items-center gap-2 pl-0.5">
                   <Phone size={13} className="shrink-0 text-[#9ec5ff]" aria-hidden="true" />
-                  <a href={`tel:${COMPANY.phone.replace(/[^\d+]/g, '')}`} className="hover:text-white underline-offset-2 hover:underline">
+                  <a href={COMPANY.phoneHref} className="hover:text-white underline-offset-2 hover:underline">
                     {COMPANY.phone}
                   </a>
                 </p>
@@ -278,9 +278,9 @@ export function SiteFooter() {
             >
               Cookie Preferences
             </button>
-            <a href={`mailto:${COMPANY.email}`} className="hover:text-white underline underline-offset-2 whitespace-nowrap">
+            {COMPANY.email && <a href={`mailto:${COMPANY.email}`} className="hover:text-white underline underline-offset-2 whitespace-nowrap">
               {COMPANY.email}
-            </a>
+            </a>}
           </div>
         </div>
       </div>

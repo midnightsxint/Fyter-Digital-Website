@@ -1,3 +1,4 @@
+import { DirectContact } from '../components/DirectContact';
 import React from 'react';
 import { DarkPageHero, SectionRule } from '../components/EditorialPrimitives';
 import { COMPANY } from '../config/company';
@@ -16,19 +17,15 @@ export function AccessibilityPage() {
         title="Accessibility at FYTER Digital."
         description={
           <>
-            We aim to meet WCAG 2.2 Level AA on this website. If a page or form is difficult to use, email{' '}
-            <a href={`mailto:${COMPANY.email}`} className="inline-link-dark font-semibold">
-              {COMPANY.email}
-            </a>{' '}
+            We aim to meet WCAG 2.2 Level AA on this website. If a page or form is difficult to use, contact us at{' '}
+            <DirectContact className="inline-link-dark font-semibold" />{' '}
             with the page, the task and your preferred format. You may include the device or assistive technology you
             used. Please omit sensitive information.
           </>
         }
         compact
         actions={
-          <a href={`mailto:${COMPANY.email}`} className="btn-on-dark">
-            Email {COMPANY.email}
-          </a>
+          <DirectContact className="btn-on-dark" />
         }
       />
 

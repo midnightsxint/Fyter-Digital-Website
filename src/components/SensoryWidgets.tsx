@@ -553,8 +553,8 @@ export function ArchitecturalDossierModal() {
             <p className="text-xs text-[#485b74]">Nationwide availability by scope</p>
           </div>
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#59544B]">Direct Email</p>
-            <p className="font-semibold">{COMPANY.email}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#59544B]">Direct phone</p>
+            <p className="font-semibold">{COMPANY.phone}</p>
             <p className="text-xs text-[#485b74]">Sample dossier — no pricing committed</p>
           </div>
         </div>

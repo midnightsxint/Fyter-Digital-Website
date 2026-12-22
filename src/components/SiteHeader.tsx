@@ -336,7 +336,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2 shrink-0">
           {COMPANY.phone && (
             <a
-              href={`tel:${COMPANY.phone.replace(/[^\d+]/g, '')}`}
+              href={COMPANY.phoneHref}
               className="hidden 2xl:inline-flex min-h-[40px] items-center rounded-md border border-[#274268] bg-[#08172b]/80 px-2.5 text-xs font-mono text-[#d6e4f7] hover:border-[#60a5fa] hover:text-white whitespace-nowrap shrink-0"
             >
               {COMPANY.phone}
@@ -459,6 +459,7 @@ export function SiteHeader() {
               <Link to="/proposal" className="btn-on-dark w-full text-center">
                 Request a Proposal
               </Link>
+              <a className="btn-ghost-dark w-full" href={COMPANY.phoneHref}>Call {COMPANY.phone}</a>
               <div className="grid grid-cols-2 gap-2" role="group" aria-label="Appearance mode">
                 {THEME_MODES.map((m) => {
                   const active = themeMode === m.id;

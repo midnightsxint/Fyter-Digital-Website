@@ -1,7 +1,7 @@
+import { DirectContact } from '../components/DirectContact';
 import React, { useState } from 'react';
 import { DarkPageHero, SectionRule } from '../components/EditorialPrimitives';
 import { ErrorSummaryBox, FieldError, UnconfiguredDeliveryBanner } from '../components/InquiryFeedback';
-import { COMPANY } from '../config/company';
 import { SITE_MEDIA } from '../config/media';
 import { findRoute } from '../config/routes';
 import { Link } from '../lib/router';
@@ -176,10 +176,8 @@ export function AuditPage() {
                 <div role="status" className="rounded-md border border-[var(--control-border)] bg-[var(--wash)] p-4 text-sm space-y-2">
                   <p className="font-bold text-[var(--text)]">Local draft summary (nothing was sent)</p>
                   <p className="text-[var(--secondary)]">
-                    Email{' '}
-                    <a href={`mailto:${COMPANY.email}`} className="inline-link font-semibold">
-                      {COMPANY.email}
-                    </a>{' '}
+                    Contact us at{' '}
+                    <DirectContact className="inline-link font-semibold" />{' '}
                     with your public URL to request the manual review.
                   </p>
                 </div>
@@ -188,6 +186,7 @@ export function AuditPage() {
               {delivery.statusMessage && delivery.phase !== 'draft_reviewed' && (
                 <p role="status" aria-live="polite" className="text-sm font-semibold text-[var(--text)]">
                   {delivery.statusMessage}
+                  {delivery.phase !== 'sending' && <span className="block mt-2"><DirectContact /></span>}
                 </p>
               )}
 
@@ -209,9 +208,7 @@ export function AuditPage() {
                       <button type="submit" className="btn-secondary">
                         Review draft locally
                       </button>
-                      <a href={`mailto:${COMPANY.email}`} className="btn-primary">
-                        Email {COMPANY.email}
-                      </a>
+                      <DirectContact className="btn-primary" />
                     </>
                   )}
                 </div>

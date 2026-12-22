@@ -1,3 +1,4 @@
+import { DirectContact } from '../components/DirectContact';
 import React from 'react';
 import { DarkPageHero, DarkSectionRule, FigureCaption, SectionRule } from '../components/EditorialPrimitives';
 import { COMPANY } from '../config/company';
@@ -148,9 +149,7 @@ export function AboutPage() {
                 the system.
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-1 text-sm">
-                <a href={`mailto:${COMPANY.email}`} className="inline-link font-semibold">
-                  {COMPANY.email}
-                </a>
+                <DirectContact className="inline-link font-semibold" />
                 <Link to="/proposal" className="inline-link font-semibold">
                   Start a project scope
                 </Link>
@@ -170,10 +169,8 @@ export function AboutPage() {
               <p className="text-sm text-[var(--secondary)]">Upstate South Carolina and projects nationwide by scope.</p>
             </div>
             <div className="space-y-2 border-t-2 border-[var(--ink)] pt-5">
-              <p className="figure-label">Direct email</p>
-              <a href={`mailto:${COMPANY.email}`} className="inline-link text-lg font-semibold break-all">
-                {COMPANY.email}
-              </a>
+              <p className="figure-label">Direct contact</p>
+              <DirectContact className="inline-link text-lg font-semibold break-all" />
             </div>
           </div>
         </div>

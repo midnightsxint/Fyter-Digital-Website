@@ -556,7 +556,7 @@ export const FOOTER_GROUPS = [
       { label: 'Accessibility Statement', path: '/accessibility' },
       { label: 'Privacy Policy', path: '/privacy' },
       { label: 'Terms of Service', path: '/terms' },
-      { label: COMPANY.email, path: `mailto:${COMPANY.email}`, external: true },
+
     ],
   },
 ] as const;
@@ -570,7 +570,8 @@ export function buildJsonLd(route: RouteMeta, productionOrigin: string | null): 
     '@type': 'Organization',
     name: COMPANY.legalName,
     alternateName: COMPANY.brandName,
-    email: COMPANY.email,
+    telephone: COMPANY.phoneHref.slice(4),
+    ...(COMPANY.email ? { email: COMPANY.email } : {}),
     founder: {
       '@type': 'Person',
       name: COMPANY.founder,

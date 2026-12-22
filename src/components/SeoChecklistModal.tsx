@@ -60,7 +60,7 @@ export function triggerSeoChecklist() {
 function buildChecklistText(): string {
   const lines = [
     `${COMPANY.legalName} — Small Business Website & Local SEO Checklist`,
-    `${COMPANY.locationFull} · ${COMPANY.email}`,
+    `${COMPANY.locationFull} · ${COMPANY.phone}`,
     '',
   ];
   for (const group of CHECKLIST_GROUPS) {
@@ -68,7 +68,7 @@ function buildChecklistText(): string {
     for (const item of group.items) lines.push(`[ ] ${item}`);
     lines.push('');
   }
-  lines.push(`Need a manual review of your current site? Email ${COMPANY.email}.`);
+  lines.push(`Need a manual review of your current site? Call ${COMPANY.phone}.`);
   return lines.join('\n');
 }
 

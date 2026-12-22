@@ -1,3 +1,4 @@
+import { DirectContact } from '../components/DirectContact';
 import React, { Component, type ReactNode } from 'react';
 import { COMPANY } from '../config/company';
 
@@ -27,10 +28,8 @@ export class ErrorBoundary extends Component<Props, State> {
             <p className="figure-label mb-3">Unexpected error</p>
             <h1 className="page-display mb-4">This page ran into a problem.</h1>
             <p className="mb-8 text-[var(--secondary)]">
-              You can reload the page, return home or email{' '}
-              <a className="inline-link" href={`mailto:${COMPANY.email}`}>
-                {COMPANY.email}
-              </a>
+              You can reload the page, return home or contact us at{' '}
+              <DirectContact className="inline-link" />
               .
             </p>
             <div className="flex flex-wrap gap-3">

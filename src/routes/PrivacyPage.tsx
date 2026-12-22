@@ -1,3 +1,4 @@
+import { DirectContact } from '../components/DirectContact';
 import React from 'react';
 import { DarkPageHero, SectionRule } from '../components/EditorialPrimitives';
 import { COMPANY } from '../config/company';
@@ -26,10 +27,8 @@ export function PrivacyPage() {
               Proposal, contact and audit forms ask only for the fields needed to understand your project—such as your
               name, organization, email address, website URL (if provided), requested service and project notes. No file
               uploads are accepted. When online delivery is unavailable in this environment, forms do not submit or
-              store your entries on a server; you can email{' '}
-              <a href={`mailto:${COMPANY.email}`} className="inline-link font-medium">
-                {COMPANY.email}
-              </a>{' '}
+              store your entries on a server. You can reach us at{' '}
+              <DirectContact className="inline-link font-medium" />{' '}
               directly instead.
             </p>
           </div>
@@ -69,10 +68,8 @@ export function PrivacyPage() {
             <p className="text-[var(--secondary)] leading-relaxed">
               Project inquiries are kept only as long as reasonably needed to respond, evaluate scope or manage an
               active agreement, subject to legal obligations and owner-confirmed retention schedules. To ask about
-              access, correction or deletion of information you previously emailed or submitted, write to{' '}
-              <a href={`mailto:${COMPANY.email}`} className="inline-link font-medium">
-                {COMPANY.email}
-              </a>
+              access, correction or deletion of information you previously emailed or submitted, contact us at{' '}
+              <DirectContact className="inline-link font-medium" />
               .
             </p>
           </div>

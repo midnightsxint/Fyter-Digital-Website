@@ -1,7 +1,7 @@
+import { DirectContact } from '../components/DirectContact';
 import React, { useEffect, useMemo, useState } from 'react';
 import { DarkPageHero, SectionRule } from '../components/EditorialPrimitives';
 import { ErrorSummaryBox, FieldError, UnconfiguredDeliveryBanner } from '../components/InquiryFeedback';
-import { COMPANY } from '../config/company';
 import { SITE_MEDIA } from '../config/media';
 import { getCommercialTier } from '../config/pricing';
 import { findRoute } from '../config/routes';
@@ -706,10 +706,8 @@ export function ProposalPage() {
                     )}
                   </dl>
                   <p className="text-sm text-[var(--secondary)] pt-1">
-                    To start your request now, email{' '}
-                    <a href={`mailto:${COMPANY.email}`} className="inline-link font-semibold">
-                      {COMPANY.email}
-                    </a>
+                    To start your request now, contact us at{' '}
+                    <DirectContact className="inline-link font-semibold" />
                     .
                   </p>
                 </div>
@@ -718,6 +716,7 @@ export function ProposalPage() {
               {delivery.statusMessage && delivery.phase !== 'draft_reviewed' && (
                 <p role="status" aria-live="polite" className="text-sm font-semibold text-[var(--text)]">
                   {delivery.statusMessage}
+                  {delivery.phase !== 'sending' && <span className="block mt-2"><DirectContact /></span>}
                 </p>
               )}
 
@@ -739,9 +738,7 @@ export function ProposalPage() {
                       <button type="submit" className="btn-secondary">
                         Review draft locally
                       </button>
-                      <a href={`mailto:${COMPANY.email}`} className="btn-primary">
-                        Email {COMPANY.email}
-                      </a>
+                      <DirectContact className="btn-primary" />
                     </>
                   )}
                 </div>

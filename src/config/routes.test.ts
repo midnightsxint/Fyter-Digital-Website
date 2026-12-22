@@ -34,6 +34,6 @@ test('route paths are unique and JSON-LD contains only public organization facts
   assert.equal(graph.length, 2);
   assert.equal(graph[0]['@type'], 'Organization');
   assert.equal(graph[1]['@type'], 'Service');
-  assert.equal('telephone' in graph[0], false);
+  assert.equal(graph[0].telephone, '+18642548706');
   assert.equal('address' in graph[0], false);
 });

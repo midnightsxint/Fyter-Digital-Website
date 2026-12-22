@@ -4,13 +4,13 @@ Source code for the FYTER Digital LLC public website, interactive service and mu
 
 ## Runtime & Local Commands
 
-- **Node.js**: v22+ recommended
-- **Install**: `npm install` (or `bun install` matching `bun.lock`)
+- **Node.js**: v24 required for this workflow
+- **Install**: `npm exec --yes --package=bun@1.5.0 -- bun install --frozen-lockfile`
 - **Development**: `npm run dev` (starts Express + Vite middleware on `http://localhost:3000`)
 - **Typecheck / Lint**: `npm run lint` (`tsc --noEmit`)
 - **Unit tests**: `npm test` (runs `tsx --test` across schema, route, demo fixture and server handler suites)
 - **Production build**: `npm run build` (runs `vite build`, prerenders static HTML routes + `404.html`, and bundles `dist/server.js`)
-- **Start production server**: `npm start` (`node dist/server.js`)
+- **Start production server**: `NODE_ENV=production npm start` (`node dist/server.js`)
 
 ## Indexing & Privacy Defaults
 
@@ -22,7 +22,7 @@ By default, preview and local builds are **non-indexable**:
 
 Indexing only activates when **both** server environment variables are configured:
 - `FYTER_ALLOW_INDEXING=true`
-- `FYTER_PUBLIC_ORIGIN=https://<approved-production-domain>`
+- `FYTER_PUBLIC_ORIGIN=https://fyterdigital.com`
 
 Demo routes (`/demo/service`, `/demo/municipal`) and API endpoints always remain `noindex`.
 
@@ -60,10 +60,9 @@ All routes are managed in the single typed registry at `src/config/routes.ts`:
 - `/audit` — Manual website audit request
 - `/accessibility` — Accessibility statement
 - `/privacy` — Privacy policy
+- `/terms` — Website terms
 - `*` — Genuine HTTP `404` page (`"We couldn’t find that page."`)
 
-## Additional Documentation
+## Release status
 
-- `docs/INTEGRATION_SCHEMA.md` — `POST /api/inquiries` contract, server envelope, HighLevel mapping notes and receipt verification rules
-- `docs/DEPLOYMENT_AND_GITHUB.md` — Private GitHub transfer, Vercel preview/production setup, custom domain/TLS checks and rollback steps
-- `docs/ASSET_AND_LAUNCH_REGISTER.md` — Included assets, missing optional inputs, known limitations and launch blockers
+This branch runs locally with intake and indexing disabled. No external delivery has been verified. Begin with [the tracker](docs/TRACKER.md), [owner guide](docs/OWNER_GUIDE.md) and [release gates](docs/DEPLOYMENT.md). See [tests](docs/TEST_REPORT.md), [performance](docs/PERFORMANCE.md), [integration contract](docs/INTEGRATIONS.md), [asset approvals](docs/ASSET_REGISTER.md) and [evaluation](docs/FINAL_EVALUATION.md). Use only the Express service for production, never a public static mount of dist.

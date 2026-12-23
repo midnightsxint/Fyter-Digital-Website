@@ -1,5 +1,7 @@
 # FYTER Digital LLC Website
 
+**Phase II is ready for private review.** Start with the [handoff and screenshots](docs/PHASE_II.md), [private preview instructions](docs/DEPLOYMENT.md) and [owner checklist](docs/OWNER_GUIDE.md). Production intake and indexing remain disabled. For recovery follow [the operator runbook](docs/OPERATIONS.md).
+
 Source code for the FYTER Digital LLC public website, interactive service and municipal demonstrations, and server-side inquiry intake contract. This repository runs independently with Node.js, React, TypeScript, Vite, Tailwind CSS and Express—with no runtime dependency on any preview session.
 
 ## Runtime & Local Commands

@@ -1,30 +1,85 @@
-# Release runbook
-**Current decision — hold production.** Main and the original AI Studio site remain unchanged. Push changes to production-refinement. Review each diff against the annotated baseline-ai-studio tag. Repository administrators should protect main and the baseline tag with rulesets, require review and quality checks, and verify the GitHub Actions run on the pull request. A branch push alone does not run the PR workflow.
+# Private review and production deployment
 
-## Reproduce locally
-Use Node 24. Run the frozen install in README, npm run lint, npm test, npm run build and NODE_ENV=production PORT=3001 npm start. Follow TEST_REPORT.md. Changes to indexing require both a fresh build and matching runtime settings. npm run documents requires Chromium. Never put real contact submissions or service credentials in build arguments.
+**Release decision — hold.** The review build uses Express, no indexing and no intake. Keep draft [PR #1](https://github.com/midnightsxint/Fyter-Digital-Website/pull/1) open. Only the founder can authorize spending, real delivery, public hosting, indexing and DNS changes. No provider has been provisioned.
 
-Build a local staging image with docker build -t fyter-staging:local . and run it with docker run --rm --read-only -p 127.0.0.1:3001:3000 fyter-staging:local on a free port. In Codex Cloud the registry proxy required mounting its CA file during the three installation steps. Use an ephemeral Dockerfile copy in that environment. Prefix just those RUN commands with the BuildKit mount flag --mount=type=secret,id=proxy_ca,required=true and set NODE_EXTRA_CA_CERTS=/run/secrets/proxy_ca for the command. Supply --secret id=proxy_ca,src="$CODEX_PROXY_CERT" to docker build. Never disable verification. The test used a disposable container with no network and ran GET checks inside via docker exec. It runs as node and accepts PORT.
+## Review without a hosting account
 
-## Staging
-1. Get an approved Google Cloud project, region, registry and spending authorization. Keep staging private. Build from the reviewed commit and record its image digest. Cloud Run is suitable for Express with intake disabled. A private service can be created by an authorized operator with the following template after image publication.
+Use the private FYTER-Phase-II-Staging.zip on a desktop with Node.js 24. Extract the entire folder, enter FYTER-staging in a terminal, run `node preview.mjs` and visit http://127.0.0.1:3001/ on that computer. Stop with Ctrl+C. No download of packages or secrets is required. Use sample data. The optional player can contact YouTube, and mail and phone links can launch contact apps. Never publish the ZIP or serve dist directly.
+
+For a source build use a clean clone with read access to the private GitHub repository, Node 24, npm and registry access. Run from the repository root without a .env file. Check the commit against the review record before building.
+
 ```sh
-gcloud run deploy fyter-staging --image "$STAGING_IMAGE_DIGEST" \
-  --project "$STAGING_PROJECT" --region "$REGION" --no-allow-unauthenticated \
-  --service-account "$STAGING_SERVICE_ACCOUNT" --port 3000 \
-  --set-env-vars FYTER_ALLOW_INDEXING=false,FYTER_INTAKE_ENABLED=false
+git fetch origin production-refinement
+git switch production-refinement
+git pull --ff-only origin production-refinement
+git rev-parse HEAD
+export FYTER_ALLOW_INDEXING=false FYTER_INTAKE_ENABLED=false FYTER_TRUST_PROXY=0
+npm exec --yes --package=bun@1.5.0 -- bun install --frozen-lockfile
+npm run lint && npm test && npm run build
+NODE_ENV=production FYTER_LOOPBACK=true PORT=3001 npm start
 ```
-2. Use separate test identities, a sandbox pipeline and a sandbox mailbox. Do not set real delivery tokens on a development server. Set the staging HTTPS origin in FYTER_ALLOWED_ORIGINS. Confirm 27 routes, noindex, blocked sitemap, real 404, PDF, contact and headers through authenticated ingress.
-3. **Storage gate.** This release implements SQLite on one encrypted persistent filesystem. Cloud Run scratch storage is ephemeral, even at one instance. Never use its local disk or object-storage mounts for live intake. Before enabling intake there, migrate Ledger to a managed transactional database with a unique attempt constraint, expiration, recovery and a shared rate limit. Alternatively use a single approved Node host with a durable private disk and edge rate limiting. Verify persistence across restart and backup restore. No paid service was provisioned.
-4. Set secrets on the chosen host using its secret manager. Follow INTEGRATIONS.md. Confirm approved egress, bearer or provider-specific credentials, timeout, receipt semantics and every routing target. Test error alerts, ambiguous failures, offline recovery and duplicate suppression. Record matching sandbox workflow, opportunity, assignment and mailbox IDs. Reconcile every test record.
 
-## Launch gates
-- Obtain founder approval of staging content, PDF, legal text, storage policy, processors, licenses, host and final release. Resolve accessibility blockers and retest supported devices. No launch with missing delivery evidence.
-- Keep staging private and production flags off until authorized. Preserve existing DNS, Workspace MX, SPF, DKIM and DMARC records. After separate DNS approval verify fyterdigital.com, certificate chain, HTTPS redirect, canonical host and ingress controls. Confirm hello@fyterdigital.com and (864) 254-8706 actually receive tests.
-- After explicit integration approval, enable production intake on the persistent host only. Use authorized test data for all three forms and each division. Verify a single accepted request ID through the correct CRM or inbox, team notification and acknowledgment. Confirm failure alerts and privacy text.
-- Only after the public domain, live workflow, monitoring and release are approved, build a new artifact with FYTER_PUBLIC_ORIGIN=https://fyterdigital.com and FYTER_ALLOW_INDEXING=true and supply identical runtime values. Verify public 200, one canonical per page, absolute OG images, crawlable public pages, robots and sitemap URLs, demo/API noindex, and actual 404. Then submit sitemap.xml in the domain owner’s Search Console. Repeat Lighthouse and collect consented field measurements.
+From another terminal in the checkout use `npm run check:http` and `node scripts/monitor.mjs --local`. Confirm the status endpoint returns `{"configured":false}`, robots disallows /, HTML has noindex, the sitemap returns 404 and all three forms allow local review only. See [test report](TEST_REPORT.md). Stop other servers on this port before switching previews.
 
-## Monitoring and rollback
-Run node scripts/monitor.mjs from a separate trusted scheduler every five minutes with the expected public origin, indexing and intake settings. It checks HTTPS expiration with a 14-day threshold, HTTP response bodies and configuration. Test the local version with --local. Alert the assigned operator on nonzero exit, TLS expiry, a drop in provider confirmations, a review or storage error event or any outstanding queue row. Test paging before release. Only the local probe and mismatch signal were tested. It cannot prove receipt.
+For a personal Codex Cloud preview the environment owner can add HTTP port 3001 in Edit Environment → HTTP Previews, then apply the environment to this chat. Restart the production-mode server without FYTER_LOOPBACK on that port and verify the authenticated preview and access denial when signed out. Use only the private URL assigned by the platform. No HTTP portal was present at review time. A runtime restart may require restarting the service. Noindex is a search preference, never access control.
 
-Back up SQLite with the SQLite online backup API or a stopped writer on an encrypted disk. Limit access and retention. Restore into an isolated host with all outbound delivery disabled and compare outstanding IDs. Preserve the last known good image digest, routing settings, secret versions and database schema. On failure pause intake, keep direct contacts visible and route traffic back to the last known good revision. On Cloud Run use gcloud run services update-traffic with the approved service, project, region and prior revision at 100 percent. Restore matching indexing settings. Never restore over newer inquiries. Reconcile newer IDs against provider records before retrying. Repeat health, privacy, 404 and receipt checks. Record timeline and root cause. No rollback of a live service has been performed.
+## Infrastructure decision
+
+**Recommend B for intake at current low volume**, provided a named operator can maintain a single host and respond to alerts. An example is one Google Compute Engine Linux VM running Node 24 behind a hardened HTTPS reverse proxy with a separate encrypted persistent data disk and an independent encrypted backup vault. Reserve Cloud Run for intake-off previews today. Move to A before introducing replicas, automatic failover, concurrent workers across machines or an uptime commitment the single host cannot meet.
+
+| Consideration | B · One VM with SQLite | A · Cloud Run and Cloud SQL for PostgreSQL |
+|---|---|---|
+| Monthly planning estimate | $10–25 compute, $3–10 disk and backups, $0–10 monitoring and network. **$13–45** | $0–15 compute, $25–75 database and backups, $0–25 network and logs. **$25–115** |
+| Data protection | Service-owned local volume, one writer host, private operator CLI. Host must confirm mount, encryption and remote copies. | Private authenticated connector with encrypted transport, least-privilege database role, automated backups and point-in-time recovery. Configure regional failover separately. |
+| Reliability and scale | Transactional local reservation survives restarts. Single failure domain and patch downtime. Restore drills and OS security are operator duties. | Shared uniqueness and concurrency across instances once ported. Manage connection limits, secret rotation, retries, migrations and shared throttling. Higher initial engineering effort. |
+| Implementation | Supported in this release. Host, encryption, restore and on-call evidence remain prerequisites. | No PostgreSQL runtime adapter. Startup explicitly rejects enabled SQLite intake on Cloud Run. |
+
+Estimates are USD planning allowances, not quotes. Assume one small US region, low traffic, small volumes, limited logs, no high availability and an existing HighLevel account. Private Cloud Run preview alone could be $0–10 monthly with scale-to-zero, plus builds and image storage. Allow roughly $0–20 extra for a small relay if needed. Obtain current quotes for public IPs, load balancers, replication, egress, support, HighLevel workflow charges, mail, SMS, domain and labor. Set spending alerts before provisioning. Alerts do not cap spend.
+
+## Private Cloud Run preview after approval
+
+Requires an authorized billing-enabled Google Cloud project, gcloud CLI with Docker, an approved region, Cloud Run and Artifact Registry APIs, an existing **private** Docker repository and a dedicated runtime service account with no project data access. Have an administrator grant the publisher repository writer, Run deployment/IAM rights and Service Account User on that identity. Give named reviewers Run Invoker only. Use a new service with no inherited public access or disabled invoker check. A local build avoids sending a source archive or .env to a remote builder.
+
+Set PROJECT, REGION, REPOSITORY, RUNTIME_EMAIL and REVIEWER_EMAIL to approved values in a private shell. Run the following only after cost and upload approval, from the reviewed clean checkout. The Dockerfile uses frozen dependencies, tests and a non-root runtime.
+
+```sh
+set -eu
+: "${PROJECT:?}" "${REGION:?}" "${REPOSITORY:?}" "${RUNTIME_EMAIL:?}" "${REVIEWER_EMAIL:?}"
+gcloud auth login
+gcloud auth configure-docker "$REGION-docker.pkg.dev"
+IMAGE="$REGION-docker.pkg.dev/$PROJECT/$REPOSITORY/fyter"
+TAG="$(git rev-parse HEAD)"
+docker build --platform linux/amd64 --build-arg FYTER_ALLOW_INDEXING=false -t "$IMAGE:$TAG" .
+docker push "$IMAGE:$TAG"
+DIGEST="$(gcloud artifacts docker images describe "$IMAGE:$TAG" --project="$PROJECT" --format='value(image_summary.digest)')"
+test -n "$DIGEST"
+gcloud run deploy fyter-review --image="$IMAGE@$DIGEST" --project="$PROJECT" \
+  --region="$REGION" --service-account="$RUNTIME_EMAIL" --port=3000 \
+  --no-allow-unauthenticated --min-instances=0 --max-instances=1 \
+  --set-env-vars=NODE_ENV=production,FYTER_INTAKE_ENABLED=false,FYTER_ALLOW_INDEXING=false,FYTER_TRUST_PROXY=0
+gcloud run services add-iam-policy-binding fyter-review --project="$PROJECT" --region="$REGION" \
+  --member="user:$REVIEWER_EMAIL" --role=roles/run.invoker
+gcloud run services get-iam-policy fyter-review --project="$PROJECT" --region="$REGION"
+URL="$(gcloud run services describe fyter-review --project="$PROJECT" --region="$REGION" --format='value(status.url)')"
+curl -sS -o /dev/null -w '%{http_code}\n' "$URL/"
+gcloud run services proxy fyter-review --project="$PROJECT" --region="$REGION" --port=3001
+```
+
+Require anonymous denial (401 or 403), no public IAM members and a working identity check. Reviewers sign in with gcloud and run the final proxy command with the project and region set. Visit the loopback address above. Verify HTTP checks with the proxy and use browser developer tools to check noindex and form status. Shut down the proxy after use. Keep this preview entirely independent of the public domain. A network with functioning registry DNS is required for the Docker build. Never bypass TLS verification. The deployment commands have not been run against a real account.
+
+## Single-host rollout checklist
+
+1. Approve account, budget, region, OS patch owner, recovery targets, backup vault, retention, security review and [processors](OWNER_GUIDE.md). Preserve the current revision, DNS zone and image digest. Build an immutable image from a clean reviewed commit. Smoke-test locally with `docker build -t fyter-staging:local .` and `docker run --rm --read-only -p 127.0.0.1:3001:3000 fyter-staging:local` on an available port.
+2. Mount the encrypted disk before the service can start. Follow [storage, initialization and recovery](OPERATIONS.md). Establish private admin access with MFA and audit logs. Keep only the proxy on public HTTPS, normalize forwarded headers, redirect HTTP, reject unknown hosts, enable certificate renewal, restrict SSH and database access, limit request size/rate at ingress and restrict egress. Set FYTER_TRUST_PROXY=1 only for one enforced trusted hop. Avoid direct backend ingress.
+3. Set the runtime variables from [.env.example](../.env.example) through protected service configuration, including NODE_ENV=production and PORT=3000. Bind a native server to loopback with FYTER_LOOPBACK=true behind a same-host proxy. For a container publish only its host loopback port and use service-owned mounted paths. Keep checkout and image free of secrets. Launch `node dist/server.js` under a restart supervisor, with one replica and mount dependencies. Verify health before switching traffic.
+4. Use an isolated test host and synthetic data for [HighLevel acceptance](INTEGRATIONS.md), all five assignments, alerts, bounce, timeout, replay and restore tests. Configure exact origins separately. Keep production intake disabled until signed approval of storage, provider evidence, privacy, monitoring and operator controls. Never enable intake on the Cloud Run preview.
+5. Obtain launch authorization separately. Rebuild with FYTER_PUBLIC_ORIGIN=https://fyterdigital.com and FYTER_ALLOW_INDEXING=true and supply the same two values at runtime only for approved public indexing. For Docker pass both as --build-arg values. Verify the [domain and search checklist](OWNER_GUIDE.md). Never reuse an indexable build for staging.
+6. Run the independent [monitors and rollback drill](OPERATIONS.md). On failure disable intake and isolate the ledger before restoring the prior compatible image and matching flags. For a private Cloud Run preview, restore a verified revision with `gcloud run services update-traffic fyter-review --project="$PROJECT" --region="$REGION" --to-revisions="$PREVIOUS_REVISION=100"`. Recheck access, status, metadata and 404. No live rollback was attempted.
+
+## Migration to shared storage
+
+Before A, replace the synchronous ledger boundary in the HTTP handler and CLI with a tested asynchronous PostgreSQL implementation. Keep SQLite protection in place. Use one database per environment and a separate migration role. Mirror the version 1 leads schema in [ledger.ts](../server/ledger.ts). Preserve id as the primary key, a unique attempt digest, fingerprint, text state and reason, operator, nullable envelope/receipt/evidence and created/updated/resolved UTC epoch milliseconds as bigint. Preserve the original serialized values and digest bytes, including expired barriers. Index state and updated. Validate lifecycle states on import.
+
+Reserve with transactional INSERT ON CONFLICT (attempt) DO NOTHING and compare the existing fingerprint before returning a replay. Commit before network work. Use conditional UPDATE RETURNING to claim one retry and guarded state transitions to record outcomes. Do not hold a database transaction across a provider call. Require shared receiver idempotency. Cap instances times pool size below available database connections. Add a shared edge rate limiter, disable direct bypass and test parallel instances, disconnects, failover, restore and interrupted acknowledgments.
+
+Rehearse with synthetic data. For cutover stop writers and jobs, drain in-flight work, take a verified encrypted snapshot, import privately in a transaction and compare every ID, state count, digest and evidence field. Resolve discrepancies before the switch. Verify replay and monitoring in isolation. Keep the old file read-only under the approved retention policy. Before new writes a rollback can return to that snapshot. After new writes pause both sides, reconcile the delta and provider receipts under dual review before resuming. Never send old rows again as a migration technique.

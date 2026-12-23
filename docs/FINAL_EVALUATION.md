@@ -1,36 +1,37 @@
-# Release assessment
+# Phase II release assessment
 
-**75/100 · Hold production.** This engineering assessment uses local evidence and the owner’s rubric. It is not an external certification. A server restart preserved an accepted inquiry with exactly one synthetic outbound dispatch. No live lead was delivered or reconciled. The public domain, mailbox, phone and business identity have owner-supplied values, but service ownership and reachability were not independently verified.
+**82/100 · Ready for private review. Hold production.** The Phase I consolidated assessment was 75/100. This is an engineering judgment under the supplied weights. A score of 97–100 would require independently verified delivery, operations and business evidence. A score alone cannot authorize release.
 
-| Category | Earned | Available | Basis and limit |
-|---|---:|---:|---|
-| Design and experience | 10 | 12 | Direct entry, three division links, retained brand and interactive examples. The floating studio controls still compete for space on small screens. See evidence/after-home-390.jpg. |
-| Brand positioning | 8 | 8 | F identity, unchanged brand line, explicit Greenville and nationwide service area, founder and consistent division paths. |
-| Commercial conversion | 9 | 12 | Quote demonstration, industry examples, consultation, audit, ownership FAQ, direct contact links. No verified conversion or live inquiry. |
-| Government procurement | 8 | 10 | Download and print checks, structured scope, illustrative timeline, accessible records demonstration. No verified references, external document review or confirmed public-sector delivery. |
-| Enterprise positioning | 6 | 7 | 24 proposals and isolated location workflow. No production connector or measured capacity. |
-| Portfolio credibility | 4 | 10 | Two clearly fictional working cases and an evidence model. No authorized client results or testimonials. |
-| Mobile and accessibility | 8 | 10 | Seven widths across 27 routes, keyboard and modal checks, 18 page-theme scans. No real devices, screen-reader or cross-browser signoff. |
-| Performance | 8 | 9 | Homepage lab performance 98 mobile and 100 desktop, LCP within target. No field INP or deployed measurements. |
-| SEO | 5 | 7 | Distinct metadata, canonical URLs, structured data and active noindex. Staging Lighthouse SEO 69. Live sitemap, Search Console and crawlability unknown. |
-| Functional integrations | 3 | 7 | Dual-mode acceptance, routing and failure recovery demonstrated locally. Provider undecided. No verified CRM, inbox, acknowledgments or active monitoring. |
-| Security and privacy | 4 | 5 | Validation, rate controls, CSP, preference withdrawal and clean production dependency audit. Production perimeter, storage and privacy approval remain outstanding. |
-| Maintainability | 2 | 3 | Typed contracts, reproducible checks and runbooks. Large page modules remain. Hosted CI run not verified. |
-| **Total** | **75** | **100** | **Release gates override the score.** |
+## Consolidated ChatGPT production rubric
 
-## AI Studio comparison
-The directive gives an aggregate 85/100 and refers to six ten-point categories. The original category names, scores and weighting were not supplied. A direct rescore is unavailable. For a transparent provisional comparison only, group the twelve rows into six pairs and normalize each to 10. These are FYTER review groupings and do not reconstruct the original AI Studio method.
+| Category | Phase I | Phase II | Max | Evidence and remaining limits |
+|---|---:|---:|---:|---|
+| Visual design and experience | 10 | 11 | 12 | [Nine page pairs](PHASE_II.md#screenshots) preserve both the brand and distinct buyer paths. The smaller mobile controls leave more space for content. Independent usability testing remains. |
+| Brand and positioning | 8 | 8 | 8 | Original logo, founder and Greenville identity, explicit commercial, municipal and enterprise paths, [central identity](../src/config/company.ts), statement and metadata consistency. Operational verification is separate. |
+| Commercial sales | 9 | 10 | 12 | Demonstration, industry selector, consultation, care options, audit, proposals and telephone link. [Synthetic routing](TEST_REPORT.md) passed. No measured funnel or live receipts. |
+| Government procurement | 8 | 9 | 10 | Procurement sequence, capability viewer, one-page download and print, directory demonstration, RFP and separate follow-up mapping. External document and buyer review pending. |
+| Enterprise positioning | 6 | 6 | 7 | [Owner preview](../src/components/OwnerPreview.tsx) and enterprise page distinguish three simulated locations and 24 proposed modules. No real connector, scale or adoption evidence. |
+| Portfolio and credibility | 4 | 4 | 10 | Two working fictional examples and [publication template](ASSET_REGISTER.md). No new verified client outcomes or permissions. |
+| Mobile and accessibility | 8 | 9 | 10 | Seven widths, three browser engines, modal focus and [18 clean automated scans](evidence/phase2-site.json). Manual assistive technology, zoom and device signoff remain. |
+| Performance | 8 | 8 | 9 | [Hosted Lighthouse](evidence/phase2-gzip-ci.txt) 100/100 performance on both profiles, both within LCP and CLS targets. Local scores vary, field INP unknown. |
+| SEO | 5 | 6 | 7 | All 27 routes checked for metadata, isolated 25-entry sitemap and crawler exclusions. Staging SEO 69. Public origin, Search Console, preview fetches and production score unknown. |
+| Functional integrations | 3 | 4 | 7 | [One-dispatch restart and resolution](evidence/phase2-gzip-ci.txt), failure protection and [HighLevel mapping](INTEGRATIONS.md). No verified live receiver, CRM, inbox or alert delivery. |
+| Security and privacy | 4 | 4 | 5 | [Guards, CSP and lifecycle](SECURITY.md), clean dependency checks and synthetic recovery. Infrastructure perimeter, private backups, legal approval and paging remain. |
+| Maintainability | 2 | 3 | 3 | Typed modules, schema migration tests, smaller initial bundle, reproducible [hosted quality run](https://github.com/midnightsxint/Fyter-Digital-Website/actions/runs/51369278223) and [operator guide](OPERATIONS.md). |
+| **Total** | **75** | **82** | **100** | **Seven points gained.** |
 
-| Provisional grouping | Points / 10 |
-|---|---:|
-| Design and brand | 9.0 |
-| Commercial and portfolio evidence | 5.9 |
-| Government and enterprise | 8.2 |
-| Mobile and performance | 8.4 |
-| SEO and integrations | 5.7 |
-| Security and maintainability | 7.5 |
+## Original Google AI Studio rubric
 
-The reported 83 and 85 baselines are not directly comparable to this production-readiness assessment. No credit is assigned for unverified business outcomes. The $100,000 objective requires signed-contract evidence outside this build.
+The founder supplied the original six weights in Phase II. The prior provisional grouping is superseded. This is a separate internal reassessment, with conservative deductions for unverified operations.
 
-## Decision path
-Use [the owner checklist](OWNER_GUIDE.md) to select a receiving system, persistent infrastructure and sandbox. Follow [the runbook](DEPLOYMENT.md) for authorized staging, real receipt verification, accessibility review, legal approval, monitoring and final approval. Inspect [test results](TEST_REPORT.md), [measurements](PERFORMANCE.md), [mobile before](evidence/before-home-390.jpg), [mobile after](evidence/after-home-390.jpg), [desktop before](evidence/before-home-1440.jpg), [desktop after](evidence/after-home-1440.jpg) and [Civic Paper](evidence/after-paper.jpg).
+| Criterion | Original | Current | Max | Basis |
+|---|---:|---:|---:|---|
+| Routes, content and interactive demonstrations | 1.90 | 1.95 | 2.00 | [Crawl](evidence/phase2-site.json), working simulation and browser journeys. Buyer review pending. |
+| Live lead capture and webhook delivery | 0.40 | 0.55 | 1.00 | Durable synthetic reservation and recovery, webhooks distinguished from verified delivery. No live proof. |
+| Business identity and credibility | 1.20 | 1.20 | 1.50 | Consistent supplied identity. No verified project evidence or reachable-channel checks. |
+| Production domain, SEO and social cards | 1.25 | 1.25 | 1.50 | Isolated launch metadata and generated image verified. No production DNS, TLS, live search or social validation. |
+| Accessibility, downloads and performance | 1.90 | 1.85 | 2.00 | Cross-engine coverage, tagged PDF and strong hosted lab result. Local variability, real users and assistive technology remain unverified. |
+| Trust proof, legal and operations | 1.85 | 1.55 | 2.00 | [Recovery procedures](OPERATIONS.md), expiry tests and monitoring code. Reduced credit until legal review, backups, restoration, notifications and live operators are evidenced. |
+| **Total** | **8.50** | **8.35** | **10.00** | Earlier operational assumptions receive less credit in this review. |
+
+The earlier **83/100 external qualitative review** is historical. No new independent external grade was issued. Do not combine these three methodologies or equate them with sales. Follow [the founder decision order](OWNER_GUIDE.md) before reassessing.

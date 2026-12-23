@@ -55,3 +55,19 @@ assert.equal((await post('{')).status, 400);
 assert.equal((await post(JSON.stringify({ x: 'a'.repeat(35000) }))).status, 413);
 assert.equal((await post('{}')).status, 403);
 console.log('27 routes, unique metadata, schema, identity, 404s, static headers, indexing and API guards passed');
+
+const home = await (await fetch(base)).text();
+const bundle = home.match(/src="(\/assets\/index-[\w-]+\.js)"/)?.[1];
+const stylesheet = home.match(/href="(\/assets\/index-[\w-]+\.css)"/)?.[1];
+assert.ok(bundle && stylesheet);
+for (const path of ['/', '/government/procurement', bundle, stylesheet]) {
+  const compressed = await fetch(base + path, { headers: { 'accept-encoding': 'gzip' } });
+  const identity = await fetch(base + path, { headers: { 'accept-encoding': 'identity' } });
+  assert.equal(compressed.headers.get('content-encoding'), 'gzip');
+  assert.equal(identity.headers.get('content-encoding'), null);
+  assert.match(compressed.headers.get('vary') ?? '', /Accept-Encoding/i);
+  assert.equal(compressed.headers.get('content-type')?.split(';')[0], identity.headers.get('content-type')?.split(';')[0]);
+  assert.deepEqual(await compressed.arrayBuffer(), await identity.arrayBuffer());
+}
+assert.equal((await fetch(base + '/api/inquiries/status')).headers.get('content-encoding'), null);
+console.log('Gzip, identity equivalence and API separation passed');

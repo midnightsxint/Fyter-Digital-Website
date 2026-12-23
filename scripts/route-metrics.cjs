@@ -39,7 +39,7 @@ const assert = require('node:assert/strict');
       }
     }
     console.table(samples);
-    writeFileSync('docs/evidence/route-lab.json', JSON.stringify(samples, null, 2) + '\n');
+    writeFileSync('docs/evidence/' + (process.argv[2] || 'route-lab') + '.json', JSON.stringify(samples, null, 2) + '\n');
   } finally {
     await browser.close();
   }

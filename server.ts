@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { compressedPublicAssets } from './server/publicAssets';
 import { requireDurableIntake } from './server/storage';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import fs from 'node:fs';
@@ -221,6 +222,7 @@ async function startServer() {
       }
       next();
     });
+    app.use(compressedPublicAssets(DIST_DIR));
     // Serve static assets from dist/
     app.use(
       express.static(DIST_DIR, {

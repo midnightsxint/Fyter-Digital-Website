@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { ROUTES } from '../src/config/routes';
 import { COMPANY } from '../src/config/company';
+import { COMMERCIAL_TIERS } from '../src/config/pricing';
 const base = 'http://127.0.0.1:3001';
 const titles = new Set(),
   descriptions = new Set();
@@ -12,6 +13,12 @@ for (const route of ROUTES) {
   assert.match(r.headers.get('content-security-policy') ?? '', /frame-ancestors 'self'$/);
   const body = await r.text();
   assert.doesNotMatch(body, /Most selected|\$999|\$1,500|\$2,000|seven days|FYTER_INTAKE_AUTH_TOKEN/);
+  if (route.path === '/pricing') {
+    for (const tier of COMMERCIAL_TIERS) {
+      assert.equal(body.split(tier.scopeSummary).length, 2, tier.slug + ' planning question');
+      assert.ok(body.includes('>' + tier.name + '</h2>'));
+    }
+  }
   titles.add(body.match(/<title>(.+?)<\/title>/)?.[1]);
   descriptions.add(body.match(/name="description" content="(.+?)"/)?.[1]);
   assert.ok(body.includes('content="' + COMPANY.productionOrigin + '/og-fyter-digital.png"'));

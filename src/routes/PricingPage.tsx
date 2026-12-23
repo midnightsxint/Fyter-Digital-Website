@@ -40,7 +40,6 @@ export function PricingPage() {
                     <span className="figure-label">Option 0{idx + 1}</span>
                     <h2 className="text-2xl font-bold text-[var(--text)]">{tier.name}</h2>
                     <p className="text-base font-medium text-[var(--text)]">{tier.tagline}</p>
-                    <p className="text-sm text-[var(--secondary)] leading-relaxed">{tier.scopeSummary}</p>
                   </div>
 
                   <div className="lg:col-span-5 space-y-3">

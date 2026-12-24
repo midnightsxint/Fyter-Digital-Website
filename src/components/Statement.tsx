@@ -4,23 +4,23 @@ import { COMPANY } from '../config/company';
 const scope = [
   [
     'Public information',
-    'Organize departments, services, public notices, agendas and minutes around the tasks residents need to complete. Map legacy URLs, inventories and records before migration.',
+    'Design service guides, notices and meeting archives for towns, counties and public agencies. Reconcile pages, files and redirects against a department-approved inventory.',
   ],
   [
     'Publishing and integrations',
-    'Plan staff roles, review queues, calendars, emergency notices and accessible forms. Scope GIS, payments, language access and existing systems with the agency and its vendors.',
+    'Model drafting, review and publication with department staff. Scope search, calendars, forms, GIS, payments and language access with the agency and its vendors.',
   ],
   [
     'Accessibility review',
-    'Test keyboard paths, focus, screen-reader labels, contrast, zoom and priority documents. Report barriers and retest fixes against the agreed standard. FYTER’s internal target is WCAG 2.2 AA.',
+    'Plan for WCAG 2.1 AA where Title II applies and any additional contract terms. Check keyboard, screen reader, reflow and document access. Record barriers and retest fixes. Our internal target is WCAG 2.2 AA.',
   ],
   [
     'Security and continuity',
-    'Define least-privilege access, update responsibilities, backup frequency and recovery tests. Select hosting and support terms with the agency before implementation.',
+    'Agree on least privilege, multifactor access, hosting, support hours, incident contacts and update ownership. Require a timed restore test and rollback rehearsal before launch.',
   ],
   [
     'Implementation and handoff',
-    'Confirm requirements, prototype key tasks, migrate content and obtain acceptance before cutover. Deliver staff training, ownership records and a rollback plan.',
+    'Prototype resident tasks, train authors and reviewers, and obtain agency acceptance before cutover. Document domain control, content export, third-party licenses and renewal terms.',
   ],
 ];
 export function Statement({ logo = COMPANY.logo.src as string }: { logo?: string }) {

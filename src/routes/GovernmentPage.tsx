@@ -13,8 +13,8 @@ export function GovernmentPage() {
         breadcrumbs={meta?.breadcrumb ?? []}
         figure="Government"
         label="Municipalities, counties & public agencies"
-        title="Modern Government Websites. Built Around the Communities They Serve."
-        description="Help residents find public information and complete everyday tasks. Give staff a clear way to publish updates, review documents and manage access."
+        title="Municipal websites for the people who use them."
+        description="Bring services, meeting records and notices within reach of residents. Give department staff a clear path from first draft to public record."
         media={SITE_MEDIA.municipalCivic}
         maxWidthClass="max-w-4xl"
         actions={
@@ -73,10 +73,9 @@ export function GovernmentPage() {
               <p className="figure-label">Task 02</p>
               <h2 className="text-2xl font-bold text-[var(--text)]">Complete a request.</h2>
               <p className="text-[var(--secondary)] leading-relaxed">
-                Map permits, public records, applications, service requests, online forms, fee payments and routing.
-                Identify the system of record, staff owner, receipt and accessible fallback. Scope GIS or ArcGIS maps
-                with text alternatives. Distinguish ordinary links, embeds and API work. Explain that licenses, vendor
-                interfaces and agency authorization determine feasibility.
+                A permit guide should tell residents what to prepare, where to apply and whom to call if a form fails.
+                We identify the official record system and scope payment, GIS and service request connections with
+                your vendors. Each connection needs an accessible alternative.
               </p>
               <Link to="/demo/municipal?view=services" className="inline-link inline-block text-sm font-semibold">
                 Inspect sample service guides
@@ -87,10 +86,9 @@ export function GovernmentPage() {
               <p className="figure-label">Task 03</p>
               <h2 className="text-2xl font-bold text-[var(--text)]">Publish urgent information.</h2>
               <p className="text-[var(--secondary)] leading-relaxed">
-                Scope weather and flood sources, official alert authority, verification, approval, issue and expiry
-                timestamps, update history, fallback when feeds are stale and separate opt-in email or SMS delivery.
-                Require agency review, test procedures and channel providers. Describe a website as one communication
-                channel. No promise of warning delivery. No real alert service is active in this demonstration.
+                Decide who can issue an alert, when it expires and what residents see if the source stops updating.
+                A website banner is one channel. Email and SMS alerts need separate providers, approvals and tests.
+                The example below is a fictional exercise.
               </p>
               <Link to="/demo/municipal?record=bulletin-2026-10-01-flood" className="inline-link inline-block text-sm font-semibold">
                 View archived exercise bulletin example
@@ -101,10 +99,8 @@ export function GovernmentPage() {
               <p className="figure-label">Task 04</p>
               <h2 className="text-2xl font-bold text-[var(--text)]">Keep information current.</h2>
               <p className="text-[var(--secondary)] leading-relaxed">
-                Explain permissioned editing, draft and approval stages, archival decisions, redirects, document
-                remediation, training, analytics, hosting, security updates, backups and restore exercises. Intelligent
-                search or translation assistance requires a separately evaluated source set, human oversight and
-                fallback.
+                A department author prepares a change. A reviewer checks the date, links, document alternatives
+                and public wording before release. A revision log helps staff trace a correction.
               </p>
               <Link to="/services/municipal-websites" className="inline-link inline-block text-sm font-semibold">
                 Read municipal CMS &amp; migration scope
@@ -114,10 +110,37 @@ export function GovernmentPage() {
         </div>
       </SectionRule>
 
+      <SectionRule id="staff-publishing" className="bg-[var(--wash)] text-[var(--text)]">
+        <div className="container-fyter grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-5 space-y-4">
+            <FigureCaption figure="03" label="From migration to daily operations" />
+            <h2 className="section-heading">What changes for your staff?</h2>
+            <p className="text-[var(--secondary)]">The people responsible for each department help choose the CMS.
+              We use their routine tasks to define acceptance and training.</p>
+            <Link to="/contact?division=government&intent=consultation" className="inline-link inline-block py-3 font-semibold">
+              Discuss a municipal project
+            </Link>
+          </div>
+          <div className="lg:col-span-7 divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]">
+            {[
+              ['Move existing pages and documents', 'We inventory URLs, files and forms with department owners. Staff mark each item for migration, revision, retention or removal. Before launch, we compare counts, test redirects and confirm that residents can still find priority records.'],
+              ['Set up publishing permissions', 'An editor should be able to update a service page without changing another department’s content. We map author, reviewer and publisher permissions and agree on how to handle absences and urgent approvals.'],
+              ['Train editors with real tasks', 'Practice posting an agenda, adding a calendar date and correcting a notice in a private training site. Each role repeats a task independently. Agree on job aids, refresher sessions and an escalation contact.'],
+              ['Plan hosting, support and exit', 'The proposal identifies the host, update owner, recovery tests and incident contacts. Define support hours, document maintenance, recurring fees and the process for returning records, media and account control to the agency.'],
+            ].map(([title, detail]) => (
+              <details key={title}>
+                <summary className="cursor-pointer py-5 text-lg font-semibold">{title}</summary>
+                <p className="pb-6 text-[var(--secondary)] leading-relaxed">{detail}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </SectionRule>
+
       <DarkSectionRule id="accessibility" className="bg-[var(--obsidian)]">
         <div className="container-fyter grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="lg:col-span-5 space-y-3">
-            <FigureCaption figure="03" label="Regulatory context & engineering practice" tone="dark" />
+            <FigureCaption figure="04" label="Regulatory context & engineering practice" tone="dark" />
             <h2 className="section-heading text-white">Accessibility is part of the publishing process.</h2>
           </div>
           <div className="lg:col-span-7 space-y-4 prose-measure">

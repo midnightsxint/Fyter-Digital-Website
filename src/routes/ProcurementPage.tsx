@@ -25,8 +25,8 @@ export function ProcurementPage() {
         <DarkPageHero
           breadcrumbs={meta?.breadcrumb ?? []}
           figure="Procurement"
-          label="Printable overview"
-          title="Evaluate FYTER Digital for your next solicitation."
+          label="Agency evaluation guide"
+          title="Municipal procurement & qualifications."
           description={`${COMPANY.legalName} is a ${COMPANY.locationFull} website engineering firm founded by ${COMPANY.founder}. We scope municipal redesign, migration, staff publishing tools, hosting and ongoing support around the agency’s requirements.`}
           media={SITE_MEDIA.municipalCivic}
           actions={
@@ -42,7 +42,7 @@ export function ProcurementPage() {
                   className="btn-on-dark gap-2 cursor-pointer"
                 >
                   <Download size={16} aria-hidden="true" />
-                  <span>View &amp; Download Capability Statement (PDF)</span>
+                  <span>Read capability statement · HTML &amp; PDF</span>
                 </a>
               ) : (
                 <Link to="/contact?division=government&intent=capability" className="btn-on-dark">
@@ -50,7 +50,7 @@ export function ProcurementPage() {
                 </Link>
               )}
               <Link to="/contact?division=government&intent=procurement" className="btn-ghost-dark">
-                Procurement inquiry
+                Ask about an RFP
               </Link>
               <button type="button" onClick={handlePrint} className="btn-ghost-dark gap-2">
                 <Printer size={16} aria-hidden="true" />
@@ -98,6 +98,7 @@ export function ProcurementPage() {
                       4. Demonstration &amp; proposal links
                     </a>
                   </li>
+                  <li><a href="#evidence" className="inline-link-dark">5. Evidence and ownership</a></li>
                 </ol>
               </nav>
             </aside>
@@ -196,6 +197,30 @@ export function ProcurementPage() {
             <p>Emergency alerts, translated content, calendars, payments, service requests and GIS connections would require agency approval, vendor access and separate testing.</p>
             <p>The ADA Title II web rule generally specifies WCAG 2.1 AA for covered state and local government content. Confirm applicability, deadlines and exceptions with your accessibility lead. FYTER uses WCAG 2.2 AA as its internal engineering target. Include keyboard, assistive technology and document remediation checks in acceptance.</p>
             <a href="https://www.ada.gov/resources/2024-03-08-web-rule/" className="inline-link">U.S. Department of Justice guidance on the web rule</a>
+          </div>
+        </div>
+      </SectionRule>
+
+      <SectionRule id="evidence" className="bg-[var(--paper)] text-[var(--text)]">
+        <div className="container-fyter space-y-6">
+          <FigureCaption figure="Review" label="Procurement evidence" />
+          <h2 className="section-heading">What to request before award.</h2>
+          <dl className="divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]">
+            {[
+              ['Working examples', 'Our public demonstrations use fictional records. They show how a proposed workflow could work. Request permission-cleared references separately if your solicitation requires them.'],
+              ['Content and account ownership', 'Identify the agency as the proposed owner of its content, domain access and administrative accounts. Require a sample export of pages, original files, metadata and redirects. List third-party license and transfer restrictions separately.'],
+              ['Testing and handoff', 'Request a migration reconciliation report, accessibility findings and retest log, restore results, role-specific training exercise and signed user acceptance checklist.'],
+              ['Post-launch service', 'Define the hosting provider, patch and backup responsibilities, support channels, response windows, renewal price and exit assistance in writing. Service levels depend on the agreed scope.'],
+            ].map(([label, detail]) => (
+              <div key={label} className="grid gap-2 py-5 md:grid-cols-[1fr_2fr] print-break-inside-avoid">
+                <dt className="text-lg font-bold">{label}</dt>
+                <dd className="text-[var(--secondary)] leading-relaxed">{detail}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="flex flex-wrap gap-5 font-semibold no-print">
+            <Link className="inline-link py-2" to="/work/municipal-services">Review the fictional municipal case</Link>
+            <Link className="inline-link py-2" to="/contact?division=government&intent=consultation">Request project discovery</Link>
           </div>
         </div>
       </SectionRule>

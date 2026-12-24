@@ -1,0 +1,70 @@
+[
+  {
+    "id": "SRC-CP",
+    "url": "https://www.civicplus.com/municipal-websites/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-TRAIN",
+    "url": "https://cp-civicplusacademy.civicplus.com/243/Start-Training-Here-Open-to-Central-Migr",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-GR",
+    "url": "https://granicus.com/product/websites-cms-govaccess/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-REV",
+    "url": "https://www.revize.com/government-cms/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-GOV",
+    "url": "https://www.govstack.com/products/products-cms/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-STREAM",
+    "url": "https://www.getstreamline.com/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-DOJ",
+    "url": "https://www.ada.gov/resources/small-entity-compliance-guide/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-BRIEF",
+    "retrieved": "2026-12-24",
+    "status": "founder directive",
+    "url": null
+  },
+  {
+    "id": "SRC-BASE",
+    "retrieved": "2026-12-24",
+    "status": "repository inspected",
+    "url": "https://github.com/midnightsxint/Fyter-Digital-Website/tree/5b84c418e9d656b2c10716d538e46fce2a4f46b6"
+  }
+]

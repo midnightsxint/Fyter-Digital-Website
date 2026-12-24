@@ -1,0 +1,72 @@
+{
+  "scenarios": [
+    {
+      "id": "Small sample",
+      "internalHours": 72.5,
+      "directSetup": 4307.5,
+      "directAnnual": 2340,
+      "setup": 7621,
+      "terms": [
+        {
+          "years": 3,
+          "annualFixed": 4478,
+          "baseTCO": 21055,
+          "optionsTCO": 1461,
+          "withOptions": 22516
+        },
+        {
+          "years": 5,
+          "annualFixed": 4844,
+          "baseTCO": 31841,
+          "optionsTCO": 1920,
+          "withOptions": 33761
+        }
+      ]
+    },
+    {
+      "id": "Complex sample",
+      "internalHours": 363.75,
+      "directSetup": 20326.25,
+      "directAnnual": 6540,
+      "setup": 35962,
+      "terms": [
+        {
+          "years": 3,
+          "annualFixed": 12515,
+          "baseTCO": 73507,
+          "optionsTCO": 1461,
+          "withOptions": 74968
+        },
+        {
+          "years": 5,
+          "annualFixed": 13537,
+          "baseTCO": 103647,
+          "optionsTCO": 1920,
+          "withOptions": 105567
+        }
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "id": "OPP-DEL-NORTE",
+      "decision": "REMEDIATE OR NO BID",
+      "blockers": [
+        "Verify solicitation, time and zone",
+        "Reconcile addenda and official scoring",
+        "Capacity and financial approvals required",
+        "Review completeness and unique requirement IDs"
+      ]
+    },
+    {
+      "id": "OPP-OXFORD",
+      "decision": "REMEDIATE OR NO BID",
+      "blockers": [
+        "Verify solicitation, time and zone",
+        "Reconcile addenda and official scoring",
+        "Capacity and financial approvals required",
+        "Review completeness and unique requirement IDs"
+      ]
+    }
+  ]
+}

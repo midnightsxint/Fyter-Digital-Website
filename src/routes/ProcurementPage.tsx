@@ -194,7 +194,9 @@ export function ProcurementPage() {
             <h2 className="section-heading">What you can verify today.</h2>
             <p>In the fictional town directory, search for “sidewalk” and follow the notice to the agenda and meeting minutes. Review the resident path before specifying your own document library.</p>
             <Link className="inline-link" to="/demo/municipal?q=sidewalk">Try the records search</Link>
-            <p>Emergency alerts, translated content, calendars, payments, service requests and GIS connections would require agency approval, vendor access and separate testing.</p>
+            <p>Use the staff simulation to draft a sample notice, switch to the clerk role and publish it to the resident directory. Edits stay in this browser session.</p>
+            <Link className="inline-link" to="/demo/municipal?view=publishing">Try the staff publishing desk</Link>
+            <p>Emergency alerts, translated content, live calendars, payments, service requests and GIS connections would require agency approval, vendor access and separate testing.</p>
             <p>The ADA Title II web rule generally specifies WCAG 2.1 AA for covered state and local government content. Confirm applicability, deadlines and exceptions with your accessibility lead. FYTER uses WCAG 2.2 AA as its internal engineering target. Include keyboard, assistive technology and document remediation checks in acceptance.</p>
             <a href="https://www.ada.gov/resources/2024-03-08-web-rule/" className="inline-link">U.S. Department of Justice guidance on the web rule</a>
           </div>

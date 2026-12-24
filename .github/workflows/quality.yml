@@ -37,5 +37,6 @@ jobs:
           node scripts/check-restart.mjs
           npm run check:forms
           npm run check:ui
+          node scripts/check-municipal.cjs
           npm run check:site -- ci
           npm run bench -- ci

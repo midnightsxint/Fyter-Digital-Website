@@ -105,6 +105,7 @@ export function GovernmentPage() {
               <Link to="/services/municipal-websites" className="inline-link inline-block text-sm font-semibold">
                 Read municipal CMS &amp; migration scope
               </Link>
+              <Link className="inline-link block py-2 font-semibold" to="/demo/municipal?view=publishing">Try the staff publishing desk</Link>
             </article>
           </div>
         </div>

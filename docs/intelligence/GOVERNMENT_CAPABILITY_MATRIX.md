@@ -16,3 +16,15 @@ The comparison unit is a task. Each named benchmark is a research priority from 
 | CAP-10 | Agency cost and expansion | All five | No retrieved awards | Signed schedules, exclusions, term and optional module TCO |
 
 Do not score unavailable evidence as zero market capability. Start every comparison with the agency’s own mandatory checklist. Require dated source, evidence class and confidence per observation.
+
+## Phase IV overlay · supersedes the FYTER baseline above
+
+| Reference from SRC-IV | New supplied observation | Working FYTER comparison and limit |
+|---|---|---|
+| CivicPlus municipal websites | Naperville ceiling, four years | CAP-04 and 09. Twelve-record migration, three author scopes and training exercise. No managed onboarding or MFA proof. |
+| Granicus govAccess | Corrected Ocala candidate, five-year estimate unconfirmed | CAP-01 and 06. Persistent public search and allowlisted routing. No GIS, AI, payments or official system exchange. |
+| Revize government CMS | Carson six-year ceiling | CAP-03 and 07. Separate reviewer and publisher, rollback and timed local restore. No production service history. |
+| Govstack CMS | Supplied product page, feature details unavailable | CAP-02 and 08. Linked records and checksum-verified export. Licensing, real meeting systems and renewal operations open. |
+| Streamline VPAT | Supplied accessibility disclosure location | CAP-05. HTML alternative and release review. Obtain dated version, actual conformance report, exceptions, testing scope and remediation commitments. |
+
+CAP-10 remains unnormalized. See [contract evidence and limits](COMPETITIVE_INTELLIGENCE.md). Product references establish research targets only.

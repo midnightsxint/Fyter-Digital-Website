@@ -14,7 +14,7 @@ No submission authority is delegated. Use one restricted working folder per oppo
 
 | Internal record | Verified source | Disposition |
 |---|---|---|
-| OPP-DEL-NORTE | Founder’s proposed pricing only, see [private cost notes](PRICING_INTELLIGENCE.md) | Remediate or no bid. Verify exact entity and official package before estimating. |
-| OPP-OXFORD | Name supplied only | Remediate or no bid. Verify jurisdiction and solicitation before qualification. |
+| OPP-DEL-NORTE | [17-row supplied matrix](DEL_NORTE.md) and [sensitivity](CAPACITY.md) | Remediate or no bid. Verify exact entity and official package before estimating. |
+| OPP-OXFORD | [Provisional criteria and missing records](OXFORD.md) | Remediate or no bid. Verify jurisdiction and solicitation before qualification. |
 
 Neither is a customer, a verified open solicitation or a booked sale. No dates, mandatory criteria, incumbents or awards have been inferred.

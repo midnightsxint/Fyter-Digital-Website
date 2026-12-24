@@ -18,3 +18,5 @@ Run `node scripts/procurement.mjs` from the root with Node 24 and frozen depende
 | 200 pages, 150 files, 100 PDF pages, three integrations | $35,962 | $12,515 | $73,507 / $74,968 | $13,537 | $103,647 / $105,567 |
 
 Sensitivity review — rerun with double the PDF pages, a delayed approval cycle, supplier increases and peak support demand. Reject an uncapped fixed bid until quantity, acceptance, staff availability, payment timing and remedy for overruns are documented. Track signed contract value separately from probability-weighted opportunities, collections, deferred revenue and optional renewals. The $100,000 goal counts only signed commitments by March 31, 2027.
+
+Phase IV applies separate private sensitivities in [CAPACITY.md](CAPACITY.md). Run `node scripts/qualification.mjs` for the updated supplied-date gates. Phase III planning templates remain blank historical examples.

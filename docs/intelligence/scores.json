@@ -2,7 +2,7 @@
   {
     "name": "Corporate website",
     "target": 97,
-    "total": 81,
+    "total": 82,
     "items": [
       {
         "criterion": "Functionality and reliability",
@@ -42,22 +42,22 @@
       },
       {
         "criterion": "SEO and content credibility",
-        "earned": 7,
+        "earned": 8,
         "maximum": 10,
-        "evidence": "Isolated 25-URL sitemap and canonical checks. No active indexing or approved customer results."
+        "evidence": "EV-PUBLIC · Published-scope copy tied to two actual pilot captures and a printable statement. No verified references or active indexing."
       }
     ]
   },
   {
     "name": "Government procurement",
     "target": 95,
-    "total": 48,
+    "total": 53,
     "items": [
       {
         "criterion": "Mandatory eligibility",
         "earned": 0,
         "maximum": 15,
-        "evidence": "EV-BID · Official clauses and proof unavailable. Both prospects blocked."
+        "evidence": "EV-MATRIX and EV-WEIGHTS · No verified mandatory eligibility or complete solicitation."
       },
       {
         "criterion": "Relevant experience and references",
@@ -67,21 +67,21 @@
       },
       {
         "criterion": "Technical solution",
-        "earned": 10,
+        "earned": 12,
         "maximum": 15,
-        "evidence": "EV-EDITOR and EV-ISOLATION · Working simulation and design. Real CMS selection remains."
+        "evidence": "EV-SITE, EV-RELEASE · Working authenticated CMS with seven collections. Agency infrastructure and integrations unresolved."
       },
       {
         "criterion": "Accessibility methodology",
         "earned": 10,
         "maximum": 15,
-        "evidence": "EV-AXE and review procedure. Legal dates and qualified review open."
+        "evidence": "EV-MANUAL-IV · Qualified worksheet and automated scans only. Contract-specific review pending."
       },
       {
         "criterion": "Security and continuity",
-        "earned": 6,
+        "earned": 7,
         "maximum": 10,
-        "evidence": "EV-SECURITY · Corporate recovery tests and documented controls. No agency continuity exercise."
+        "evidence": "EV-ROLES, EV-RECOVERY · Local permissions and recovery exercised. Hosting commitments unresolved."
       },
       {
         "criterion": "Implementation methodology",
@@ -91,58 +91,58 @@
       },
       {
         "criterion": "Demonstration",
-        "earned": 8,
+        "earned": 9,
         "maximum": 10,
-        "evidence": "EV-RESIDENT and EV-EDITOR · Real local publication. Synthetic permissions only."
+        "evidence": "EV-SEARCH · End-to-end workflow in three hosted browsers. Evaluator acceptance pending."
       },
       {
         "criterion": "Pricing",
         "earned": 3,
         "maximum": 5,
-        "evidence": "EV-ESTIMATE · Two cost scenarios and tested calculations. Market validation missing."
+        "evidence": "Private sensitivity tests pass. Inventory, rates and capacity unverified."
       },
       {
         "criterion": "Training and support",
-        "earned": 3,
+        "earned": 4,
         "maximum": 5,
-        "evidence": "Delivery exercises and escalation plan. No staffed service agreement."
+        "evidence": "EV-TRAIN · Recorded walkthrough and operating drill. No staff signoff or contracted support."
       }
     ]
   },
   {
     "name": "Government delivery",
     "target": 95,
-    "total": 45,
+    "total": 61,
     "items": [
       {
         "criterion": "Reusable platform capability",
-        "earned": 8,
+        "earned": 13,
         "maximum": 20,
-        "evidence": "EV-EDITOR · Typed content model and state transitions. No production CMS."
+        "evidence": "EV-SITE, EV-RELEASE · Independently runnable SQL-backed authoring and approval with revisions. Pilot only."
       },
       {
         "criterion": "Migration and integration",
-        "earned": 6,
+        "earned": 10,
         "maximum": 15,
-        "evidence": "EV-DELIVERY and EV-ISOLATION · Inventory and connector boundaries. No agency import."
+        "evidence": "EV-TRANSFER · Clean reimport and link checks, 12 records. No real connector or full-scale migration."
       },
       {
         "criterion": "Accessibility verification",
-        "earned": 9,
+        "earned": 10,
         "maximum": 15,
-        "evidence": "EV-AXE · Automated results, role and document tasks. Missing manual and client verification."
+        "evidence": "EV-MANUAL-IV and EV-SEARCH · 17 additional Chromium scans, keyboard path and restricted document formats. Qualified manual review pending."
       },
       {
         "criterion": "Security and reliability",
-        "earned": 7,
+        "earned": 10,
         "maximum": 15,
-        "evidence": "EV-SECURITY · Corporate storage and alert tools only. No agency tenant restore."
+        "evidence": "EV-ROLES and EV-RECOVERY · Enforced roles, revocation, verified local restore. No hosted MFA or off-site recovery."
       },
       {
         "criterion": "Testing and acceptance",
-        "earned": 10,
+        "earned": 12,
         "maximum": 15,
-        "evidence": "Automated regression and acceptance register. Client UAT outstanding."
+        "evidence": "EV-REGRESSION · Seven pilot groups and cross-browser workflow, no independent acceptance."
       },
       {
         "criterion": "Staffing and implementation capacity",
@@ -152,58 +152,58 @@
       },
       {
         "criterion": "Training and ongoing support",
-        "earned": 5,
+        "earned": 6,
         "maximum": 10,
-        "evidence": "EV-DELIVERY · Repeatable editor exercise. No measured independent delivery."
+        "evidence": "EV-TRAIN · Actual recorded task, checklist and support procedure. No staffed service."
       }
     ]
   },
   {
     "name": "Operational systems",
     "target": 95,
-    "total": 58,
+    "total": 63,
     "items": [
       {
         "criterion": "CRM and data interoperability",
-        "earned": 12,
+        "earned": 14,
         "maximum": 20,
-        "evidence": "EV-CRM, EV-AUTH · Versioned contract, negative tests and synthetic inbox. No durable partner service."
+        "evidence": "EV-QUEUE · Durable local replay and review across process exits. Partner receipts unverified."
       },
       {
         "criterion": "Procurement workflow",
-        "earned": 10,
+        "earned": 11,
         "maximum": 15,
-        "evidence": "EV-BID · Compliance gates and templates. Official intake and approvals outstanding."
+        "evidence": "EV-MATRIX and EV-WEIGHTS · Dated qualification gates and official weight checks using supplied data. Package gaps remain."
       },
       {
         "criterion": "Sales and financial reporting",
         "earned": 5,
         "maximum": 15,
-        "evidence": "EV-ESTIMATE · Tested planning model and blank pipeline. No reconciled sales or actuals."
+        "evidence": "Margin and cost ceilings modeled. No actual revenue reconciliation."
       },
       {
         "criterion": "Delivery management",
-        "earned": 9,
+        "earned": 10,
         "maximum": 15,
-        "evidence": "EV-DELIVERY · Dependencies and acceptance gates. No project execution history."
+        "evidence": "EV-TRANSFER and EV-TRAIN · Rehearsed transfer and operating drill. No client delivery."
       },
       {
         "criterion": "Knowledge management",
         "earned": 8,
         "maximum": 10,
-        "evidence": "EV-KB · Versioned evidence and source status. Public source retrieval blocked."
+        "evidence": "EV-SOURCES · Expanded provenance. Official retrieval blocked."
       },
       {
         "criterion": "Agent coordination",
         "earned": 6,
         "maximum": 10,
-        "evidence": "EV-AGENT · Schema and transfer sample. No live multi-system lock or round trip."
+        "evidence": "EV-HANDOFF · Scoped transfer contract only. No inter-system round trip."
       },
       {
         "criterion": "Security and governance",
-        "earned": 6,
+        "earned": 7,
         "maximum": 10,
-        "evidence": "EV-SECURITY and EV-OPS · Local controls and authorization policy. Human enforcement unverified."
+        "evidence": "EV-ROLES and EV-RECOVERY · Tested local separation and recovery. No organizational assurance."
       },
       {
         "criterion": "Renewal operations",

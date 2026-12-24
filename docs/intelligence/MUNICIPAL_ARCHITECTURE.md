@@ -44,3 +44,7 @@ Before each deployment record registrar ownership, DNS and mail snapshot, certif
 ## Cross-division transfer
 
 Commercial can reuse discovery, industry templates, inventory, test automation, CRM mapping, editorial training and scoped monthly maintenance. Price renewals from actual service effort. ONE HOUSE can reuse versioned connectors, per-location onboarding, least privilege, support workflows and organization-level subscriptions with entitlement checks. Test manager access against only assigned stores and document central overrides. The 24 modules remain a concept. Government-specific obligations include public notice validity, open records, retention holds, jurisdictional accessibility review, procurement communication rules and public-sector contract terms. Never share contacts, credentials or tenant data across these products.
+
+## Phase IV implementation boundary
+
+[Standalone pilot](../../pilot/README.md) and [platform decision](../../pilot/VERIFICATION.md). The production decision remains open. The CMS has no inbound connection from the flagship, shared identity, database, connector or CRM. Its service exercise routes predefined choices only. Isolate test instances by private data home and port. Use separate service accounts and hosts for any future client systems. The original public demonstration remains an in-memory simulation.

@@ -33,3 +33,29 @@
 | REQ-REVIEW | Preserve a private release review trail | implemented | [EV-REVIEW](../PHASE_III.md) |
 
 Dated external material is governed by [source policy](SOURCE_REGISTER.md). Every capability matrix row is a research question under REQ-INTEL. Bid-specific requirements must be transcribed separately from official documents using [the clause template](templates/compliance.csv) with their own source IDs, owners, evidence and verification. Keep confidential opportunity logs out of this directory.
+
+## Phase IV · 2026-12-24
+
+Earlier rows retain their historical scope. Current implementation and acceptance remain distinct. The municipal exercise is entirely synthetic. Hosted browser checks establish repeatability in CI. External verification and production evidence remain outstanding.
+
+| ID | Scope | Status | Evidence or documented gap |
+|---|---|---|---|
+| REQ-SOURCES | Classify externally supplied comparisons | implemented | [EV-SOURCES](SOURCE_REGISTER.md) |
+| REQ-MATRIX | Gate mandatory scope and reference gaps | blocked | [EV-MATRIX](DEL_NORTE.md) |
+| REQ-WEIGHTS | Preserve municipal criteria and completeness | blocked | [EV-WEIGHTS](OXFORD.md) |
+| REQ-SITE | Provide standalone municipal proof | tested | [EV-SITE](../../pilot/README.md) |
+| REQ-ROLES | Enforce local role and department access | tested | [EV-ROLES](../../pilot/server.mjs) |
+| REQ-RELEASE | Persist seven moderated collections | tested | [EV-RELEASE](../../pilot/store.mjs) |
+| REQ-FILES | Restrict synthetic document publication | tested | [EV-FILES](../../pilot/pilot.test.mjs) |
+| REQ-SEARCH | Search public revisions and route sample requests | tested | [EV-SEARCH](../../scripts/check-pilot.mjs) |
+| REQ-TRANSFER | Preserve public and restricted history in portable transfer | tested | [EV-TRANSFER](../evidence/phase4-pilot.txt) |
+| REQ-RECOVERY | Restore isolated site and permissions | tested | [EV-RECOVERY](../evidence/phase4-pilot.txt) |
+| REQ-MANUAL-IV | Establish qualified manual review | blocked | [EV-MANUAL-IV](../../pilot/VERIFICATION.md) |
+| REQ-TRAIN | Train municipal authors through release | demonstrated | [EV-TRAIN](../../pilot/README.md) |
+| REQ-PUBLIC | Separate demonstration from pilot evidence | tested | [EV-PUBLIC](../../src/routes/GovernmentPage.tsx) |
+| REQ-QUEUE | Prove durable synthetic receiver replay | tested | [EV-QUEUE](../../server/crm.test.ts) |
+| REQ-HANDOFF | Transfer provenance without opportunity data | tested | [EV-HANDOFF](handoff.schema.json) |
+| REQ-REGRESSION | Run flagship and pilot regression checks | tested | [EV-REGRESSION](../evidence/phase4-site.json) |
+| REQ-LOCAL | Deliver isolated runnable review builds | implemented | [EV-LOCAL](../../pilot/start.mjs) |
+| REQ-SCORES | Retain founder weights and decision gates | tested | [EV-SCORES](READINESS_RUBRICS.md) |
+| REQ-REPORT | Provide controlled engineering handoff | implemented | [EV-REPORT](../PHASE_IV.md) |

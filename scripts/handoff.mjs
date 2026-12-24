@@ -3,6 +3,14 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const ref = (prefix) => z.string().regex(new RegExp('^' + prefix + '-[A-Z0-9-]+$'));
 const task = z.strictObject({
   version: z.literal('fyter.handoff/1'),
+  evidenceScope: z
+    .enum(['supplied', 'local_synthetic', 'hosted_synthetic', 'independent', 'production'])
+    .optional(),
+  evidenceDate: z.iso.date().optional(),
+  artifactDigest: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .optional(),
   taskId: ref('TASK'),
   revision: z.number().int().positive(),
   updatedAt: z.iso.datetime(),
@@ -25,6 +33,10 @@ if (process.argv.includes('--schema')) writeFileSync(base + 'handoff.schema.json
 if (schema !== readFileSync(base + 'handoff.schema.json', 'utf8')) throw Error('Schema drift');
 const input = process.argv[2]?.endsWith('.json') ? process.argv[2] : base + 'example-handoff.json';
 const row = task.parse(JSON.parse(readFileSync(input, 'utf8')));
+if (row.evidenceScope && (!row.evidenceDate || !row.evidenceIds.length))
+  throw Error('Scope needs a date and evidence');
+if (row.evidenceScope === 'supplied' && row.status === 'done')
+  throw Error('Supplied claims require verification');
 if (row.status === 'done' || row.approval !== 'pending') {
   if (!row.reviewer || !row.evidenceIds.length) throw Error('Human review evidence required');
 }

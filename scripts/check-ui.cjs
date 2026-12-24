@@ -58,6 +58,16 @@ const { execFileSync } = require('node:child_process');
       ),
     );
     console.log('Mobile menu, call, theme persistence, checklist download and withdrawal passed');
+    await goto('/government');
+    const photos = page.locator('#local-pilot img');
+    assert.equal(await photos.count(), 2);
+    for (const photo of await photos.all()) {
+      await photo.scrollIntoViewIfNeeded();
+      await photo.evaluate((img) => img.decode());
+      assert.equal(await photo.evaluate((img) => img.naturalWidth), 1440);
+    }
+    await page.getByRole('link', { name: 'Review the migration and recovery evidence' }).click();
+    await page.getByText('An exercise your evaluation team can repeat').waitFor();
     await goto('/government/procurement');
     await page.waitForSelector('html[data-theme=obsidian]');
     await page.locator('main a[href$=".pdf"]').first().click();
@@ -70,6 +80,7 @@ const { execFileSync } = require('node:child_process');
     );
     const print = await page.pdf({ format: 'Letter', printBackground: true, tagged: true });
     const text = execFileSync('pdftotext', ['-', '-'], { input: print }).toString();
+    assert.match(text, /Local publishing pilot/);
     assert.match(text, /hello@fyterdigital.com/);
     assert.equal(text.split('\f').filter((p) => p.trim()).length, 1);
     await page.keyboard.press('Escape');
@@ -84,7 +95,10 @@ const { execFileSync } = require('node:child_process');
     await button(/Central · 02/).focus();
     await page.keyboard.press('ArrowDown');
     await page.getByText('Opening checklist in progress').waitFor();
-    assert.equal(await page.locator('.studio-dock').evaluate((el) => getComputedStyle(el).position), 'relative');
+    assert.equal(
+      await page.locator('.studio-dock').evaluate((el) => getComputedStyle(el).position),
+      'relative',
+    );
     await button('Open Studio Controls').click();
     await page.keyboard.press('Escape');
     assert.ok(await button('Open Studio Controls').evaluate((el) => el === document.activeElement));

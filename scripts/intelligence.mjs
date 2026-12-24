@@ -75,10 +75,11 @@ if (process.argv[2]) {
       {
         version: 'fyter.handoff/1',
         authority: 'Advisory only. Human review required.',
-        source: { id: 'SRC-BRIEF', description: 'Founding team directive, Phase III' },
+        sources: ['SRC-BRIEF', 'SRC-IV'],
+        source: { id: 'SRC-IV', description: 'Founding team directive, Phase IV' },
         tasks: requirements.map(({ id, division, status }) => ({ id, division, status })),
         products: ['Commercial', 'Government', 'Enterprise — ONE HOUSE'],
-        demo: 'Alder Crossing is a fictional in-memory publishing simulation. No live tenant or verified CRM delivery.',
+        demo: 'Alder Crossing uses fictional records. The public simulation is in memory. A separate local CMS demonstrated persistent publishing, transfer and recovery. No live tenant or verified CRM delivery.',
       },
       null,
       2,
@@ -98,6 +99,10 @@ if (process.argv[2]) {
   console.log('Review before sharing:', Object.keys(files));
 }
 const scores = json('scores.json');
+const weights = (rows) => rows.map((x) => [x.name, x.target, x.items.map((y) => [y.criterion, y.maximum])]);
+assert.deepEqual(weights(scores), weights(json('scores-phase3.json')), 'Scoring criteria changed');
+const { report } = await import('./qualification.mjs');
+assert.deepEqual(json('capacity.json'), report(Date.parse('2026-12-24T00:00:00Z')), 'Cost or dated gate drift');
 assert.equal(scores.length, 4);
 for (const score of scores) {
   assert.equal(

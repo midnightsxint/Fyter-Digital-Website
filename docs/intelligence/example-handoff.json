@@ -1,18 +1,26 @@
 {
   "version": "fyter.handoff/1",
   "taskId": "TASK-SAMPLE-01",
-  "revision": 1,
+  "revision": 2,
   "updatedAt": "2026-12-24T00:00:00Z",
   "opportunityId": "OPP-SAMPLE",
   "clientId": null,
   "projectId": null,
   "contractId": null,
-  "requirementIds": ["REQ-CRM"],
-  "sourceIds": ["SRC-BRIEF"],
-  "evidenceIds": [],
+  "requirementIds": [
+    "REQ-QUEUE"
+  ],
+  "sourceIds": [
+    "SRC-IV"
+  ],
+  "evidenceIds": [
+    "EV-QUEUE"
+  ],
   "status": "open",
   "approval": "pending",
   "owner": null,
   "reviewer": null,
-  "nextAction": "Review the provider-neutral mapping using synthetic records only."
+  "nextAction": "Verify duplicate handling and review state on an approved synthetic sandbox. Keep live delivery off.",
+  "evidenceScope": "local_synthetic",
+  "evidenceDate": "2026-12-24"
 }

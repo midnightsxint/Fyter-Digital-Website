@@ -1,5 +1,7 @@
 # Security and privacy
 
+See [Phase III controls and open infrastructure gates](intelligence/SECURITY_AND_TRUST.md) and [signed delivery contract](intelligence/CRM_INTEGRATION_CONTRACT.md).
+
 ## Phase II regression review
 
 - Production checks refuse enabled SQLite intake on Cloud Run, missing or unapproved storage, unsafe file ownership/modes, incomplete routing and invalid exact HTTPS origins. The service cannot attest that a volume is mounted, encrypted or backed up. Enforce this in host policy. Vite and private operator commands must never be exposed as public endpoints.

@@ -1,5 +1,7 @@
 # Founder decisions before launch
 
+Start with the [Phase III decision register](PHASE_III.md#founder-decisions). Provider selection is open. The proprietary CRM remains unconnected.
+
 Review [the private build](DEPLOYMENT.md) first. Approve each external step separately. The current site uses FYTER Digital LLC, Michael Bardsley, Greenville, South Carolina, https://fyterdigital.com, hello@fyterdigital.com and (864) 254-8706. No street or mailing address is asserted. Website, PDF and metadata checks cover consistency. Service ownership and reachability are still unverified.
 
 ## Decision order

@@ -1,6 +1,6 @@
 # FYTER Digital LLC Website
 
-**Phase II is ready for private review.** Start with the [handoff and screenshots](docs/PHASE_II.md), [private preview instructions](docs/DEPLOYMENT.md) and [owner checklist](docs/OWNER_GUIDE.md). Production intake and indexing remain disabled. For recovery follow [the operator runbook](docs/OPERATIONS.md).
+**Phase III is ready for private review.** Start with the [handoff and screenshots](docs/PHASE_III.md), [provider-neutral integration contract](docs/INTEGRATIONS.md) and [release checklist](docs/OWNER_GUIDE.md). Try the fictional editor at /demo/municipal?view=publishing. Live intake and public indexing remain disabled. Keep docs/intelligence private.
 
 Source code for the FYTER Digital LLC public website, interactive service and municipal demonstrations, and server-side inquiry intake contract. This repository runs independently with Node.js, React, TypeScript, Vite, Tailwind CSS and Express—with no runtime dependency on any preview session.
 
@@ -53,7 +53,7 @@ All routes are managed in the single typed registry at `src/config/routes.ts`:
 - `/work/service-estimate` — Service estimate demonstration case overview
 - `/work/municipal-services` — Municipal services demonstration case overview
 - `/demo/service` — Working fictional appliance repair estimate demo (`noindex`)
-- `/demo/municipal` — Working fictional Town of Alder Crossing demo (`noindex`)
+- `/demo/municipal` — Working fictional Town of Alder Crossing with local staff publishing (`noindex`)
 - `/process` — Delivery and handoff process
 - `/about` — About FYTER Digital LLC
 - `/pricing` — Commercial options (centralized pricing slots, currently `Request pricing`)

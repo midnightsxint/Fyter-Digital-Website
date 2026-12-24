@@ -1,5 +1,7 @@
 # Test report
 
+See [Phase III results](PHASE_III.md#verification) for the current release candidate and [hosted evidence](evidence/phase3-ci-e.txt). The previous results below are historical.
+
 ## Phase II results
 
 The branch started at 6d0c337 with a clean checkout. Frozen install, type checking, 35 tests, prerendering, HTTP, restart and [baseline crawl](evidence/phase2-base-site.json) passed. The seven-day purge removed a still-pending eight-day-old synthetic record. This reproduced the loss risk before changing the lifecycle. Old purged data cannot be reconstructed from this ledger.

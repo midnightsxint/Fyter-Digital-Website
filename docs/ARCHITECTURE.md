@@ -1,5 +1,7 @@
 # Architecture
 
+[Municipal architecture](intelligence/MUNICIPAL_ARCHITECTURE.md) separates the in-memory demo, potential agency deployments, sales and operations. No staff endpoints or resident records are hosted by FYTER.
+
 ## Phase II changes
 
 The client loads the interior route group and optional controls separately. Prerendering supplies page HTML before hydration. At production startup [the response middleware](../server/publicAssets.ts) compresses a fixed allowlist of public HTML and hashed JavaScript and CSS once. Private responses bypass it. Mobile controls and ONE HOUSE location switching remain client-side.

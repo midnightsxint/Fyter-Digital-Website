@@ -1,5 +1,7 @@
 # Performance evidence
 
+The Phase III lab results and limits are in [the current handoff](PHASE_III.md#verification).
+
 ## Phase II measurements
 
 Homepage Lighthouse 13.9.1, one sample per profile per run. These are local Express builds on two different machines, including the GitHub runner. Neither is a live production measurement. All rows scored accessibility 100, SEO 69 and CLS 0. Staging denies crawling by design.

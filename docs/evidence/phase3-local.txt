@@ -1,0 +1,56 @@
+Phase III local regression at 54dff6c · 2026-12-24 UTC
+install passed
+typecheck passed
+tests passed
+procurement passed
+handoff passed
+build passed
+http passed
+indexing passed
+restart passed
+forms passed
+ui passed
+staff passed
+chromium passed
+monitor passed
+site passed
+bench passed
+metrics passed
+ℹ pass 46
+ℹ fail 0
+ℹ pass 2
+ℹ fail 0
+No vulnerabilities found (checked 69 packages) [222.00ms]
+No vulnerabilities found (checked 283 packages) [187.00ms]
+
+> fyter-digital@0.0.0 check:http
+> tsx scripts/check-http.ts
+
+27 routes, unique metadata, schema, identity, 404s, static headers, indexing and API guards passed
+Gzip, identity equivalence and API separation passed
+Express, SQLite restart, verified resolution, backup, monitor and replay passed. Exactly one synthetic outbound dispatch.
+
+> fyter-digital@0.0.0 check:ui
+> node scripts/check-ui.cjs
+
+Mobile menu, call, theme persistence, checklist download and withdrawal passed
+PDF matches file. Modal printed on one page
+ONE HOUSE, municipal record deep link, draft, no third party requests passed
+{
+  scans: '{"residents":[],"publishing":[],"review":[]}',
+  posted: [],
+  errors: []
+}
+Municipal author, safeguard, clerk, publication, resident search and reset passed
+FYTER site checks passed
+chromium 156.0.8078.79 mobile navigation, pages, procurement modal, dashboard and three validation paths passed
+/contact general accepted
+/contact?intent=procurement government accepted
+/proposal?division=government government accepted
+/proposal?division=enterprise enterprise accepted
+/proposal commercial accepted
+/audit audit accepted
+fixture response 502 Delivery needs verification.
+fixture response 409 Pending verification.
+/audit?failure=1 audit review and retry blocked
+Isolated production metadata passed for 27 pages and 25 sitemap entries. Mismatched runtime refused.

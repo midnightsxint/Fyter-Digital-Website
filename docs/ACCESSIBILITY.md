@@ -1,5 +1,7 @@
 # Accessibility
 
+[Phase III procedures](intelligence/ACCESSIBILITY_OPERATIONS.md) include legal verification gates and manual review. [Site scans](evidence/phase3-site.json) and [municipal workflow scans](evidence/phase3-municipal.json) cover 21 automated states.
+
 ## Phase II verification
 
 [Results](evidence/phase2-site.json) cover 320, 390, 844, 1024, 1280, 1440 and 1680 CSS pixels. Focus entered, stayed within and returned from preferences, Capability Statement and checklist dialogs. Nine pages × Obsidian and Civic Paper yielded zero violations under the selected axe rules. [Hosted Playwright](evidence/phase2-gzip-ci.txt) exercised reduced-motion mobile viewports in Chromium, Firefox and WebKit, Escape on navigation and procurement, location selection, industry content and validation summaries on all three forms. Chromium separately exercised dashboard keyboard interaction, phone links, preferences, downloads and print. The [gallery](PHASE_II.md#screenshots) supports visual review.

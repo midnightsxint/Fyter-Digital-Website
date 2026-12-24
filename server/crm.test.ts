@@ -163,3 +163,50 @@ test('delivery requires CRM read-back and separate staff outcome, inquiry cannot
   assert.equal((await fulfill(plan, adapter)).notification, 'failed');
   assert.deepEqual(actions, [envelope.requestId + ':team', envelope.requestId + ':receipt']);
 });
+
+test('signed receipt survives receiver process restarts, preserves review and rejects changed bodies', async () => {
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { execFileSync } = await import('node:child_process');
+  const dir = mkdtempSync(join(tmpdir(), 'receiver-'));
+  const states: string[] = [];
+  const inbox: Inbox = {
+    async reserve(plan, digest) {
+      const result = JSON.parse(
+        execFileSync(process.execPath, ['scripts/receiver-fixture.mjs', join(dir, 'jobs.sqlite')], {
+          input: JSON.stringify({ plan, digest, review: states.length === 1 }),
+          encoding: 'utf8',
+        }),
+      );
+      assert.equal(result.count, 1);
+      states.push(result.result + '/' + result.state);
+      return result.result;
+    },
+  };
+  const transmit = (data: unknown) => {
+    const raw = Buffer.from(JSON.stringify(data));
+    return receiveSigned(
+      raw,
+      new Headers({
+        ...signWebhook(raw, secret, Date.now()),
+        'Idempotency-Key': envelope.requestId,
+        'X-FYTER-Request-Id': envelope.requestId,
+        'X-FYTER-Schema-Version': SCHEMA_VERSION,
+      }),
+      secret,
+      config,
+      inbox,
+    );
+  };
+  try {
+    for (let i = 0; i < 3; i++) assert.equal((await transmit(envelope)).crmSyncStatus, 'queued');
+    await assert.rejects(
+      transmit({ ...envelope, fields: { ...envelope.fields, scope: 'Another synthetic scope' } }),
+      /conflict/,
+    );
+    assert.deepEqual(states, ['created/queued', 'duplicate/review', 'duplicate/review', 'conflict/review']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

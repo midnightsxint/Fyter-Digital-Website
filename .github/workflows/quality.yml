@@ -22,6 +22,7 @@ jobs:
       - run: npm exec --yes --package=bun@1.5.0 -- bun install --frozen-lockfile
       - run: npm run lint && npm test && npm run build
       - run: node --test scripts/procurement.test.mjs
+      - run: node scripts/handoff.mjs
       - run: npm exec --yes --package=bun@1.5.0 -- bun audit --production
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: npx playwright install --with-deps chromium firefox webkit

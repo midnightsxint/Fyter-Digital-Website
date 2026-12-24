@@ -1,5 +1,7 @@
 # Phase II release assessment
 
+> Historical Phase II assessment. Phase III supersedes provider selection. See [current integration gates](INTEGRATIONS.md).
+
 **82/100 · Ready for private review. Hold production.** The Phase I consolidated assessment was 75/100. This is an engineering judgment under the supplied weights. A score of 97–100 would require independently verified delivery, operations and business evidence. A score alone cannot authorize release.
 
 ## Consolidated ChatGPT production rubric
@@ -15,7 +17,7 @@
 | Mobile and accessibility | 8 | 9 | 10 | Seven widths, three browser engines, modal focus and [18 clean automated scans](evidence/phase2-site.json). Manual assistive technology, zoom and device signoff remain. |
 | Performance | 8 | 8 | 9 | [Hosted Lighthouse](evidence/phase2-gzip-ci.txt) 100/100 performance on both profiles, both within LCP and CLS targets. Local scores vary, field INP unknown. |
 | SEO | 5 | 6 | 7 | All 27 routes checked for metadata, isolated 25-entry sitemap and crawler exclusions. Staging SEO 69. Public origin, Search Console, preview fetches and production score unknown. |
-| Functional integrations | 3 | 4 | 7 | [One-dispatch restart and resolution](evidence/phase2-gzip-ci.txt), failure protection and [HighLevel mapping](INTEGRATIONS.md). No verified live receiver, CRM, inbox or alert delivery. |
+| Functional integrations | 3 | 4 | 7 | [One-dispatch restart and resolution](evidence/phase2-gzip-ci.txt), failure protection and [HighLevel mapping](OPTIONAL_HIGHLEVEL.md). No verified live receiver, CRM, inbox or alert delivery. |
 | Security and privacy | 4 | 4 | 5 | [Guards, CSP and lifecycle](SECURITY.md), clean dependency checks and synthetic recovery. Infrastructure perimeter, private backups, legal approval and paging remain. |
 | Maintainability | 2 | 3 | 3 | Typed modules, schema migration tests, smaller initial bundle, reproducible [hosted quality run](https://github.com/midnightsxint/Fyter-Digital-Website/actions/runs/51369278223) and [operator guide](OPERATIONS.md). |
 | **Total** | **75** | **82** | **100** | **Seven points gained.** |

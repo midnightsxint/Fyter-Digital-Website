@@ -1,0 +1,18 @@
+{
+  "version": "fyter.handoff/1",
+  "taskId": "TASK-SAMPLE-01",
+  "revision": 1,
+  "updatedAt": "2026-12-24T00:00:00Z",
+  "opportunityId": "OPP-SAMPLE",
+  "clientId": null,
+  "projectId": null,
+  "contractId": null,
+  "requirementIds": ["REQ-CRM"],
+  "sourceIds": ["SRC-BRIEF"],
+  "evidenceIds": [],
+  "status": "open",
+  "approval": "pending",
+  "owner": null,
+  "reviewer": null,
+  "nextAction": "Review the provider-neutral mapping using synthetic records only."
+}

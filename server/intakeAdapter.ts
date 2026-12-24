@@ -1,3 +1,4 @@
+import { signWebhook, validSigningKey } from './webhook';
 import { isIP } from 'node:net';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
@@ -17,6 +18,7 @@ export interface IntakeAdapterConfig {
   successCodes: number[];
   endpointUrl: string | null;
   authToken: string | null;
+  signingKey?: string;
   timeoutMs: number;
   routes: Record<Division | 'general' | 'audit', string | null>;
 }
@@ -28,6 +30,7 @@ export type AdapterResult =
 export function readIntakeConfigFromEnv(
   env: Record<string, string | undefined> = process.env,
 ): IntakeAdapterConfig {
+  const signingKey=env.FYTER_WEBHOOK_SIGNING_KEY;
   const mode = env.FYTER_INTAKE_MODE?.trim() || 'relay';
   const successCodes = (env.FYTER_WEBHOOK_SUCCESS_CODES ?? '200,201,202,204').split(',').map(Number);
   const enabled = env.FYTER_INTAKE_ENABLED === 'true';
@@ -64,6 +67,7 @@ export function readIntakeConfigFromEnv(
   return {
     enabled: Boolean(
       enabled &&
+      (signingKey===undefined || validSigningKey(signingKey)) &&
       endpointUrl &&
       (mode === 'relay'
         ? authToken
@@ -73,6 +77,7 @@ export function readIntakeConfigFromEnv(
     successCodes,
     endpointUrl,
     authToken,
+    signingKey,
     timeoutMs,
     routes: {
       commercial: env.FYTER_ROUTE_COMMERCIAL?.trim() || null,
@@ -90,7 +95,7 @@ export function isIntakeConfigured(config: IntakeAdapterConfig): boolean {
 
 /**
  * Builds the canonical server-side intake envelope.
- * Designed for an authenticated HTTPS relay or verified HighLevel connector.
+ * Designed for an authenticated HTTPS relay or approved webhook.
  * Keeps solicitation deadlines strictly separate from internal follow-up due dates.
  */
 export function buildIntakeEnvelope(
@@ -230,6 +235,7 @@ export async function deliverToIntakeEndpoint(
   const timer = setTimeout(() => controller.abort(), config.timeoutMs);
 
   try {
+    const raw=JSON.stringify(envelope);
     const response = await fetchImpl(config.endpointUrl, {
       method: 'POST',
       redirect: 'error',
@@ -240,8 +246,9 @@ export async function deliverToIntakeEndpoint(
         'Idempotency-Key': envelope.requestId,
         'X-FYTER-Request-Id': envelope.requestId,
         'X-FYTER-Schema-Version': envelope.schemaVersion,
+        ...(config.signingKey ? signWebhook(Buffer.from(raw),config.signingKey) : {}),
       },
-      body: JSON.stringify(envelope),
+      body: raw,
       signal: controller.signal,
     });
 

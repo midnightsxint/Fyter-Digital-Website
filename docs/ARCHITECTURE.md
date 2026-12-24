@@ -6,7 +6,7 @@ The client loads the interior route group and optional controls separately. Prer
 
 The intake path is strict schema → bounded handler → SQLite reservation → configured outbound adapter → local receipt or review queue. A browser history entry holds only an opaque retry key for the current form path. The ledger stores a hashed attempt identifier and payload fingerprint. A deliberate fresh key can identify a different inquiry. A duplicate at a different provider or under a new key still requires human review.
 
-[The CLI](../scripts/reconcile.ts) is the private operations boundary. Transactional state checks protect retries and separate staff confirmation from provider acceptance. See [lifecycle and backup](OPERATIONS.md). [The HighLevel plan](../server/highlevel.ts) is server-only mapping for a future receiver. Live traffic requires the [integration contract](INTEGRATIONS.md) and [single-host safeguards](DEPLOYMENT.md). Do not enable multiple instances writing independent ledgers.
+[The CLI](../scripts/reconcile.ts) is the private operations boundary. Transactional state checks protect retries and separate staff confirmation from provider acceptance. See [lifecycle and backup](OPERATIONS.md). [The receiver boundary](../server/crm.ts) supplies provider-neutral mapping, inbox and worker interfaces. HighLevel is an optional compatibility example only. Live traffic requires the [integration contract](INTEGRATIONS.md) and [single-host safeguards](DEPLOYMENT.md). Do not enable multiple instances writing independent ledgers.
 
 ## Core application
 

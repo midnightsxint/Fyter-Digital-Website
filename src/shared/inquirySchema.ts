@@ -354,7 +354,7 @@ export function resolveIntentFromPayload(payload: InquiryPayload): string {
 }
 
 export interface IntakeEnvelope {
-  schemaVersion: string;
+  schemaVersion: typeof SCHEMA_VERSION;
   requestId: string;
   receivedAtUtc: string;
   division: Division | 'general';

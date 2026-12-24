@@ -8,7 +8,7 @@
     "build": "vite build && tsx scripts/prerender.ts && esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.js",
     "start": "node dist/server.js",
     "preview": "node dist/server.js",
-    "test": "tsx --test src/shared/inquirySchema.test.ts src/content/municipalDemo.test.ts src/config/routes.test.ts src/config/soundtrack.test.ts src/sensory/sensoryCore.test.ts server/handler.test.ts server/ledger.test.ts",
+    "test": "tsx --test src/shared/inquirySchema.test.ts src/content/municipalDemo.test.ts src/config/routes.test.ts src/config/soundtrack.test.ts src/sensory/sensoryCore.test.ts server/handler.test.ts server/ledger.test.ts server/crm.test.ts",
     "clean": "rm -rf dist dist-ssr",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",

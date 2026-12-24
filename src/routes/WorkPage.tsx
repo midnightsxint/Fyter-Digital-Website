@@ -75,13 +75,18 @@ export function WorkPage() {
                   <p className={`prose-measure ${isDark ? 'text-[#cad9ec]' : 'text-[var(--secondary)]'}`}>
                     {project.summary}
                   </p>
+                  {project.slug === 'municipal-services' && (
+                    <Link to="/government#local-pilot" className={isDark ? 'inline-link-dark inline-block py-3' : 'inline-link inline-block py-3'}>
+                      See the separate publishing pilot
+                    </Link>
+                  )}
                 </div>
                 <div className="flex flex-wrap gap-3 shrink-0">
                   {!project.publication && <Link to={project.demoPath} className={isDark ? 'btn-on-dark' : 'btn-primary'}>
                     {project.demoCtaLabel}
                   </Link>}
                   <Link to={project.casePath} className={isDark ? 'btn-ghost-dark' : 'btn-secondary'}>
-                    Read overview
+                    Read {project.displayName} overview
                   </Link>
                 </div>
               </div>

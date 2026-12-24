@@ -146,10 +146,9 @@ export function AboutPage() {
                 {COMPANY.founder} · Founder &amp; Principal Engineer
               </h2>
               <p className="text-[var(--secondary)] leading-relaxed max-w-[65ch]">
-                Every commercial, municipal and multi-location build is scoped, engineered and handed off with direct
-                founder accountability—no handoff to anonymous account tiers. When your organization needs a status
-                update, accessibility review or post-launch change, you speak directly with the engineer responsible for
-                the system.
+                {COMPANY.founder} is the starting point for a project conversation. Bring a service your customers
+                struggle to find or a process your staff needs to improve. The scope should identify who owns each
+                decision, how you will test the work and who will support the site after launch.
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-1 text-sm">
                 <DirectContact className="inline-link font-semibold" />

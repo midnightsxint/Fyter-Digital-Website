@@ -7,8 +7,8 @@ const scope = [
     'Design service guides, notices and meeting archives for towns, counties and public agencies. Reconcile pages, files and redirects against a department-approved inventory.',
   ],
   [
-    'Publishing and integrations',
-    'Model drafting, review and publication with department staff. Scope search, calendars, forms, GIS, payments and language access with the agency and its vendors.',
+    'Local publishing pilot',
+    'In a fictional town, separate staff accounts drafted, approved and published a notice. We tested a 12-record transfer and restored history and permissions locally. Agency integrations require separate testing.',
   ],
   [
     'Accessibility review',

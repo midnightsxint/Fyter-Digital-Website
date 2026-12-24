@@ -207,6 +207,16 @@ export function ProcurementPage() {
         <div className="container-fyter space-y-6">
           <FigureCaption figure="Review" label="Procurement evidence" />
           <h2 className="section-heading">What to request before award.</h2>
+          <div className="max-w-3xl space-y-3 leading-relaxed">
+            <h3 className="text-xl font-semibold">An exercise your evaluation team can repeat</h3>
+            <p>In a local test we imported 12 fictional records, preserved 12 old addresses and checked links.
+              We exported the records and their history with file checksums and compared a clean import with the original.
+              A separate backup restored the published notice, revisions, approvals and staff permissions.</p>
+            <p>Ask for a guided walkthrough. Have an author edit a notice, a reviewer return it for correction and a
+              publisher release the revision. For your own site, require an agency-controlled domain, a usable content
+              export and a restore test at the agreed scale. Hosting, monitoring and support terms remain project-specific.</p>
+            <Link to="/government#local-pilot" className="inline-link inline-block py-3 font-semibold">See the resident and staff screens</Link>
+          </div>
           <dl className="divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]">
             {[
               ['Working examples', 'Our public demonstrations use fictional records. They show how a proposed workflow could work. Request permission-cleared references separately if your solicitation requires them.'],

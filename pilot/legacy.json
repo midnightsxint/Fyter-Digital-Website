@@ -1,0 +1,136 @@
+[
+  {
+    "id": "street-work",
+    "type": "notice",
+    "dept": "works",
+    "title": "Cedar Street paving",
+    "body": "The north lane will close from 9 am to noon. Walkers can use the path along Alder Park. Crews will reopen the block after the surface cools.",
+    "date": "2027-01-14",
+    "related": "public-works",
+    "legacy": "/legacy/record-101",
+    "legacyId": "L-101"
+  },
+  {
+    "id": "garden",
+    "type": "event",
+    "dept": "parks",
+    "title": "Community garden workshop",
+    "body": "Join the planting workshop at 10 am at the accessible garden entrance. Tools and raised beds are available for the demonstration.",
+    "date": "2027-01-18",
+    "related": "parks-office",
+    "legacy": "/legacy/record-102",
+    "legacyId": "L-102"
+  },
+  {
+    "id": "council",
+    "type": "meeting",
+    "dept": "clerk",
+    "title": "Town council meeting",
+    "body": "The council meets at 6 pm in the step-free library hall. The agenda covers river trail repairs and the annual planting calendar.",
+    "date": "2027-01-21",
+    "related": "agenda",
+    "legacy": "/legacy/record-103",
+    "legacyId": "L-103"
+  },
+  {
+    "id": "agenda",
+    "type": "document",
+    "dept": "clerk",
+    "title": "Council agenda and access guide",
+    "body": "Welcome and public comment. Review the river trail proposal. Discuss the planting calendar. Close with questions from residents.",
+    "date": "2027-01-21",
+    "related": "council",
+    "legacy": "/legacy/record-104",
+    "legacyId": "L-104",
+    "file": "agenda.txt",
+    "text": "Welcome and public comment. Review the river trail proposal. Discuss the planting calendar. Close with questions from residents."
+  },
+  {
+    "id": "public-works",
+    "type": "department",
+    "dept": "works",
+    "title": "Public Works",
+    "body": "Find street maintenance updates and service schedules. The sample maintenance desk is open on weekdays from 8 am to 4 pm.",
+    "date": "2027-01-01",
+    "related": "street-work",
+    "legacy": "/legacy/record-105",
+    "legacyId": "L-105"
+  },
+  {
+    "id": "parks-office",
+    "type": "department",
+    "dept": "parks",
+    "title": "Parks and Recreation",
+    "body": "The parks office coordinates trails, planting days and recreation programs. Visit the sample activity desk on weekdays.",
+    "date": "2027-01-01",
+    "related": "garden",
+    "legacy": "/legacy/record-106",
+    "legacyId": "L-106"
+  },
+  {
+    "id": "clerk-office",
+    "type": "department",
+    "dept": "clerk",
+    "title": "Town Clerk",
+    "body": "The clerk maintains public records, council agendas and minutes. The document library offers a text alternative for each sample file.",
+    "date": "2027-01-01",
+    "related": "town-clerk",
+    "legacy": "/legacy/record-107",
+    "legacyId": "L-107"
+  },
+  {
+    "id": "town-clerk",
+    "type": "staff",
+    "dept": "clerk",
+    "title": "Avery Lin · Town clerk",
+    "body": "Fictional staff directory entry. Find Avery at the town hall records counter Monday through Thursday from 9 am to 3 pm.",
+    "date": "2027-01-01",
+    "related": "clerk-office",
+    "legacy": "/legacy/record-108",
+    "legacyId": "L-108"
+  },
+  {
+    "id": "trails",
+    "type": "page",
+    "dept": "parks",
+    "title": "River trail access",
+    "body": "Start at the library bridge for a level walking path beside the river. Rest areas and drinking water are available near the garden.",
+    "date": "2027-01-01",
+    "related": "garden",
+    "legacy": "/legacy/record-109",
+    "legacyId": "L-109"
+  },
+  {
+    "id": "snow",
+    "type": "page",
+    "dept": "works",
+    "title": "Winter street services",
+    "body": "Crews prioritize emergency access routes and school streets before neighborhood lanes. Keep sidewalks clear near crossings.",
+    "date": "2027-01-01",
+    "related": "public-works",
+    "legacy": "/legacy/record-110",
+    "legacyId": "L-110"
+  },
+  {
+    "id": "minutes",
+    "type": "meeting",
+    "dept": "clerk",
+    "title": "Council minutes · December",
+    "body": "Council approved the trail inspection schedule and set a January review. These fictional minutes are supplied for the training exercise.",
+    "date": "2026-12-17",
+    "related": "council",
+    "legacy": "/legacy/record-111",
+    "legacyId": "L-111"
+  },
+  {
+    "id": "water",
+    "type": "notice",
+    "dept": "works",
+    "title": "Water service update",
+    "body": "Routine line inspections are complete on Mill Road. Normal service has resumed. This is an archived training notice.",
+    "date": "2026-12-20",
+    "related": "public-works",
+    "legacy": "/legacy/record-112",
+    "legacyId": "L-112"
+  }
+]

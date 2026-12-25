@@ -30,7 +30,7 @@ export function ScreenReview({ project }: { project: ApprovedProject }) {
           </button>
         ))}
       </div>
-      <a className="screen-shot" href={'/work/' + name + '.webp'} aria-label={'Open full screenshot. ' + alt}>
+      <a className="screen-shot" href={'/work/' + name + '.webp'} aria-label={'Full size screenshot. ' + alt}>
         <img src={'/work/' + name + '.webp'} alt={alt} width="1220" height="780" />
         <span>
           <Maximize2 size={15} aria-hidden="true" /> Full size

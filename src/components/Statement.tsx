@@ -8,7 +8,7 @@ const scope = [
   ],
   [
     'Local publishing pilot',
-    'In a fictional town, separate staff accounts reviewed and published a sample agenda with an HTML alternative. Local tests transferred 2,400 records and restored history and permissions. Agency integrations require separate testing.',
+    'In fictional Alder Crossing, separate staff accounts reviewed and released a sample PDF with an HTML alternative. After reimport of 2,400 synthetic records, four table checksums matched. An encrypted local restore preserved permissions and history.',
   ],
   [
     'Accessibility review',
@@ -20,7 +20,7 @@ const scope = [
   ],
   [
     'Implementation and handoff',
-    'Prototype resident tasks, train authors and reviewers, and obtain agency acceptance before cutover. Document domain control, content export, third-party licenses and renewal terms.',
+    'Prototype resident tasks, train authors and reviewers, and obtain agency acceptance before cutover. Specify agency domain control, transferable files, staff access, support hours and exit terms.',
   ],
 ];
 export function Statement({ logo = COMPANY.logo.src as string }: { logo?: string }) {
@@ -35,7 +35,7 @@ export function Statement({ logo = COMPANY.logo.src as string }: { logo?: string
         {COMPANY.legalName} · {COMPANY.locationFull} · Nationwide by scope
       </p>
       <p>
-        Founder and project contact: {COMPANY.founder} ·{' '}
+        Founder and project contact · {COMPANY.founder} ·{' '}
         <a href={COMPANY.productionOrigin}>{new URL(COMPANY.productionOrigin).hostname}</a>
       </p>
       {scope.map(([title, detail]) => (

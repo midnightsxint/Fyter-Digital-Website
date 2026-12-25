@@ -32,7 +32,7 @@ assert.equal(routes.length, 29);
       await page.waitForTimeout(240);
       titles.add(await page.title());
       for (const href of await page
-        .locator('a[href],img[src],link[rel=icon]')
+        .locator('a[href],img[src],link[rel=icon],video source[src],video track[src]')
         .evaluateAll((ns) => ns.map((n) => n.href || n.src)))
         if (href.startsWith(base + '/')) urls.add(href.split('#')[0]);
 
@@ -48,22 +48,14 @@ assert.equal(routes.length, 29);
         .locator('img')
         .evaluateAll((ns) => ns.filter((n) => !n.naturalWidth).map((n) => n.src)))
         errors.push(img);
-      if (
-        [
-          '/',
-          '/commercial',
-          '/government',
-          '/enterprise',
-          '/work',
-          '/contact',
-          '/proposal',
-          '/audit',
-          '/government/procurement',
-        ].includes(path)
-      ) {
+      {
         for (const mode of ['obsidian', 'civic-paper']) {
           if (mode === 'civic-paper') {
-            await page.locator('footer').getByRole('button', { name: 'Paper', exact: true }).click();
+            if (path.startsWith('/demo/')) {
+              await page.evaluate(() => localStorage.setItem('fyter-theme-mode', 'civic-paper'));
+              await page.reload();
+              await page.waitForSelector('h1');
+            } else await page.locator('footer').getByRole('button', { name: 'Paper', exact: true }).click();
             await page.waitForSelector('html[data-theme=civic-paper]');
             await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
             if (path === '/') await page.screenshot({ path: out + '-paper.jpg', quality: 85 });
@@ -81,7 +73,11 @@ assert.equal(routes.length, 29);
             ]),
           );
         }
-        await page.locator('footer').getByRole('button', { name: 'Obsidian', exact: true }).click();
+        if (path.startsWith('/demo/')) {
+          await page.evaluate(() => localStorage.setItem('fyter-theme-mode', 'obsidian'));
+          await page.reload();
+          await page.waitForSelector('h1');
+        } else await page.locator('footer').getByRole('button', { name: 'Obsidian', exact: true }).click();
         await page.waitForSelector('html[data-theme=obsidian]');
         await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
       }

@@ -44,6 +44,7 @@ jobs:
           node scripts/check-restart.mjs
           npm run check:forms
           npm run check:ui
+          node scripts/check-flagship.cjs
           node scripts/check-municipal.cjs
           node scripts/check-pilot.mjs chromium firefox webkit
           node scripts/check-access.mjs

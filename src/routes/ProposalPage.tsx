@@ -1,7 +1,7 @@
 import { DirectContact } from '../components/DirectContact';
 import React, { useEffect, useMemo, useState } from 'react';
 import { DarkPageHero, SectionRule } from '../components/EditorialPrimitives';
-import { ErrorSummaryBox, FieldError, DeliveryBanner } from '../components/InquiryFeedback';
+import { DraftDetails, ErrorSummaryBox, FieldError, DeliveryBanner } from '../components/InquiryFeedback';
 import { SITE_MEDIA } from '../config/media';
 import { getCommercialTier } from '../config/pricing';
 import { findRoute } from '../config/routes';
@@ -43,7 +43,9 @@ export function ProposalPage() {
   const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
 
   const [division, setDivision] = useState<Division>(() => parseDivision(params.get('division')));
-  const [selectedService, setSelectedService] = useState<ServiceSlugOption>(() => parseService(params.get('service')));
+  const [selectedService, setSelectedService] = useState<ServiceSlugOption>(() =>
+    parseService(params.get('service')),
+  );
   const [selectedTier, setSelectedTier] = useState<string | undefined>(() =>
     parseDivision(params.get('division')) === 'government' ? undefined : parseTier(params.get('tier')),
   );
@@ -126,8 +128,11 @@ export function ProposalPage() {
         Contact: government.name,
         Email: government.email,
         Service: selectedService,
+        Scope: government.scope,
         'RFP reference': government.rfpReference || undefined,
-        Deadline: government.deadline ? `${government.deadline} ${government.deadlineTimezone}`.trim() : undefined,
+        Deadline: government.deadline
+          ? `${government.deadline} ${government.deadlineTimezone}`.trim()
+          : undefined,
       });
       return;
     }
@@ -208,22 +213,51 @@ export function ProposalPage() {
           <DeliveryBanner mode={delivery.deliveryMode} />
 
           {delivery.phase === 'accepted' ? (
-            <div tabIndex={-1} data-inquiry-outcome role="status" className="rounded-lg border-2 border-[var(--municipal-accent)] bg-[var(--paper)] p-6 md:p-8 space-y-4">
-              <h2 className="text-2xl font-bold text-[var(--text)]">{delivery.receipt?.capture === 'first-party' ? 'Your request is saved.' : 'Request accepted for processing.'}</h2>
-              <p>{delivery.receipt?.capture === 'first-party' ? 'FYTER stored your request for review. Staff notification and CRM delivery are unconfirmed. Keep your reference for follow-up.' : delivery.receipt?.crmSyncStatus === 'synced' ? 'Our intake relay reports that your request was recorded in the CRM.' : 'Delivery to our team is not yet confirmed. Keep this reference for follow-up.'}</p>
-              <p className="text-[var(--secondary)]">
-                Reference <span className="font-mono break-all text-[var(--text)]">{delivery.receipt?.requestId}</span>
+            <div
+              tabIndex={-1}
+              data-inquiry-outcome
+              role="status"
+              className="rounded-lg border-2 border-[var(--municipal-accent)] bg-[var(--paper)] p-6 md:p-8 space-y-4"
+            >
+              <h2 className="text-2xl font-bold text-[var(--text)]">
+                {delivery.receipt?.capture === 'first-party'
+                  ? 'Your request is saved.'
+                  : 'Request accepted for processing.'}
+              </h2>
+              <p>
+                {delivery.receipt?.capture === 'first-party'
+                  ? 'FYTER stored your request for review. Staff notification and CRM delivery are unconfirmed. Keep your reference for follow-up.'
+                  : delivery.receipt?.crmSyncStatus === 'synced'
+                    ? 'Our intake relay reports that your request was recorded in the CRM.'
+                    : 'Delivery to our team is not yet confirmed. Keep this reference for follow-up.'}
               </p>
-              <button type="button" className="btn-primary mr-3" onClick={()=>{delivery.resetAttempt(); window.location.reload()}}>Start a new request</button>
+              <p className="text-[var(--secondary)]">
+                Reference{' '}
+                <span className="font-mono break-all text-[var(--text)]">{delivery.receipt?.requestId}</span>
+              </p>
+              <button
+                type="button"
+                className="btn-primary mr-3"
+                onClick={() => {
+                  delivery.resetAttempt();
+                  window.location.reload();
+                }}
+              >
+                Start a new request
+              </button>
               <Link to="/" className="btn-secondary">
                 Return Home
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="rounded-lg border border-[var(--hairline)] bg-[var(--paper)] p-6 md:p-8 space-y-8">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="rounded-lg border border-[var(--hairline)] bg-[var(--paper)] p-6 md:p-8 space-y-8"
+            >
               <p className="text-sm text-[var(--secondary)]">
-                Required fields are marked <span className="font-semibold text-[var(--text)]">*</span>. All other fields
-                are optional. Do not include passwords, payment data or confidential records.
+                Required fields are marked <span className="font-semibold text-[var(--text)]">*</span>. All
+                other fields are optional. Do not include passwords, payment data or confidential records.
               </p>
 
               {/* Organization type selector */}
@@ -233,7 +267,11 @@ export function ProposalPage() {
                   {(
                     [
                       { value: 'commercial', label: 'Business', desc: 'Single business or regional service' },
-                      { value: 'government', label: 'Government', desc: 'Town, city, county or public agency' },
+                      {
+                        value: 'government',
+                        label: 'Government',
+                        desc: 'Town, city, county or public agency',
+                      },
                       { value: 'enterprise', label: 'Enterprise', desc: 'Multiple locations or branches' },
                     ] as const
                   ).map((opt) => {
@@ -302,14 +340,19 @@ export function ProposalPage() {
 
               {/* Shared requested service select */}
               <div>
-                <label htmlFor="field-service" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                <label
+                  htmlFor="field-service"
+                  className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                >
                   Requested service *
                 </label>
                 <select
                   id="field-service"
+                  aria-invalid={Boolean(delivery.errors.service)}
+                  aria-describedby={delivery.errors.service ? 'err-service' : undefined}
                   value={selectedService}
                   onChange={(e) => setSelectedService(e.target.value as ServiceSlugOption)}
-                  aria-invalid={Boolean(delivery.errors.service)}
+
                   className="form-control"
                 >
                   <option value="general-scope">Full website project / not sure yet</option>
@@ -326,31 +369,41 @@ export function ProposalPage() {
                 <div className="space-y-5">
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="field-organization" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-organization"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Municipality or organization *
                       </label>
                       <input
                         id="field-organization"
+                        aria-invalid={Boolean(delivery.errors.organization)}
+                        aria-describedby={delivery.errors.organization ? 'err-organization' : undefined}
                         type="text"
                         autoComplete="organization"
                         value={government.organization}
                         onChange={(e) => setGovernment((p) => ({ ...p, organization: e.target.value }))}
-                        aria-invalid={Boolean(delivery.errors.organization)}
+
                         className="form-control"
                       />
                       <FieldError id="err-organization" message={delivery.errors.organization} />
                     </div>
                     <div>
-                      <label htmlFor="field-name" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-name"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Contact name *
                       </label>
                       <input
                         id="field-name"
+                        aria-invalid={Boolean(delivery.errors.name)}
+                        aria-describedby={delivery.errors.name ? 'err-name' : undefined}
                         type="text"
                         autoComplete="name"
                         value={government.name}
                         onChange={(e) => setGovernment((p) => ({ ...p, name: e.target.value }))}
-                        aria-invalid={Boolean(delivery.errors.name)}
+
                         className="form-control"
                       />
                       <FieldError id="err-name" message={delivery.errors.name} />
@@ -359,44 +412,60 @@ export function ProposalPage() {
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="field-email" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-email"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Official email *
                       </label>
                       <input
                         id="field-email"
+                        aria-invalid={Boolean(delivery.errors.email)}
+                        aria-describedby={delivery.errors.email ? 'err-email' : undefined}
                         type="email"
                         autoComplete="email"
                         value={government.email}
                         onChange={(e) => setGovernment((p) => ({ ...p, email: e.target.value }))}
-                        aria-invalid={Boolean(delivery.errors.email)}
+
                         className="form-control"
                       />
                       <FieldError id="err-email" message={delivery.errors.email} />
                     </div>
                     <div>
-                      <label htmlFor="field-department" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-department"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Department (optional)
                       </label>
                       <input
                         id="field-department"
+                        aria-invalid={Boolean(delivery.errors.department)}
+                        aria-describedby={delivery.errors.department ? 'err-department' : undefined}
                         type="text"
                         value={government.department}
                         onChange={(e) => setGovernment((p) => ({ ...p, department: e.target.value }))}
                         className="form-control"
                       />
+                      <FieldError id="err-department" message={delivery.errors.department} />
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="field-scope" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                    <label
+                      htmlFor="field-scope"
+                      className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                    >
                       Project scope *
                     </label>
                     <textarea
                       id="field-scope"
+                      aria-invalid={Boolean(delivery.errors.scope)}
+                      aria-describedby={delivery.errors.scope ? 'err-scope' : undefined}
                       rows={4}
                       value={government.scope}
                       onChange={(e) => setGovernment((p) => ({ ...p, scope: e.target.value }))}
-                      aria-invalid={Boolean(delivery.errors.scope)}
+
                       placeholder="Describe resident tasks, content migration needs, editing roles or public notice goals."
                       className="form-control"
                     />
@@ -405,29 +474,40 @@ export function ProposalPage() {
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="field-position" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-position"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Position / title (optional)
                       </label>
                       <input
                         id="field-position"
+                        aria-invalid={Boolean(delivery.errors.position)}
+                        aria-describedby={delivery.errors.position ? 'err-position' : undefined}
                         type="text"
                         autoComplete="organization-title"
                         value={government.position}
                         onChange={(e) => setGovernment((p) => ({ ...p, position: e.target.value }))}
                         className="form-control"
                       />
+                      <FieldError id="err-position" message={delivery.errors.position} />
                     </div>
                     <div>
-                      <label htmlFor="field-currentSite" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-currentSite"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Current public website (optional)
                       </label>
                       <input
                         id="field-currentSite"
+                        aria-invalid={Boolean(delivery.errors.currentSite)}
+                        aria-describedby={delivery.errors.currentSite ? 'err-currentSite' : undefined}
                         type="url"
                         placeholder="https://example.org"
                         value={government.currentSite}
                         onChange={(e) => setGovernment((p) => ({ ...p, currentSite: e.target.value }))}
-                        aria-invalid={Boolean(delivery.errors.currentSite)}
+
                         className="form-control"
                       />
                       <FieldError id="err-currentSite" message={delivery.errors.currentSite} />
@@ -436,28 +516,39 @@ export function ProposalPage() {
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="field-rfpReference" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-rfpReference"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         RFP / solicitation reference (optional)
                       </label>
                       <input
                         id="field-rfpReference"
+                        aria-invalid={Boolean(delivery.errors.rfpReference)}
+                        aria-describedby={delivery.errors.rfpReference ? 'err-rfpReference' : undefined}
                         type="text"
                         value={government.rfpReference}
                         onChange={(e) => setGovernment((p) => ({ ...p, rfpReference: e.target.value }))}
                         className="form-control"
                       />
+                      <FieldError id="err-rfpReference" message={delivery.errors.rfpReference} />
                     </div>
                     <div>
-                      <label htmlFor="field-solicitationUrl" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-solicitationUrl"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Public solicitation URL (optional)
                       </label>
                       <input
                         id="field-solicitationUrl"
+                        aria-invalid={Boolean(delivery.errors.solicitationUrl)}
+                        aria-describedby={delivery.errors.solicitationUrl ? 'err-solicitationUrl' : undefined}
                         type="url"
                         placeholder="https://example.org/bid"
                         value={government.solicitationUrl}
                         onChange={(e) => setGovernment((p) => ({ ...p, solicitationUrl: e.target.value }))}
-                        aria-invalid={Boolean(delivery.errors.solicitationUrl)}
+
                         className="form-control"
                       />
                       <FieldError id="err-solicitationUrl" message={delivery.errors.solicitationUrl} />
@@ -466,76 +557,105 @@ export function ProposalPage() {
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="field-deadline" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-deadline"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Submission deadline date (optional)
                       </label>
                       <input
                         id="field-deadline"
+                        aria-invalid={Boolean(delivery.errors.deadline)}
+                        aria-describedby={delivery.errors.deadline ? 'err-deadline' : undefined}
                         type="date"
                         value={government.deadline}
                         onChange={(e) => setGovernment((p) => ({ ...p, deadline: e.target.value }))}
-                        aria-invalid={Boolean(delivery.errors.deadline)}
+
                         className="form-control"
                       />
                       <FieldError id="err-deadline" message={delivery.errors.deadline} />
                     </div>
                     <div>
-                      <label htmlFor="field-deadlineTimezone" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-deadlineTimezone"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Deadline time zone (optional)
                       </label>
                       <input
                         id="field-deadlineTimezone"
+                        aria-invalid={Boolean(delivery.errors.deadlineTimezone)}
+                        aria-describedby={
+                          delivery.errors.deadlineTimezone ? 'err-deadlineTimezone' : undefined
+                        }
                         type="text"
                         placeholder="e.g., ET (Eastern Time)"
                         value={government.deadlineTimezone}
                         onChange={(e) => setGovernment((p) => ({ ...p, deadlineTimezone: e.target.value }))}
                         className="form-control"
                       />
+                      <FieldError id="err-deadlineTimezone" message={delivery.errors.deadlineTimezone} />
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="field-additionalInfo" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                    <label
+                      htmlFor="field-additionalInfo"
+                      className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                    >
                       Additional public solicitation details (optional)
                     </label>
                     <textarea
                       id="field-additionalInfo"
+                      aria-invalid={Boolean(delivery.errors.additionalInfo)}
+                      aria-describedby={delivery.errors.additionalInfo ? 'err-additionalInfo' : undefined}
                       rows={3}
                       value={government.additionalInfo}
                       onChange={(e) => setGovernment((p) => ({ ...p, additionalInfo: e.target.value }))}
                       className="form-control"
                     />
+                    <FieldError id="err-additionalInfo" message={delivery.errors.additionalInfo} />
                   </div>
                 </div>
               ) : (
                 <div className="space-y-5">
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="field-name" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-name"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Full name *
                       </label>
                       <input
                         id="field-name"
+                        aria-invalid={Boolean(delivery.errors.name)}
+                        aria-describedby={delivery.errors.name ? 'err-name' : undefined}
                         type="text"
                         autoComplete="name"
                         value={commercial.name}
                         onChange={(e) => setCommercial((p) => ({ ...p, name: e.target.value }))}
-                        aria-invalid={Boolean(delivery.errors.name)}
+
                         className="form-control"
                       />
                       <FieldError id="err-name" message={delivery.errors.name} />
                     </div>
                     <div>
-                      <label htmlFor="field-business" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-business"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         {division === 'enterprise' ? 'Organization name *' : 'Business name *'}
                       </label>
                       <input
                         id="field-business"
+                        aria-invalid={Boolean(delivery.errors.business)}
+                        aria-describedby={delivery.errors.business ? 'err-business' : undefined}
                         type="text"
                         autoComplete="organization"
                         value={commercial.business}
                         onChange={(e) => setCommercial((p) => ({ ...p, business: e.target.value }))}
-                        aria-invalid={Boolean(delivery.errors.business)}
+
                         className="form-control"
                       />
                       <FieldError id="err-business" message={delivery.errors.business} />
@@ -544,31 +664,41 @@ export function ProposalPage() {
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="field-email" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-email"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Email address *
                       </label>
                       <input
                         id="field-email"
+                        aria-invalid={Boolean(delivery.errors.email)}
+                        aria-describedby={delivery.errors.email ? 'err-email' : undefined}
                         type="email"
                         autoComplete="email"
                         value={commercial.email}
                         onChange={(e) => setCommercial((p) => ({ ...p, email: e.target.value }))}
-                        aria-invalid={Boolean(delivery.errors.email)}
+
                         className="form-control"
                       />
                       <FieldError id="err-email" message={delivery.errors.email} />
                     </div>
                     <div>
-                      <label htmlFor="field-phone" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-phone"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Telephone (optional)
                       </label>
                       <input
                         id="field-phone"
+                        aria-invalid={Boolean(delivery.errors.phone)}
+                        aria-describedby={delivery.errors.phone ? 'err-phone' : undefined}
                         type="tel"
                         autoComplete="tel"
                         value={commercial.phone}
                         onChange={(e) => setCommercial((p) => ({ ...p, phone: e.target.value }))}
-                        aria-invalid={Boolean(delivery.errors.phone)}
+
                         className="form-control"
                       />
                       <FieldError id="err-phone" message={delivery.errors.phone} />
@@ -576,15 +706,20 @@ export function ProposalPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="field-objectives" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                    <label
+                      htmlFor="field-objectives"
+                      className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                    >
                       Project objectives *
                     </label>
                     <textarea
                       id="field-objectives"
+                      aria-invalid={Boolean(delivery.errors.objectives)}
+                      aria-describedby={delivery.errors.objectives ? 'err-objectives' : undefined}
                       rows={4}
                       value={commercial.objectives}
                       onChange={(e) => setCommercial((p) => ({ ...p, objectives: e.target.value }))}
-                      aria-invalid={Boolean(delivery.errors.objectives)}
+
                       placeholder="What should visitors be able to do on the site, and what breaks down today?"
                       className="form-control"
                     />
@@ -593,131 +728,181 @@ export function ProposalPage() {
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="field-currentSite" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-currentSite"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Current website (optional)
                       </label>
                       <input
                         id="field-currentSite"
+                        aria-invalid={Boolean(delivery.errors.currentSite)}
+                        aria-describedby={delivery.errors.currentSite ? 'err-currentSite' : undefined}
                         type="url"
                         placeholder="https://example.com"
                         value={commercial.currentSite}
                         onChange={(e) => setCommercial((p) => ({ ...p, currentSite: e.target.value }))}
-                        aria-invalid={Boolean(delivery.errors.currentSite)}
+
                         className="form-control"
                       />
                       <FieldError id="err-currentSite" message={delivery.errors.currentSite} />
                     </div>
                     <div>
-                      <label htmlFor="field-industry" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-industry"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Industry (optional)
                       </label>
                       <input
                         id="field-industry"
+                        aria-invalid={Boolean(delivery.errors.industry)}
+                        aria-describedby={delivery.errors.industry ? 'err-industry' : undefined}
                         type="text"
                         value={commercial.industry}
                         onChange={(e) => setCommercial((p) => ({ ...p, industry: e.target.value }))}
                         className="form-control"
                       />
+                      <FieldError id="err-industry" message={delivery.errors.industry} />
                     </div>
                   </div>
 
                   {division === 'enterprise' && (
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="field-locationCount" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        <label
+                          htmlFor="field-locationCount"
+                          className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                        >
                           Number of locations (optional)
                         </label>
                         <input
                           id="field-locationCount"
+                          aria-invalid={Boolean(delivery.errors.locationCount)}
+                          aria-describedby={delivery.errors.locationCount ? 'err-locationCount' : undefined}
                           type="text"
                           value={commercial.locationCount}
                           onChange={(e) => setCommercial((p) => ({ ...p, locationCount: e.target.value }))}
                           className="form-control"
                         />
+                        <FieldError id="err-locationCount" message={delivery.errors.locationCount} />
                       </div>
                       <div>
-                        <label htmlFor="field-existingSystems" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                        <label
+                          htmlFor="field-existingSystems"
+                          className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                        >
                           Existing systems (optional)
                         </label>
                         <input
                           id="field-existingSystems"
+                          aria-invalid={Boolean(delivery.errors.existingSystems)}
+                          aria-describedby={
+                            delivery.errors.existingSystems ? 'err-existingSystems' : undefined
+                          }
                           type="text"
                           placeholder="CRM, booking, POS or listings tools"
                           value={commercial.existingSystems}
                           onChange={(e) => setCommercial((p) => ({ ...p, existingSystems: e.target.value }))}
                           className="form-control"
                         />
+                        <FieldError id="err-existingSystems" message={delivery.errors.existingSystems} />
                       </div>
                     </div>
                   )}
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="field-budget" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-budget"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Optional budget range
                       </label>
                       <input
                         id="field-budget"
+                        aria-invalid={Boolean(delivery.errors.budget)}
+                        aria-describedby={delivery.errors.budget ? 'err-budget' : undefined}
                         type="text"
                         value={commercial.budget}
                         onChange={(e) => setCommercial((p) => ({ ...p, budget: e.target.value }))}
                         className="form-control"
                       />
+                      <FieldError id="err-budget" message={delivery.errors.budget} />
                     </div>
                     <div>
-                      <label htmlFor="field-timeline" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                      <label
+                        htmlFor="field-timeline"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
                         Preferred timeline (optional)
                       </label>
                       <input
                         id="field-timeline"
+                        aria-invalid={Boolean(delivery.errors.timeline)}
+                        aria-describedby={delivery.errors.timeline ? 'err-timeline' : undefined}
                         type="text"
                         value={commercial.timeline}
                         onChange={(e) => setCommercial((p) => ({ ...p, timeline: e.target.value }))}
                         className="form-control"
                       />
+                      <FieldError id="err-timeline" message={delivery.errors.timeline} />
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="field-notes" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                    <label
+                      htmlFor="field-notes"
+                      className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                    >
                       Additional notes (optional)
                     </label>
                     <textarea
                       id="field-notes"
+                      aria-invalid={Boolean(delivery.errors.notes)}
+                      aria-describedby={delivery.errors.notes ? 'err-notes' : undefined}
                       rows={3}
                       value={commercial.notes}
                       onChange={(e) => setCommercial((p) => ({ ...p, notes: e.target.value }))}
                       className="form-control"
                     />
+                    <FieldError id="err-notes" message={delivery.errors.notes} />
                   </div>
                 </div>
               )}
 
               {delivery.phase === 'draft_reviewed' && delivery.draftSummary && (
-                <div tabIndex={-1} data-inquiry-outcome role="status" className="rounded-md border border-[var(--control-border)] bg-[var(--wash)] p-4 space-y-2">
-                  <p className="text-sm font-bold text-[var(--text)]">Local draft summary (nothing was sent)</p>
-                  <dl className="text-sm space-y-1">
-                    {Object.entries(delivery.draftSummary).map(([k, v]) =>
-                      v ? (
-                        <div key={k} className="flex flex-wrap gap-2">
-                          <dt className="text-[var(--secondary)] font-medium">{k}:</dt>
-                          <dd className="text-[var(--text)]">{v}</dd>
-                        </div>
-                      ) : null,
-                    )}
-                  </dl>
+                <div
+                  tabIndex={-1}
+                  data-inquiry-outcome
+                  role="status"
+                  className="rounded-md border border-[var(--control-border)] bg-[var(--wash)] p-4 space-y-2"
+                >
+                  <p className="text-sm font-bold text-[var(--text)]">
+                    Local draft summary (nothing was sent)
+                  </p>
+                  <DraftDetails fields={delivery.draftSummary} />
                   <p className="text-sm text-[var(--secondary)] pt-1">
                     To start your request now, contact us at{' '}
-                    <DirectContact className="inline-link font-semibold" />
-                    .
+                    <DirectContact className="inline-link font-semibold" />.
                   </p>
                 </div>
               )}
 
               {delivery.statusMessage && delivery.phase !== 'draft_reviewed' && (
-                <p tabIndex={-1} data-inquiry-outcome role="status" aria-live="polite" className="text-sm font-semibold text-[var(--text)]">
+                <p
+                  tabIndex={-1}
+                  data-inquiry-outcome
+                  role="status"
+                  aria-live="polite"
+                  className="text-sm font-semibold text-[var(--text)]"
+                >
                   {delivery.statusMessage}
-                  {delivery.phase !== 'sending' && <span className="block mt-2"><DirectContact /></span>}
+                  {delivery.phase !== 'sending' && (
+                    <span className="block mt-2">
+                      <DirectContact />
+                    </span>
+                  )}
                 </p>
               )}
 
@@ -736,7 +921,11 @@ export function ProposalPage() {
                     </button>
                   ) : (
                     <>
-                      <button type="submit" className="btn-secondary" disabled={delivery.deliveryMode === 'checking'}>
+                      <button
+                        type="submit"
+                        className="btn-secondary"
+                        disabled={delivery.deliveryMode === 'checking'}
+                      >
                         Review draft locally
                       </button>
                       <DirectContact className="btn-primary" />

@@ -17,7 +17,7 @@ export function GovernmentPage() {
         description="Bring services, meeting records and notices within reach of residents. Give department staff a clear path from first draft to public record."
         media={SITE_MEDIA.municipalCivic}
         maxWidthClass="max-w-4xl"
-        footnote={<a href="#local-pilot" className="inline-link-dark inline-flex py-3 text-sm font-semibold">See the pilot and migration results</a>}
+        footnote={<div className="flex flex-wrap gap-x-6"><Link className="inline-link-dark font-semibold" to="/government/procurement#evidence">Watch a staff handoff · 61 sec</Link><a href="#local-pilot" className="inline-link-dark inline-flex py-3 text-sm font-semibold">See the pilot screens</a></div>}
         actions={
           <>
             <Link to="/demo/municipal" className="btn-on-dark">
@@ -32,6 +32,47 @@ export function GovernmentPage() {
           </>
         }
       />
+
+      <SectionRule id="local-pilot" className="bg-[var(--paper)] text-[var(--text)]">
+        <div className="container-fyter space-y-7">
+          <FigureCaption figure="Pilot" label="Alder Crossing · fictional municipality" />
+          <h2 className="section-heading">Who can change a public notice?</h2>
+          <p className="prose-measure leading-relaxed">
+            In a separate local pilot, a Public Works author changed a street closure notice. Residents could still
+            find the original while a reviewer checked the update. A publisher released the new version.
+            Restoring an earlier revision created a private draft and left the public notice in place.
+          </p>
+          <div className="grid gap-8 md:grid-cols-2">
+            {[
+              ['/alder-resident.jpg', 'Resident portal', 'Search published records by keyword and collection. Open the council agenda in HTML or download the plain text file.'],
+              ['/alder-workspace.jpg', 'Staff workspace', 'A department author can see the revised notice awaiting review. Server permissions keep approval and publication with separate accounts.'],
+            ].map(([src, title, caption]) => (
+              <figure key={src} className="space-y-4">
+                <a href={src} className="block">
+                  <img src={src} alt={`Open the full ${title.toLowerCase()} screenshot from the local pilot`}
+                    width="1440" height="900" loading="lazy" className="rounded-lg h-auto w-full border border-[var(--hairline)]" />
+                </a>
+                <figcaption><strong>{title}. </strong>{caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="grid gap-5 border-y border-[var(--hairline)] py-7 sm:grid-cols-3">
+            {[
+              ['2,400', 'Fictional records imported in the larger of two local tests.'],
+              ['600', 'Document records, including repeated samples of a controlled PDF.'],
+              ['4 of 4', 'Exported data tables matched after a clean reimport.'],
+            ].map(([value, label]) => (
+              <div key={value} className="space-y-2">
+                <strong className="block text-4xl tracking-tight">{value}</strong>
+                <p className="max-w-[32ch] text-[var(--secondary)]">{label}</p>
+              </div>
+            ))}
+          </div>
+          <p className="prose-measure leading-relaxed">The interactive demonstration on this site uses temporary browser data.
+            The screenshots show a separate engineering exercise with persistent records. No municipal deployment or client outcome is claimed.</p>
+          <Link to="/government/procurement#evidence" className="inline-link inline-flex py-3 font-semibold">Review the migration and recovery evidence</Link>
+        </div>
+      </SectionRule>
 
       <DarkSectionRule id="agency-fit" className="bg-[var(--ink)]">
         <div className="container-fyter grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -109,47 +150,6 @@ export function GovernmentPage() {
               <Link className="inline-link block py-2 font-semibold" to="/demo/municipal?view=publishing">Try the staff publishing desk</Link>
             </article>
           </div>
-        </div>
-      </SectionRule>
-
-      <SectionRule id="local-pilot" className="bg-[var(--paper)] text-[var(--text)]">
-        <div className="container-fyter space-y-7">
-          <FigureCaption figure="Pilot" label="Alder Crossing · fictional municipality" />
-          <h2 className="section-heading">Who can change a public notice?</h2>
-          <p className="prose-measure leading-relaxed">
-            In a separate local pilot, a Public Works author changed a street closure notice. Residents could still
-            find the original while a reviewer checked the update. A publisher released the new version.
-            Restoring an earlier revision created a private draft and left the public notice in place.
-          </p>
-          <div className="grid gap-8 md:grid-cols-2">
-            {[
-              ['/alder-resident.jpg', 'Resident portal', 'Search published records by keyword and collection. Open the council agenda in HTML or download the plain text file.'],
-              ['/alder-workspace.jpg', 'Staff workspace', 'A department author can see the revised notice awaiting review. Server permissions keep approval and publication with separate accounts.'],
-            ].map(([src, title, caption]) => (
-              <figure key={src} className="space-y-4">
-                <a href={src} className="block">
-                  <img src={src} alt={`Open the full ${title.toLowerCase()} screenshot from the local pilot`}
-                    width="1440" height="900" loading="lazy" className="rounded-lg h-auto w-full border border-[var(--hairline)]" />
-                </a>
-                <figcaption><strong>{title}. </strong>{caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-          <div className="grid gap-5 border-y border-[var(--hairline)] py-7 sm:grid-cols-3">
-            {[
-              ['2,400', 'Fictional records imported in the larger of two local tests.'],
-              ['600', 'Document records, including repeated samples of a controlled PDF.'],
-              ['4 of 4', 'Exported data tables matched after a clean reimport.'],
-            ].map(([value, label]) => (
-              <div key={value} className="space-y-2">
-                <strong className="block text-4xl tracking-tight">{value}</strong>
-                <p className="max-w-[32ch] text-[var(--secondary)]">{label}</p>
-              </div>
-            ))}
-          </div>
-          <p className="prose-measure leading-relaxed">The interactive demonstration on this site uses temporary browser data.
-            The screenshots show a separate engineering exercise with persistent records. No municipal deployment or client outcome is claimed.</p>
-          <Link to="/government/procurement#evidence" className="inline-link inline-flex py-3 font-semibold">Review the migration and recovery evidence</Link>
         </div>
       </SectionRule>
 

@@ -67,6 +67,9 @@ try {
       business: 'Test Business',
       message: 'Example message for testing',
       scope: 'Review sample project scope',
+      rfpReference: 'SYNTHETIC-10',
+      deadline: '2027-05-01',
+      deadlineTimezone: 'America/New_York',
       objectives: 'Review project objectives',
       publicUrl: 'https://example.org',
     })) {
@@ -82,6 +85,11 @@ try {
     assert.equal(emitted.length, count + 1);
     const row = emitted.at(-1)!;
     assert.equal(row.routingTarget, expected);
+    if (path === '/proposal?division=government') {
+      const packet = JSON.stringify(row);
+      for (const field of ['SYNTHETIC-10', '2027-05-01', 'America/New_York'])
+        assert.ok(packet.includes(field));
+    }
     assert.equal(row.campaignCode, 'work');
     assert.equal(row.sourceRoute, path.split('?')[0]);
     assert.equal(row.crmMappingHint.marketingOptIn, false);

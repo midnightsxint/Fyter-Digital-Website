@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -133,6 +133,48 @@ try {
   assert.ok(output.includes('OUTBOUND ' + receipt.requestId));
   console.log(
     'Express, SQLite restart, verified resolution, backup, monitor and replay passed. Exactly one synthetic outbound dispatch.',
+  );
+  // Exercise the same built server and CLI without a configured destination.
+  delete env.FYTER_INTAKE_HOST;
+  delete env.FYTER_INTAKE_ENDPOINT_URL;
+  Object.assign(env, {
+    FYTER_INTAKE_MODE: 'first-party',
+    FYTER_OPERATORS_APPROVED: 'true',
+    FYTER_LEDGER_PATH: join(dir, 'private.sqlite'),
+    FYTER_EXPORT_PATH: join(dir, 'private.json'),
+  });
+  operate(['init']);
+  const dispatchCount = output.split('OUTBOUND ').length;
+  await start();
+  const stored = await post();
+  assert.equal(stored.status, 201);
+  const saved = await stored.json();
+  assert.equal(saved.capture, 'first-party');
+  assert.equal(saved.crmSyncStatus, 'unconfirmed');
+  await stop();
+  await start();
+  const duplicate = await post();
+  assert.equal(duplicate.status, 200);
+  assert.deepEqual(await duplicate.json(), saved);
+  for (const url of [
+    base,
+    base + '/' + saved.requestId,
+    base + '/export',
+    base.replace('/api/inquiries', '/private.sqlite'),
+  ]) {
+    const res = await fetch(url);
+    assert.ok([404, 405].includes(res.status));
+    assert.doesNotMatch(await res.text(), /test@example.org|Synthetic Test/);
+  }
+  await stop();
+  operate(['export', saved.requestId, '--approved']);
+  const data = JSON.parse(readFileSync(env.FYTER_EXPORT_PATH, 'utf8'));
+  assert.equal(data.routingTarget, 'audit-fixture');
+  assert.equal(data.requestId, saved.requestId);
+  assert.equal(output.split('OUTBOUND ').length, dispatchCount);
+  assert.doesNotMatch(output, /test@example.org|Synthetic Test/);
+  console.log(
+    'First-party HTTP restart, stable receipt, protected retrieval, isolated export and zero outbound dispatches passed.',
   );
 } finally {
   await stop();

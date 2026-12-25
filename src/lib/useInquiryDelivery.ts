@@ -54,21 +54,35 @@ export function useInquiryDelivery() {
   useEffect(() => {
     const saved = history.state?.fyterReceipt;
     if (saved?.path === location.pathname + location.search && /^fyter_[a-f0-9-]{36}$/.test(saved.id)) {
-      setReceipt({ status:'accepted', requestId:saved.id, crmSyncStatus:'unconfirmed',
-        ...(saved.local === true ? {capture:'first-party' as const} : {}) });
+      setReceipt({
+        status: 'accepted',
+        requestId: saved.id,
+        crmSyncStatus: 'unconfirmed',
+        ...(saved.local === true ? { capture: 'first-party' as const } : {}),
+      });
       setPhase('accepted');
     }
   }, []);
   useEffect(() => {
-    if (phase === 'accepted' || phase === 'draft_reviewed' || phase === 'timeout' || phase === 'rate_limited' || phase === 'unavailable') {
+    if (
+      phase === 'accepted' ||
+      phase === 'draft_reviewed' ||
+      phase === 'timeout' ||
+      phase === 'rate_limited' ||
+      phase === 'unavailable'
+    ) {
       const el = document.querySelector<HTMLElement>('[data-inquiry-outcome]');
-      el?.focus({preventScroll:true});
-      el?.scrollIntoView({block:'center'});
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ block: 'center' });
     }
-  },[phase]);
+  }, [phase, draftSummary]);
 
   const resetAttempt = () => {
-    try { history.replaceState({...history.state,fyterAttempt:null,fyterReceipt:null},'') } catch { /* private context */ }
+    try {
+      history.replaceState({ ...history.state, fyterAttempt: null, fyterReceipt: null }, '');
+    } catch {
+      /* private context */
+    }
     attemptIdRef.current = buildClientRequestId();
     setPhase('idle');
     setErrors({});
@@ -151,9 +165,18 @@ export function useInquiryDelivery() {
           accepted = true;
           try {
             if (history.state?.fyterAttempt?.id === payload.idempotencyKey)
-              history.replaceState({ ...history.state, fyterAttempt: null, fyterReceipt:{
-                path:location.pathname+location.search,id:data.requestId,local:data.capture==='first-party'
-              } }, '');
+              history.replaceState(
+                {
+                  ...history.state,
+                  fyterAttempt: null,
+                  fyterReceipt: {
+                    path: location.pathname + location.search,
+                    id: data.requestId,
+                    local: data.capture === 'first-party',
+                  },
+                },
+                '',
+              );
           } catch {
             /* Do not turn an accepted request into an error. */
           }

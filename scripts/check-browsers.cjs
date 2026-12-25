@@ -16,6 +16,13 @@ async function run(name, engine) {
       await page.waitForSelector('html[data-theme]');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path);
     };
+    for (const slug of ['municipal-services', 'service-estimate', 'one-house', 'fyter-digital']) {
+      await goto('/work/' + slug);
+      const alt = await page.locator('.screen-shot img').getAttribute('alt');
+      await page.locator('.screen-rail button').last().click();
+      await page.waitForFunction((alt) => document.querySelector('.screen-shot img')?.alt !== alt, alt);
+      await page.locator('.screen-shot img').evaluate((i) => i.decode());
+    }
     await goto('/');
     const menu = page.getByRole('button', { name: 'Open navigation menu' });
     await menu.click();

@@ -3,7 +3,7 @@ import React from 'react';
 
 export type DeliveryMode = 'checking' | 'configured' | 'unavailable';
 
-export function DeliveryBanner({mode}: {mode:DeliveryMode}) {
+export function DeliveryBanner({ mode }: { mode: DeliveryMode }) {
   const notices = {
     checking: 'Checking online delivery…',
     configured: 'Online requests are available.',
@@ -11,7 +11,9 @@ export function DeliveryBanner({mode}: {mode:DeliveryMode}) {
   };
   return (
     <div className="mb-8 rounded-lg border border-[var(--hairline)] bg-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-      <p role="status" className="font-semibold text-[var(--text)]">{notices[mode]}</p>
+      <p role="status" className="font-semibold text-[var(--text)]">
+        {notices[mode]}
+      </p>
       <DirectContact className="inline-link text-sm font-semibold" />
     </div>
   );
@@ -41,13 +43,31 @@ export function ErrorSummaryBox({
       <ul className="list-disc pl-5 space-y-1 text-sm">
         {entries.map(([field, message]) => (
           <li key={field}>
-            <a href={`#field-${field}`} className="text-[#912018] underline underline-offset-2">
+            <a
+              href={`#field-${field}`}
+              className="inline-flex items-center min-h-[40px] text-[#912018] underline underline-offset-2"
+            >
               {message}
             </a>
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+export function DraftDetails({ fields }: { fields: Record<string, string | undefined> }) {
+  return (
+    <dl className="text-sm space-y-2">
+      {Object.entries(fields).map(([label, value]) =>
+        value ? (
+          <div key={label} className="flex flex-wrap gap-x-3">
+            <dt className="text-[var(--secondary)] font-medium">{label}</dt>
+            <dd className="text-[var(--text)] [overflow-wrap:anywhere] whitespace-pre-wrap">{value}</dd>
+          </div>
+        ) : null,
+      )}
+    </dl>
   );
 }
 

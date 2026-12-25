@@ -4,6 +4,10 @@
 
 No named CRM is required. The partner CRM is a candidate. FYTER has no verified partner endpoint, credentials, data processing agreement or live delivery evidence. HighLevel remains an [optional mapper](OPTIONAL_HIGHLEVEL.md) only. Its names and historical scope do not constrain other implementations.
 
+## Independent intake
+
+The [Phase VI runbook](PHASE_VI.md#activation) covers first-party capture, private access and alerts. Use the receiver checklist only for a selected relay or webhook. First-party mode requires no receiver credentials.
+
 ## Receiver checklist
 
 1. Obtain a versioned sandbox agreement, authorized location and data boundaries, queue aliases, owner and backup IDs, contact matching, read-back method, deletion timetable, supplier list, support escalation and controlled mail recipients. Keep production and sandbox identities, subdomains, signing keys, data, ledgers and campaigns separate.

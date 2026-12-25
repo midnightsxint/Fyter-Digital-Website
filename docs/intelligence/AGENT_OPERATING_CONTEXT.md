@@ -30,3 +30,7 @@ The optional fields evidenceScope, evidenceDate (UTC calendar date) and artifact
 ## Phase V operating boundary
 
 Alder Crossing now rehearses restricted training PDF release, configured synthetic service requests, account recovery, larger transfers and isolated restores. General upload scanning, production federation, real integrations, human workload and independent acceptance remain open. A proposed supported CMS has no production authorization. Only synthetic verification tasks may be proposed here. Retain fyter.handoff/1 and send an opaque task ID, current revision, evidence scope and next action. Resolve competing revisions with the named human reviewer. Never send workbook rows, proposal material, operator logs, credentials or resident data.
+
+## Phase VI operating boundary
+
+The website supports local-only durable intake or a separately authorized relay. Treat a stored reference, staff alert, confirmed delivery and CRM read-back as separate facts. Use synthetic fixtures only for interoperability. Never attach a ledger, operator export or notification credentials to this package. Four public studies describe an original commercial example, a fictional town, an enterprise concept and the internal website. They confer no customer, award or staffing evidence. Keep the existing human gates for pricing, publishing, communications and submissions.

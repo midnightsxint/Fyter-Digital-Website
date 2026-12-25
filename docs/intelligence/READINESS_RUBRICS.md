@@ -1,25 +1,25 @@
-# Phase V · independent readiness assessments
+# Phase VI · independent readiness assessments
 
 December 25, 2026 UTC. Internal engineering judgments only. [Phase III](scores-phase3.json) and [Phase IV](scores-phase4.json) fix criteria, maxima and targets. Computed totals in [scores.json](scores.json) reconcile to [evidence](EVIDENCE_REGISTER.md). No outside auditor, production validation or award prediction is implied.
 
 Planned means a design. Implemented means code or material exists. Demonstrated requires an observed exercise. Tested requires repeatable checks in the specified environment. Independently verified requires a separate reviewer. Production verified requires observed results on an authorized live system. Hosted CI uses synthetic data.
 
-Each new exercised control below receives at most one additional point per criterion. Procurement gains technical and implementation proof, delivery gains platform, migration, recovery and test evidence, and operations gains procurement and cost controls. No added points for legal, staffing, identity federation, CRM delivery, production or manual acceptance claims.
+[Phase V checkpoint](scores-phase5.json) preserves the preceding assessment. Phase VI applies the original weights with no point-gain cap. B denotes business approval, C independent human acceptance and D live operational evidence. No points are withheld for a future partner connection or a known fixable defect. Other divisions retain their Phase V values.
 
-## A · Corporate website · 82 → 82/100 · target 97
+## A · Corporate website · 82 → 91/100 · target 97
 
 | Criterion | Earned | Available | Evidence and limits |
 |---|---:|---:|---|
-| Functionality and reliability | 18 | 20 | EV-BASE, EV-SECURITY · HTTP, restart and error paths pass. No hosted recovery rehearsal. |
-| Design, responsiveness and usability | 13 | 15 | EV-V-WEB · Government journey and actual captures checked across seven widths. No moderated study. |
-| Performance | 14 | 15 | Local Lighthouse and 16 route samples. No public field INP. |
-| Accessibility | 12 | 15 | EV-V-AT · 18 flagship and three simulation scans, modal and keyboard checks. Manual signoff outstanding. |
-| Security and privacy | 12 | 15 | EV-AUTH, EV-SECURITY · Validations and clean audits. Deployment and processor approvals open. |
-| Conversion and verified delivery | 5 | 10 | EV-CRM · Synthetic receipt and failures covered. EV-RECEIPT is blocked. |
-| SEO and content credibility | 8 | 10 | EV-PUBLIC · Published-scope copy tied to two actual pilot captures and a printable statement. No verified references or active indexing. |
-| **Total** | **82** | **100** | Internal review only |
+| Functionality and reliability | 19 | 20 | EV-VI-SITE and EV-VI-INBOX · Production build, error paths, CLI restore and restart passed. D −1 for unwitnessed hosted rollback and recovery. |
+| Design, responsiveness and usability | 14 | 15 | EV-VI-SITE · Three sizes in two themes plus seven-width reflow and interactive keyboard review. C −1 for independent buyer and physical device tests. |
+| Performance | 14 | 15 | Local Lighthouse 96 mobile and 100 desktop with zero CLS. D −1 for field LCP, INP and CLS on the chosen host. |
+| Accessibility | 14 | 15 | EV-VI-SITE · 58 clean route and theme scans, keyboard tasks, described errors, captioned media and tagged PDF. C −1 for qualified screen reader and document review. |
+| Security and privacy | 14 | 15 | EV-VI-INBOX · Negative authorization, origin, retention and storage tests, isolated alerts and startup controls. D −1 for production ingress, access, encryption and monitoring proof. |
+| Conversion and verified delivery | 7 | 10 | EV-VI-INBOX · Four proposal pathways, five stored routes, duplicate protection, private review and simulated notification. B −1 for approved operators, contact and retention. D −2 for witnessed real delivery and follow-through. |
+| SEO and content credibility | 9 | 10 | EV-VI-SITE · Four classified cases, original evidence, 29 distinct titles and descriptions, isolated 27-entry sitemap. D −1 for public crawl and Search Console verification. |
+| **Total** | **91** | **100** | Internal review only |
 
-## B · Government procurement · 53 → 55/100 · target 95
+## B · Government procurement · 55 → 55/100 · target 95
 
 | Criterion | Earned | Available | Evidence and limits |
 |---|---:|---:|---|
@@ -34,7 +34,7 @@ Each new exercised control below receives at most one additional point per crite
 | Training and support | 4 | 5 | EV-TRAIN · Recorded walkthrough and operating drill. No staff signoff or contracted support. |
 | **Total** | **55** | **100** | Internal review only |
 
-## C · Government delivery · 61 → 65/100 · target 95
+## C · Government delivery · 65 → 65/100 · target 95
 
 | Criterion | Earned | Available | Evidence and limits |
 |---|---:|---:|---|
@@ -47,7 +47,7 @@ Each new exercised control below receives at most one additional point per crite
 | Training and ongoing support | 6 | 10 | EV-TRAIN · Actual recorded task, checklist and support procedure. No staffed service. |
 | **Total** | **65** | **100** | Internal review only |
 
-## D · Operational systems · 63 → 65/100 · target 95
+## D · Operational systems · 65 → 65/100 · target 95
 
 | Criterion | Earned | Available | Evidence and limits |
 |---|---:|---:|---|

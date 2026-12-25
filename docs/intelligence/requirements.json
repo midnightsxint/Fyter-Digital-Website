@@ -1022,5 +1022,53 @@
     "risk": "high",
     "division": "All",
     "nextAction": "Obtain founder decisions"
+  },
+  {
+    "id": "REQ-VI-SITE",
+    "source": "SRC-VI",
+    "section": 4,
+    "retrieved": "2026-12-25",
+    "objective": "Evaluate all flagship routes and themes",
+    "owner": null,
+    "status": "tested",
+    "evidenceId": "EV-VI-SITE",
+    "evidence": "../evidence/phase6-site.json",
+    "verification": "Run npm run check:site and node scripts/check-flagship.cjs",
+    "dependencies": "Staging build and loopback Chromium",
+    "risk": "high",
+    "division": "All",
+    "nextAction": "Qualified device and AT verification"
+  },
+  {
+    "id": "REQ-VI-INBOX",
+    "source": "SRC-VI",
+    "section": 11,
+    "retrieved": "2026-12-25",
+    "objective": "Recover inquiries without a mandatory provider",
+    "owner": null,
+    "status": "tested",
+    "evidenceId": "EV-VI-INBOX",
+    "evidence": "../../server/firstParty.test.ts",
+    "verification": "Run npm test, node scripts/check-restart.mjs and the sample inbox",
+    "dependencies": "Private storage, separate operator access",
+    "risk": "high",
+    "division": "All",
+    "nextAction": "Approve host, retention and real notification owner"
+  },
+  {
+    "id": "REQ-VI-REVIEW",
+    "source": "SRC-VI",
+    "section": 17,
+    "retrieved": "2026-12-25",
+    "objective": "Give the founder a portable local build",
+    "owner": null,
+    "status": "tested",
+    "evidenceId": "EV-VI-REVIEW",
+    "evidence": "../../scripts/package-preview.mjs",
+    "verification": "Verify manifest after extraction, start and check status",
+    "dependencies": "Node 24",
+    "risk": "high",
+    "division": "All",
+    "nextAction": "Native Windows and macOS acceptance"
   }
 ]

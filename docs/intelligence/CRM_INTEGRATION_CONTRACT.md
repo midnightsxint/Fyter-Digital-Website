@@ -42,3 +42,21 @@ Keep fyter.handoff/1 tasks separate from fyter.crm/1 inquiry processing. The rec
 | Business owner | Contact matching rules, opportunity owner, consent, suppression and provider notification evidence | Read back records, separately verify staff and customer delivery or suppression, approve exception handling |
 
 For each field record FYTER path / recipient path / type and length / required or optional / normalization / null handling / owner / read-back assertion. Keep free text restricted and exclude resident records. Begin with the enclosed synthetic example. Sign each transmission at send time using fresh timestamp and unchanged request ID and body. Capture redacted evidence ID, UTC, schema and outcome per step. Revoke test secrets after the drill. On a mismatch keep intake off, preserve the queue, investigate with the named owner and rerun from a clean sandbox. Signatures for the partner, security, operations and founder remain outstanding.
+
+## Phase VI · first-party storage and partner cutover
+
+The default preview has intake disabled. An approved single-host operator may store an inquiry without a receiver. A first-party 201 means the private SQLite transaction committed the original envelope, reference, replay key and optional alert job. A 200 replay returns that same receipt. The client sees `capture` set to `first-party` and `crmSyncStatus` set to `unconfirmed`. A 409 requires reconciliation. A network or storage error proves neither acceptance nor absence. Search privately before retrying.
+
+Use the enclosed `inquirySchema.ts` and `campaign.ts` for the exact input fields, lengths, enums, refinement rules and envelope types (TypeScript and Zod 4). `example-inquiry.json` is a synthetic wire record. The signed body contains the IntakeEnvelope. It excludes form-only trap and browser retry fields. The public status API discloses only availability. There is no inbox query endpoint.
+
+| Source | Envelope division / intent | Destination and handling |
+|---|---|---|
+| Contact | selected division or general / inquiry or consultation | Match the division alias, otherwise general. Times indicate preferences only |
+| Agency contact | government / capability or procurement | Government owner regardless of selected division |
+| Proposal | commercial or enterprise / proposal | Matching division. Preserve tier, service, objectives and location context |
+| Agency proposal | government / proposal | Government owner. Preserve agency, reference, solicitation URL, scope, date and zone |
+| Audit | commercial / audit | Dedicated audit alias. Preserve URL as data without fetching it |
+
+For historical migration a named operator authorizes one still-retained envelope per original ID. Record purpose, consent basis, cutoff, tenant and destination in an access-controlled transfer manifest. Preserve received time, body digest and route. Compare against the receiver index first, agree any alias translation, and sign the unmodified body with a current timestamp. Never batch-forward the ledger, use a fresh inquiry ID or replay past notifications. Check queued and delivered counts separately. Quarantine changed digests, ambiguous receipts and unmapped owners. Verify each recipient record and evidence of any prior correspondence. Reconcile counts, then delete staging copies under the approved policy. Link import receipts to the original request in the private handoff record. Local resolution alone says nothing about downstream state.
+
+An optional, isolated mail worker uses a distinct credential and an original ID suffixed with `:staff`. A gateway acceptance means queued only. Demand independent delivery or failure evidence. Suppress duplicate staff notices across both systems. Require written selection of a single notification owner at cutover. The sample workflow tests five destinations, repeated requests, restart and synthetic acceptance. No live vendor or partner API is assumed.

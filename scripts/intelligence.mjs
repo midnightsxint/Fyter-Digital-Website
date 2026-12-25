@@ -52,7 +52,7 @@ assert.deepEqual(json("scenarios.json"), {
 });
 assert.equal(read("templates/schedule.csv").trim().split("\n").length, 18);
 const restricted =
-  /OPP-(DEL-NORTE|OXFORD)|Del Norte|\bOxford\b|11,500|11500|FYTER-Staffing|directSetup|fixedAnnualFloor|PRICING_INTELLIGENCE|FYTER_WEBHOOK_SIGNING_KEY|targetMargin|committedCents|SRC-BRIEF|providerReference/i;
+  /Smoke Shop Outlet|DannKlean|Baked With Love|Gadget Repair Greenville|FYTER_MAIL_TOKEN|FYTER_OPERATORS_APPROVED|OPP-(DEL-NORTE|OXFORD)|Del Norte|\bOxford\b|11,500|11500|FYTER-Staffing|directSetup|fixedAnnualFloor|PRICING_INTELLIGENCE|FYTER_WEBHOOK_SIGNING_KEY|targetMargin|committedCents|SRC-BRIEF|providerReference/i;
 const publicFiles = readdirSync("dist", { recursive: true }).filter(
   (f) => /\.(html|js|css|xml|txt|json|svg)$/.test(f) && f !== "server.js",
 );
@@ -82,15 +82,18 @@ if (process.argv[2]) {
     "example-inquiry.json",
   ])
     files[name] = read(name);
+  for (const name of ["inquirySchema.ts","campaign.ts"]) {
+    files[name] = readFileSync(join("src","shared",name),"utf8");
+  }
   files["context.json"] =
     JSON.stringify(
       {
         version: "fyter.handoff/1",
         authority: "Advisory only. Human review required.",
-        sources: ["SRC-BRIEF", "SRC-IV", "SRC-V"],
+        sources: ["SRC-BRIEF", "SRC-IV", "SRC-V","SRC-VI"],
         source: {
-          id: "SRC-V",
-          description: "Founding team directive, Phase V",
+          id: "SRC-VI",
+          description: "Founding team directive, Phase VI",
         },
         tasks: requirements.map(({ id, division, status }) => ({
           id,
@@ -145,6 +148,7 @@ assert.deepEqual(
   report(Date.parse("2026-12-24T00:00:00Z")),
   "Cost or dated gate drift",
 );
+assert.deepEqual(weights(scores), weights(json("scores-phase5.json")));
 assert.equal(scores.length, 4);
 for (const score of scores) {
   assert.equal(

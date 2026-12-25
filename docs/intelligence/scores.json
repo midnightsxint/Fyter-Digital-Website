@@ -2,49 +2,49 @@
   {
     "name": "Corporate website",
     "target": 97,
-    "total": 82,
+    "total": 91,
     "items": [
       {
         "criterion": "Functionality and reliability",
-        "earned": 18,
+        "earned": 19,
         "maximum": 20,
-        "evidence": "EV-BASE, EV-SECURITY · HTTP, restart and error paths pass. No hosted recovery rehearsal."
+        "evidence": "EV-VI-SITE and EV-VI-INBOX · Production build, error paths, CLI restore and restart passed. D −1 for unwitnessed hosted rollback and recovery."
       },
       {
         "criterion": "Design, responsiveness and usability",
-        "earned": 13,
+        "earned": 14,
         "maximum": 15,
-        "evidence": "EV-V-WEB · Government journey and actual captures checked across seven widths. No moderated study."
+        "evidence": "EV-VI-SITE · Three sizes in two themes plus seven-width reflow and interactive keyboard review. C −1 for independent buyer and physical device tests."
       },
       {
         "criterion": "Performance",
         "earned": 14,
         "maximum": 15,
-        "evidence": "Local Lighthouse and 16 route samples. No public field INP."
+        "evidence": "Local Lighthouse 96 mobile and 100 desktop with zero CLS. D −1 for field LCP, INP and CLS on the chosen host."
       },
       {
         "criterion": "Accessibility",
-        "earned": 12,
+        "earned": 14,
         "maximum": 15,
-        "evidence": "EV-V-AT · 18 flagship and three simulation scans, modal and keyboard checks. Manual signoff outstanding."
+        "evidence": "EV-VI-SITE · 58 clean route and theme scans, keyboard tasks, described errors, captioned media and tagged PDF. C −1 for qualified screen reader and document review."
       },
       {
         "criterion": "Security and privacy",
-        "earned": 12,
+        "earned": 14,
         "maximum": 15,
-        "evidence": "EV-AUTH, EV-SECURITY · Validations and clean audits. Deployment and processor approvals open."
+        "evidence": "EV-VI-INBOX · Negative authorization, origin, retention and storage tests, isolated alerts and startup controls. D −1 for production ingress, access, encryption and monitoring proof."
       },
       {
         "criterion": "Conversion and verified delivery",
-        "earned": 5,
+        "earned": 7,
         "maximum": 10,
-        "evidence": "EV-CRM · Synthetic receipt and failures covered. EV-RECEIPT is blocked."
+        "evidence": "EV-VI-INBOX · Four proposal pathways, five stored routes, duplicate protection, private review and simulated notification. B −1 for approved operators, contact and retention. D −2 for witnessed real delivery and follow-through."
       },
       {
         "criterion": "SEO and content credibility",
-        "earned": 8,
+        "earned": 9,
         "maximum": 10,
-        "evidence": "EV-PUBLIC · Published-scope copy tied to two actual pilot captures and a printable statement. No verified references or active indexing."
+        "evidence": "EV-VI-SITE · Four classified cases, original evidence, 29 distinct titles and descriptions, isolated 27-entry sitemap. D −1 for public crawl and Search Console verification."
       }
     ]
   },

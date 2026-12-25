@@ -1,0 +1,208 @@
+Local Phase VI checks · Node 24.22.3 · Linux · synthetic records · 2026-12-25 UTC
+The intentional 502 and 409 responses below are simulated error cases.
+
+[install]
+bun install v1.5.0 (9749a871a)
+
+Checked 214 installs across 317 packages (no changes) [10.00ms]
+
+[typecheck]
+> fyter-digital@0.0.0 lint
+> tsc --noEmit
+
+[tests]
+> fyter-digital@0.0.0 test
+> tsx --test src/shared/inquirySchema.test.ts src/content/municipalDemo.test.ts src/config/routes.test.ts src/config/soundtrack.test.ts src/sensory/sensoryCore.test.ts server/handler.test.ts server/ledger.test.ts server/crm.test.ts server/firstParty.test.ts
+
+✔ real inquiry handler and signed HTTP adapter queue all five routes, matching replays have one effect (59.966449ms)
+✔ webhook rejects tampering, stale timestamps, mismatched identities, unknown versions and changed retries (6.311792ms)
+✔ delivery requires CRM read-back and separate staff outcome, inquiry cannot become an award (1.413477ms)
+✔ signed receipt survives receiver process restarts, preserves review and rejects changed bodies (253.6662ms)
+{"event":"fyter.intake.storage_error","requestId":"[synthetic-id]"}
+✔ first-party origin, operator approval, storage and duplicate barriers (36.206372ms)
+✔ transactional first-party storage failure, unsafe close and retention rollback (29.121837ms)
+✔ notice timeouts require verified recovery, duplicate and retry budgets survive reopening (63.754913ms)
+✔ operator export, no redirected private display, restore digest and original idempotency after recovery (3256.266843ms)
+✔ private hosted payment boundary defaults off and binds a specific written scope (0.755011ms)
+{"event":"fyter.intake.review","requestId":"[synthetic-id]","reason":"invalid_receipt"}
+{"event":"fyter.intake.review","requestId":"[synthetic-id]","reason":"upstream_error"}
+{"event":"fyter.intake.review","requestId":"[synthetic-id]","reason":"upstream_error"}
+{"event":"fyter.intake.review","requestId":"[synthetic-id]","reason":"upstream_error"}
+{"event":"fyter.intake.review","requestId":"[synthetic-id]","reason":"upstream_error"}
+{"event":"fyter.intake.review","requestId":"[synthetic-id]","reason":"invalid_receipt"}
+{"event":"fyter.intake.review","requestId":"[synthetic-id]","reason":"invalid_receipt"}
+{"event":"fyter.intake.review","requestId":"[synthetic-id]","reason":"invalid_receipt"}
+✔ indexing gate requires both explicit flag and valid non-local HTTPS origin (10.297366ms)
+✔ unconfigured inquiry handler discloses status=false and returns HTTP 503 (4.879866ms)
+✔ configured inquiry handler validates origin, size, schema, idempotency and durable receipt (48.578532ms)
+✔ generic 200 without matching accepted receipt is rejected as unconfirmed (502) (3.793084ms)
+✔ webhook accepts only configured codes without asserting CRM delivery (22.231018ms)
+✔ relay rejects wrong IDs, invalid statuses and malformed receipts (10.810172ms)
+✔ rejects missing approval, unsafe destinations and invalid configuration (0.33477ms)
+✔ origin, schema, JSON type, honeypot and rate checks run before dispatch (3.386323ms)
+{"event":"fyter.intake.review","requestId":"[synthetic-id]","reason":"timeout"}
+✔ timeout remains reviewable without blind resend, including concurrent submissions (22.915846ms)
+✔ same attempt survives handler recreation and cannot be rebound (15.194351ms)
+✔ stale recovery and exclusive retry cannot silently expire unresolved work (6.070212ms)
+{"event":"fyter.intake.review","requestId":"[synthetic-id]","reason":"upstream_error"}
+{"event":"fyter.intake.storage_error","requestId":"[synthetic-id]"}
+{"event":"fyter.intake.storage_error","requestId":"[synthetic-id]"}
+✔ acceptance still requires proof, notification and authorized resolution before expiry (37.870404ms)
+✔ ambiguous dispatch reconciled by operator replays verified ID across connections without resend (16.277536ms)
+✔ storage failure before and after dispatch fails closed and preserves the reservation after interruption (48.009449ms)
+✔ migrates existing Phase I rows without resetting their IDs, retry lease or receipt (14.317869ms)
+✔ live startup fails closed for ephemeral hosts, unapproved policy, missing mounts, insecure permissions and bad routing (3.868717ms)
+✔ HighLevel plan separates routing, request keys, attribution, procurement dates and transactional messaging (11.425934ms)
+✔ all 7 service detail pages and all four project case routes exist in route registry (2.266947ms)
+✔ demo routes are excluded from sitemap and marked non-indexable (0.797399ms)
+✔ route paths are unique and JSON-LD contains only public organization facts (0.412686ms)
+✔ portfolio requires a publication scope and keeps fictional projects separate from client results (0.242235ms)
+✔ soundtrack playlist contains unique validated YouTube video IDs (1.188984ms)
+✔ buildYouTubeEmbedUrl enforces youtube-nocookie.com origin and rejects bad IDs (0.471308ms)
+✔ getNextTrackIndex wraps cleanly forward and backward (0.197805ms)
+✔ normalizeQuery strips punctuation and collapses whitespace (1.002184ms)
+✔ searching "sidewalk" returns October 8 council notice, agenda, and minutes (0.872711ms)
+✔ searching "permit" and "water" return matching fixtures, unknown returns empty array (1.330411ms)
+✔ isAllowedMunicipalView accepts allowlisted views only (0.167789ms)
+✔ service demo clears obsolete problem selection when appliance changes (0.35033ms)
+✔ only reviewed revisions reach residents, with a new review required to restore (11.082275ms)
+✔ publication checks block empty, vague, malformed or inaccessible drafts (0.741851ms)
+✔ getSkyProfile maps all 24 hours cleanly to lighting phases (1.085989ms)
+✔ computeCaliperMetrics calculates distance and 8px tick bucket (0.21111ms)
+✔ computeDemoFingerprint is deterministic 64-hex string (0.410529ms)
+✔ computeIllustrativeTeardown classifies municipal vs commercial domains and rejects junk (0.567667ms)
+✔ HAPTIC_PATTERNS expose required distinct tactile durations (0.862616ms)
+✔ parseRgbColor, computeContrastRatio and getContrastGrade calculate WCAG luminance accurately (0.679692ms)
+✔ THEME_MODES includes Obsidian, Greenville Reedy River, Blue Ridge, and Civic Paper (0.224593ms)
+✔ isSafeHttpUrl accepts valid http(s) URLs and rejects credentials or bad schemes (2.591951ms)
+✔ commercial proposal validates required fields and rejects unexpected keys (4.395579ms)
+✔ government proposal does not require .gov email and rejects manipulated service enums (2.967785ms)
+✔ contact requires organization for public intents and allows empty message only for capability intent (1.801222ms)
+✔ audit validates publicUrl without embedded credentials and blocks honeypot spam (1.104347ms)
+ℹ tests 52
+ℹ suites 0
+ℹ pass 52
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6593.794379
+
+[procurement]
+✔ TCO prices recurring costs for the last year, adds options separately and rejects invalid inputs (7.82023ms)
+✔ no eligibility bypass on missing evidence, addenda, disqualification or closing date (3.098383ms)
+✔ private budget sensitivity, cost growth and no implicit market rate (2.501787ms)
+✔ completeness, official weights, preference and unverified deadlines remain gated (1.249376ms)
+✔ private review refuses incomplete evidence, excessive workload and duplicate references (5.600152ms)
+✔ allocations reconcile and annual limits protect year three independently of term pricing (1.409761ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.92593
+
+[pilot]
+✔ HTTP sign-in, origin, token, revocation, logout and absolute expiry (830.422461ms)
+✔ HTTP department and role enforcement, stale writes, independent review, release and rollback (644.695619ms)
+✔ Documents require safe text, remain private through approval and retain previous release during editing (439.061414ms)
+Reconciled export [ 12, 13, 13, 1 ] redirects 12 related links 12
+Backup ms 132 restore and verify ms 206 bytes 49152 items/revisions/events/requests [ 12, 13, 17, 1 ]
+✔ Allowlisted service requests and department inbox isolation, redirects and content headers (413.077516ms)
+✔ Migration, portable export and clean import, failed import rolls back all tables (728.832964ms)
+✔ Offline operator backup, checksum refusal, isolated restore and role reconciliation (835.652417ms)
+✔ Each collection can be authored, released and recovered without materializing an orphaned draft (394.738024ms)
+✔ Approved PDF, matching alternative, revision history and private export. Other bytes are rejected. (528.464233ms)
+✔ Service routing, staff-only status, stale conflict, explicit training disposal and non-reused receipt (417.159808ms)
+✔ Individual recovery revokes existing sessions, throttles failures, emits scrubbed audit and refuses disabled access (855.862418ms)
+✔ Verified identity boundary requires a recent approved assurance and an explicit subject mapping (0.725168ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6227.748123
+
+[handoff]
+Handoff shape validated. Authorization requires human verification.
+
+[sample]
+FYTER Digital | Offline demonstration. Five fictional inquiries. No messages will leave this computer.
+general     [synthetic-id] stored once, reopened, reviewed and closed
+government  [synthetic-id] stored once, reopened, reviewed and closed
+commercial  [synthetic-id] stored once, reopened, reviewed and closed
+enterprise  [synthetic-id] stored once, reopened, reviewed and closed
+audit       [synthetic-id] stored once, reopened, reviewed and closed
+PASS | 5 distinct records. 5 duplicate requests suppressed. Simulated staff receipts only. Snapshot verified. Practice files removed on exit.
+
+[audit]
+bun audit v1.5.0 (9749a871a)
+
+No vulnerabilities found (checked 69 packages) [192.00ms]
+
+[build]
+✓ built in 760ms
+Prerendered 29 routes + 404.html (indexing=disabled).
+
+[http2]
+> fyter-digital@0.0.0 check:http
+> tsx scripts/check-http.ts
+
+29 routes, unique metadata, schema, identity, 404s, static headers, indexing and API guards passed
+Gzip, identity equivalence and API separation passed
+
+[indexing2]
+✓ built in 1.93s
+Prerendered 29 routes + 404.html (indexing=enabled).
+Isolated production metadata passed for 29 pages and 27 sitemap entries. Mismatched runtime refused.
+
+[chromium2]
+chromium 156.0.8078.79 mobile navigation, pages, procurement modal, dashboard and three validation paths passed
+
+[restart2]
+Express, SQLite restart, verified resolution, backup, monitor and replay passed. Exactly one synthetic outbound dispatch.
+First-party HTTP restart, stable receipt, protected retrieval, isolated export and zero outbound dispatches passed.
+
+[forms]
+> fyter-digital@0.0.0 check:forms
+> tsx scripts/check-forms.ts
+
+/contact general accepted
+/contact?intent=procurement government accepted
+/proposal?division=government government accepted
+/proposal?division=enterprise enterprise accepted
+/proposal commercial accepted
+/audit audit accepted
+{"event":"fyter.intake.review","requestId":"[synthetic-id]","reason":"upstream_error"}
+fixture response 502 Delivery needs verification.
+fixture response 409 Pending verification.
+/audit?failure=1 audit review and retry blocked
+
+[ui]
+> fyter-digital@0.0.0 check:ui
+> node scripts/check-ui.cjs
+
+Mobile menu, call, theme persistence, checklist download and withdrawal passed
+PDF matches file. Modal printed on one page
+ONE HOUSE, municipal record deep link, draft, no third party requests passed
+
+[flagship2]
+Keyboard skip, division switch, demonstration switch and heading semantics passed
+Four proposal paths, service selection and package clearing passed
+Jump focus, four checks, 15 caption cues and transcript passed
+Mobile error focus, accessible description, in-flight lock, receipt and reload without resubmission passed
+
+[staff]
+{
+  scans: '{"residents":[],"publishing":[],"review":[]}',
+  posted: [],
+  errors: []
+}
+Municipal author, safeguard, clerk, publication, resident search and reset passed
+
+[monitor]
+FYTER site checks passed

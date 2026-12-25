@@ -84,3 +84,9 @@ Internal evidence. Test scope is synthetic unless stated otherwise. Human owners
 | REQ-V-SHARE | EV-V-SHARE | Keep advisory handoff restricted | tested | [Review](../../scripts/intelligence.mjs) |
 | REQ-V-QA | EV-V-QA | Repeat acceptance and cross-browser exercises | tested | [Review](../../.github/workflows/quality.yml) |
 | REQ-V-PACK | EV-V-PACK | Deliver separate review and operation packages | implemented | [Review](../PHASE_V.md) |
+
+## Phase VI
+
+- REQ-VI-SITE / EV-VI-SITE · Evaluate all flagship routes and themes. Run npm run check:site and node scripts/check-flagship.cjs.
+- REQ-VI-INBOX / EV-VI-INBOX · Recover inquiries without a mandatory provider. Run npm test, node scripts/check-restart.mjs and the sample inbox.
+- REQ-VI-REVIEW / EV-VI-REVIEW · Give the founder a portable local build. Verify manifest after extraction, start and check status.

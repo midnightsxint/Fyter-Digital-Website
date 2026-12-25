@@ -41,3 +41,7 @@ SRC-IV is the directive received on 2026-12-24 UTC. The following links were att
 ## Phase V · December 25, 2026
 
 SRC-V is the founder's Phase V directive received December 25, 2026 UTC. Question deadlines and Title II dates are supplied evidence. SRC-V-DN, SRC-V-TOWN, SRC-V-OX, SRC-V-GUIDE and SRC-V-RULE in [sources.json](sources.json) record attempted official URLs. CONNECT 403 persisted on retry. No document, amendment, authorized portal attachment or current legal text was independently retrieved. Record any later official version, retrieval UTC, digest, affected clauses and second reader before changing the hold.
+
+## Phase VI
+
+SRC-VI · Founder-supplied independent flagship directive received 2026-12-25 UTC. Local and hosted measurements remain separate.

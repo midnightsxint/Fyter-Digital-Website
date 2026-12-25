@@ -1,5 +1,7 @@
 # Private review and production deployment
 
+For the current release use the [Phase VI activation sequence](PHASE_VI.md#activation) and the single versioned [.env.example](../.env.example). Operator-only settings belong in a separate security context. The relay checklist below applies only if selecting external delivery. First-party mode can run independently after host, privacy, retention, operator and delivery verification.
+
 **Release decision — hold.** The review build uses Express, no indexing and no intake. Keep draft [PR #1](https://github.com/midnightsxint/Fyter-Digital-Website/pull/1) open. Only the founder can authorize spending, real delivery, public hosting, indexing and DNS changes. No provider has been provisioned.
 
 ## Review without a hosting account

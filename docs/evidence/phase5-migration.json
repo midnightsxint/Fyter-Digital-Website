@@ -1,0 +1,86 @@
+{
+  "at": "2026-12-25T00:44:31.917Z",
+  "node": "v24.22.3",
+  "platform": "linux",
+  "kind": "synthetic, isolated per size, single operator",
+  "runs": [
+    {
+      "records": 240,
+      "counts": {
+        "notice": 30,
+        "document": 75,
+        "meeting": 18,
+        "event": 14,
+        "staff": 10,
+        "page": 90,
+        "department": 3
+      },
+      "pdfs": 9,
+      "linksChecked": 240,
+      "redirectsChecked": 240,
+      "unexpectedErrors": 0,
+      "invalidBatchesRolledBack": 1,
+      "searchHits": 25,
+      "publications": 10,
+      "reconciledTables": {
+        "items": 240,
+        "revisions": 250,
+        "events": 282,
+        "requests": 1
+      },
+      "matchedTableChecksums": 4,
+      "backupBytes": 548864,
+      "timingMs": {
+        "import": 43.5,
+        "verify": 33.97,
+        "search25": 6.5,
+        "tenReleases": 61.05,
+        "export": 30.08,
+        "reimport": 35.15,
+        "backup": 35.9,
+        "restoreWithChecks": 109.98
+      },
+      "cpuMs": 614,
+      "processPeakRSSKiB": 71392
+    },
+    {
+      "records": 2400,
+      "counts": {
+        "notice": 240,
+        "document": 600,
+        "meeting": 192,
+        "event": 168,
+        "staff": 120,
+        "page": 1068,
+        "department": 12
+      },
+      "pdfs": 72,
+      "linksChecked": 2400,
+      "redirectsChecked": 2400,
+      "unexpectedErrors": 0,
+      "invalidBatchesRolledBack": 1,
+      "searchHits": 25,
+      "publications": 10,
+      "reconciledTables": {
+        "items": 2400,
+        "revisions": 2410,
+        "events": 2442,
+        "requests": 1
+      },
+      "matchedTableChecksums": 4,
+      "backupBytes": 4222976,
+      "timingMs": {
+        "import": 361.83,
+        "verify": 370.17,
+        "search25": 85.46,
+        "tenReleases": 133.41,
+        "export": 275.02,
+        "reimport": 309.74,
+        "backup": 285.91,
+        "restoreWithChecks": 606.38
+      },
+      "cpuMs": 3330,
+      "processPeakRSSKiB": 176240
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "at": "2026-12-25T00:44:20.649Z",
+  "node": "v24.22.3",
+  "platform": "linux",
+  "kind": "synthetic, isolated per size, single operator",
+  "runs": [
+    {
+      "records": 240,
+      "counts": {
+        "notice": 30,
+        "document": 75,
+        "meeting": 18,
+        "event": 14,
+        "staff": 10,
+        "page": 90,
+        "department": 3
+      },
+      "pdfs": 9,
+      "linksChecked": 240,
+      "redirectsChecked": 240,
+      "unexpectedErrors": 0,
+      "invalidBatchesRolledBack": 1,
+      "searchHits": 25,
+      "publications": 10,
+      "reconciledTables": {
+        "items": 240,
+        "revisions": 250,
+        "events": 282,
+        "requests": 1
+      },
+      "matchedTableChecksums": 4,
+      "backupBytes": 548864,
+      "timingMs": {
+        "import": 112.85,
+        "verify": 79.68,
+        "search25": 9.56,
+        "tenReleases": 108.01,
+        "export": 54.35,
+        "reimport": 74.66,
+        "backup": 61.3,
+        "restoreWithChecks": 173.7
+      },
+      "cpuMs": 1125,
+      "processPeakRSSKiB": 79936
+    },
+    {
+      "records": 2400,
+      "counts": {
+        "notice": 240,
+        "document": 600,
+        "meeting": 192,
+        "event": 168,
+        "staff": 120,
+        "page": 1068,
+        "department": 12
+      },
+      "pdfs": 72,
+      "linksChecked": 2400,
+      "redirectsChecked": 2400,
+      "unexpectedErrors": 0,
+      "invalidBatchesRolledBack": 1,
+      "searchHits": 25,
+      "publications": 10,
+      "reconciledTables": {
+        "items": 2400,
+        "revisions": 2410,
+        "events": 2442,
+        "requests": 1
+      },
+      "matchedTableChecksums": 4,
+      "backupBytes": 4222976,
+      "timingMs": {
+        "import": 577.82,
+        "verify": 747.97,
+        "search25": 76.21,
+        "tenReleases": 155.03,
+        "export": 558.35,
+        "reimport": 944.24,
+        "backup": 568.14,
+        "restoreWithChecks": 1176.23
+      },
+      "cpuMs": 6129,
+      "processPeakRSSKiB": 286868
+    }
+  ]
+}

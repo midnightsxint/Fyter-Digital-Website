@@ -338,7 +338,7 @@ export function MunicipalSearchPreviewWidget({
             triggerHaptic('select');
             setMunicipalSearchDraft('sidewalk');
           }}
-          className="text-xs font-medium text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer"
+          className="text-xs font-medium text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer min-h-[36px] min-w-[40px]"
         >
           Try “sidewalk”
         </button>

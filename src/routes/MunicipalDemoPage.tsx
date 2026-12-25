@@ -328,7 +328,7 @@ export default function MunicipalDemoPage() {
           <button
             type="button"
             onClick={() => updateDemoParams({ record: 'bulletin-2026-10-01-flood', q: queryInput })}
-            className="font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer"
+            className="font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer min-h-[36px] min-w-[40px]"
           >
             Read archived record
           </button>
@@ -341,7 +341,7 @@ export default function MunicipalDemoPage() {
               <button
                 type="button"
                 onClick={() => updateDemoParams({ view: activeView, q: queryInput, dept: activeDeptSlug, record: null })}
-                className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer min-h-[36px] min-w-[40px]"
               >
                 <ArrowLeft size={16} aria-hidden="true" />
                 <span>Back to results</span>
@@ -634,7 +634,7 @@ export default function MunicipalDemoPage() {
                         setMunicipalSearchDraft(term);
                         updateDemoParams({ view: 'directory', q: term, dept: null, record: null });
                       }}
-                      className="font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer"
+                      className="font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer min-h-[36px] min-w-[40px]"
                     >
                       {term}
                     </button>

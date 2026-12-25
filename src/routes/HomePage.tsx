@@ -117,6 +117,7 @@ function ProjectShowcase() {
 }
 export function HomePage() {
   const { themeMode, playToggle, triggerHaptic, setDossierOpen } = useSensory();
+  const [studio, showStudio] = useState(false);
   const [scene, select] = useState(0);
   const d = divisions[scene];
   const photo =
@@ -133,6 +134,12 @@ export function HomePage() {
             key={photo.src}
             className="cover-photo"
             src={photo.src}
+            srcSet={
+              photo === SITE_MEDIA.commercialShowcase
+                ? `/src/assets/images/commercial-mobile.webp 828w, ${photo.src} 1376w`
+                : undefined
+            }
+            sizes="(max-width: 700px) 100vw, (max-width: 1023px) 1100px, 85vw"
             width={1600}
             height={900}
             alt=""
@@ -253,20 +260,22 @@ export function HomePage() {
         </div>
       </section>
       <section className="on-dark bg-[var(--ink)] text-white">
-        <details className="container-fyter tech-extras">
+        <details className="container-fyter tech-extras" onToggle={(e) => showStudio(e.currentTarget.open)}>
           <summary>
             Explore the engineering studio <span>Illustrative tools and recovery exercises</span>
           </summary>
-          <div className="space-y-7 pb-10">
-            <LiveNodePulse />
-            <FailoverStressTest />
-            <SiteTeardownSimulator />
-            <GlassLoupeFrame
-              src={SITE_MEDIA.enterpriseNetwork.src}
-              alt={SITE_MEDIA.enterpriseNetwork.alt}
-              aspectClass="aspect-[16/5]"
-            />
-          </div>
+          {studio && (
+            <div className="space-y-7 pb-10">
+              <LiveNodePulse />
+              <FailoverStressTest />
+              <SiteTeardownSimulator />
+              <GlassLoupeFrame
+                src={SITE_MEDIA.enterpriseNetwork.src}
+                alt={SITE_MEDIA.enterpriseNetwork.alt}
+                aspectClass="aspect-[16/5]"
+              />
+            </div>
+          )}
         </details>
       </section>
       <SectionRule id="faq" className="bg-[var(--wash)] text-[var(--text)]">

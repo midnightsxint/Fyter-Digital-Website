@@ -96,7 +96,7 @@ export function AboutPage() {
                     playToggle(-0.2);
                     triggerHaptic('select');
                   }}
-                  className="text-xs font-semibold text-[#67e8f9] hover:underline cursor-pointer whitespace-nowrap"
+                  className="text-xs font-semibold text-[#67e8f9] hover:underline cursor-pointer whitespace-nowrap min-h-[44px]"
                 >
                   {themeMode === 'greenville-twilight' ? 'Active' : 'Preview Theme'}
                 </button>
@@ -121,7 +121,7 @@ export function AboutPage() {
                     playToggle(0.2);
                     triggerHaptic('select');
                   }}
-                  className="text-xs font-semibold text-[#fde047] hover:underline cursor-pointer whitespace-nowrap"
+                  className="text-xs font-semibold text-[#fde047] hover:underline cursor-pointer whitespace-nowrap min-h-[44px]"
                 >
                   {themeMode === 'blue-ridge' ? 'Active' : 'Preview Theme'}
                 </button>

@@ -61,6 +61,15 @@ function applySecurityHeaders(req: Request, res: Response, isIndexableRoute: boo
 
 async function startServer() {
   if (isProd) {
+    for (const [key, choices] of Object.entries({
+      FYTER_TRUST_PROXY:['0','1'], FYTER_ALLOW_INDEXING:['true','false'],
+      FYTER_INTAKE_ENABLED:['true','false'], FYTER_LOOPBACK:['true','false']
+    })) {
+      const value=process.env[key];
+      if(value!==undefined && !choices.includes(value)) throw Error('Invalid release setting '+key);
+    }
+    if(!/^\d{1,5}$/.test(process.env.PORT??'3000')||PORT<1||PORT>65535) throw Error('Invalid listener port');
+    if(process.env.FYTER_MAIL_TOKEN || process.env.FYTER_MAIL_APPROVED==='true') throw Error('Mail credentials belong to the private worker');
     const built = JSON.parse(fs.readFileSync(path.join(DIST_DIR, 'build-info.json'), 'utf8'));
     if (
       built.indexingAllowed !== isIndexingEnabled(process.env) ||

@@ -94,6 +94,24 @@ const post = () =>
   });
 try {
   execFileSync(process.execPath, ['--import', 'tsx', 'scripts/reconcile.ts', 'init'], { env });
+  for (const invalid of [
+    { PORT: '0bad' },
+    { FYTER_TRUST_PROXY: '2' },
+    { FYTER_MAIL_TOKEN: 'fixture' },
+    { FYTER_INTAKE_ENABLED: 'yes' },
+  ]) {
+    assert.throws(
+      () =>
+        execFileSync(process.execPath, ['dist/server.js'], {
+          env: { ...env, ...invalid },
+          timeout: 6000,
+          stdio: 'pipe',
+        }),
+      (e) =>
+        e.status === 1 &&
+        /Invalid listener|Invalid release setting|Mail credentials/.test(e.stderr.toString()),
+    );
+  }
   await start();
   assert.deepEqual(await (await fetch(base + '/status')).json(), { configured: true });
   const initial = await post();

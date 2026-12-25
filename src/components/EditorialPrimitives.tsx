@@ -60,7 +60,7 @@ export function Breadcrumbs({
               ) : (
                 <Link
                   to={item.path}
-                  className={`underline underline-offset-2 ${
+                  className={`inline-flex items-center min-h-[32px] underline underline-offset-2 ${
                     isDark ? 'hover:text-[#9ec5ff]' : 'hover:text-[var(--primary)]'
                   }`}
                 >

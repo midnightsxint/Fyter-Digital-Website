@@ -207,3 +207,22 @@ test('operator export, no redirected private display, restore digest and origina
   assert.equal(result.body.requestId, id);
   h.close();
 });
+
+import { stripeProposalLink } from './paymentLink';
+test('private hosted payment boundary defaults off and binds a specific written scope', () => {
+  const grant = {
+    tier: 'growth' as const,
+    writtenProposal: 'test-1',
+    approvalReference: 'test-approval',
+    hostedUrl: 'https://buy.stripe.com/exampleOnly',
+  };
+  assert.equal(stripeProposalLink('growth', 'test-1'), null);
+  assert.equal(stripeProposalLink('essential', 'test-1', grant), null);
+  assert.equal(stripeProposalLink('growth', 'other', grant), null);
+  assert.equal(
+    stripeProposalLink('growth', 'test-1', { ...grant, hostedUrl: 'https://example.org/test' }),
+    null,
+  );
+  assert.equal(stripeProposalLink('growth', 'test-1', { ...grant, approvalReference: '' }), null);
+  assert.equal(stripeProposalLink('growth', 'test-1', grant), grant.hostedUrl);
+});

@@ -17,6 +17,7 @@ export function GovernmentPage() {
         description="Bring services, meeting records and notices within reach of residents. Give department staff a clear path from first draft to public record."
         media={SITE_MEDIA.municipalCivic}
         maxWidthClass="max-w-4xl"
+        footnote={<a href="#local-pilot" className="inline-link-dark inline-flex py-3 text-sm font-semibold">See the pilot and migration results</a>}
         actions={
           <>
             <Link to="/demo/municipal" className="btn-on-dark">
@@ -114,7 +115,7 @@ export function GovernmentPage() {
       <SectionRule id="local-pilot" className="bg-[var(--paper)] text-[var(--text)]">
         <div className="container-fyter space-y-7">
           <FigureCaption figure="Pilot" label="Alder Crossing · fictional municipality" />
-          <h2 className="section-heading">What happens between a draft and a public notice?</h2>
+          <h2 className="section-heading">Who can change a public notice?</h2>
           <p className="prose-measure leading-relaxed">
             In a separate local pilot, a Public Works author changed a street closure notice. Residents could still
             find the original while a reviewer checked the update. A publisher released the new version.
@@ -132,6 +133,18 @@ export function GovernmentPage() {
                 </a>
                 <figcaption><strong>{title}. </strong>{caption}</figcaption>
               </figure>
+            ))}
+          </div>
+          <div className="grid gap-5 border-y border-[var(--hairline)] py-7 sm:grid-cols-3">
+            {[
+              ['2,400', 'Fictional records imported in the larger of two local tests.'],
+              ['600', 'Document records, including repeated samples of a controlled PDF.'],
+              ['4 of 4', 'Exported data tables matched after a clean reimport.'],
+            ].map(([value, label]) => (
+              <div key={value} className="space-y-2">
+                <strong className="block text-4xl tracking-tight">{value}</strong>
+                <p className="max-w-[32ch] text-[var(--secondary)]">{label}</p>
+              </div>
             ))}
           </div>
           <p className="prose-measure leading-relaxed">The interactive demonstration on this site uses temporary browser data.

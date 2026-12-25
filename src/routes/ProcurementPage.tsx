@@ -98,7 +98,7 @@ export function ProcurementPage() {
                       4. Demonstration &amp; proposal links
                     </a>
                   </li>
-                  <li><a href="#evidence" className="inline-link-dark">5. Evidence and ownership</a></li>
+                  <li><a href="#evidence" className="inline-link-dark">5. Pilot results and data ownership</a></li>
                 </ol>
               </nav>
             </aside>
@@ -198,7 +198,7 @@ export function ProcurementPage() {
             <Link className="inline-link" to="/demo/municipal?view=publishing">Try the staff publishing desk</Link>
             <p>Emergency alerts, translated content, live calendars, payments, service requests and GIS connections would require agency approval, vendor access and separate testing.</p>
             <p>The ADA Title II web rule generally specifies WCAG 2.1 AA for covered state and local government content. Confirm applicability, deadlines and exceptions with your accessibility lead. FYTER uses WCAG 2.2 AA as its internal engineering target. Include keyboard, assistive technology and document remediation checks in acceptance.</p>
-            <a href="https://www.ada.gov/resources/2024-03-08-web-rule/" className="inline-link">U.S. Department of Justice guidance on the web rule</a>
+            <a href="https://www.ada.gov/notices/2024/03/08/web-rule/" className="inline-link">U.S. Department of Justice guidance on the web rule</a>
           </div>
         </div>
       </SectionRule>
@@ -207,15 +207,32 @@ export function ProcurementPage() {
         <div className="container-fyter space-y-6">
           <FigureCaption figure="Review" label="Procurement evidence" />
           <h2 className="section-heading">What to request before award.</h2>
-          <div className="max-w-3xl space-y-3 leading-relaxed">
-            <h3 className="text-xl font-semibold">An exercise your evaluation team can repeat</h3>
-            <p>In a local test we imported 12 fictional records, preserved 12 old addresses and checked links.
-              We exported the records and their history with file checksums and compared a clean import with the original.
-              A separate backup restored the published notice, revisions, approvals and staff permissions.</p>
-            <p>Ask for a guided walkthrough. Have an author edit a notice, a reviewer return it for correction and a
-              publisher release the revision. For your own site, require an agency-controlled domain, a usable content
-              export and a restore test at the agreed scale. Hosting, monitoring and support terms remain project-specific.</p>
-            <Link to="/government#local-pilot" className="inline-link inline-block py-3 font-semibold">See the resident and staff screens</Link>
+          <div className="grid gap-8 md:grid-cols-[1fr_15rem] items-center">
+            <div className="space-y-5 leading-relaxed">
+              <h3 className="text-2xl font-semibold">An exercise your evaluation team can repeat</h3>
+              <p className="prose-measure">Alder Crossing is a fictional town. The following checks ran in a
+                separate local pilot. Use them to decide what your agency wants to witness before acceptance.</p>
+              <ol className="space-y-5">
+                {[
+                  ['Route a request', 'Select a path light at the bridge. Public Works can assign and resolve the sample request. The clerk cannot see it. No personal information is needed.'],
+                  ['Review an agenda', 'A clerk uploads a controlled training PDF. Check the HTML alternative, confirm the file is private, then approve and publish from separate accounts. General uploads need a scanning service and document review.'],
+                  ['Take a copy', 'We checked every internal link and old address in local tests of 240 and 2,400 records. All four exported tables matched after reimport. A separate restore preserved staff permissions and publishing history.'],
+                ].map(([heading, detail], i) => (
+                  <li key={heading} className="grid grid-cols-[2rem_1fr] gap-3">
+                    <span className="figure-label pt-1" aria-hidden="true">0{i+1}</span>
+                    <div><h4 className="text-lg font-semibold">{heading}</h4><p className="text-[var(--secondary)]">{detail}</p></div>
+                  </li>
+                ))}
+              </ol>
+              <div className="flex flex-wrap gap-x-6 gap-y-1">
+                <Link to="/government#local-pilot" className="inline-link inline-block py-3 font-semibold">See the resident and staff screens</Link>
+                <Link to="/contact?division=government&intent=procurement" className="inline-link inline-block py-3 font-semibold">Request a guided demonstration</Link>
+              </div>
+            </div>
+            <figure className="mx-auto max-w-[15rem] space-y-3">
+              <img src="/alder-request.jpg" alt="Fictional path lighting request with Bridge selected as the location" loading="lazy" width="390" height="844" className="w-full h-auto rounded-2xl border border-[var(--hairline)] shadow-lg" />
+              <figcaption className="text-sm text-[var(--secondary)]">Resident practice form on a phone. Requests stay on the test computer.</figcaption>
+            </figure>
           </div>
           <dl className="divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]">
             {[

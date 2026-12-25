@@ -68,6 +68,11 @@ const { execFileSync } = require('node:child_process');
     }
     await page.getByRole('link', { name: 'Review the migration and recovery evidence' }).click();
     await page.getByText('An exercise your evaluation team can repeat').waitFor();
+    await page.locator('img[src="/alder-request.jpg"]').evaluate((img) => {
+      img.loading = 'eager';
+      return img.decode();
+    });
+    assert.match(await page.locator('#evidence').innerText(), /2,400/);
     await goto('/government/procurement');
     await page.waitForSelector('html[data-theme=obsidian]');
     await page.locator('main a[href$=".pdf"]').first().click();

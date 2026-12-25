@@ -8,7 +8,7 @@ const scope = [
   ],
   [
     'Local publishing pilot',
-    'In a fictional town, separate staff accounts drafted, approved and published a notice. We tested a 12-record transfer and restored history and permissions locally. Agency integrations require separate testing.',
+    'In a fictional town, separate staff accounts reviewed and published a sample agenda with an HTML alternative. Local tests transferred 2,400 records and restored history and permissions. Agency integrations require separate testing.',
   ],
   [
     'Accessibility review',

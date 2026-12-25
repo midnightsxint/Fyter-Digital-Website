@@ -46,5 +46,6 @@ jobs:
           node scripts/check-municipal.cjs
           node scripts/check-pilot.mjs chromium firefox webkit
           node scripts/check-access.mjs
+          node scripts/evaluator.mjs
           npm run check:site -- ci
           npm run bench -- ci

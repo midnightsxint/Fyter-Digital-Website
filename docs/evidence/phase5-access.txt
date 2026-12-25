@@ -1,0 +1,8 @@
+Keyboard-only service routing confirmed
+Account administration narrow reflow and automated check passed
+Revoked account error narrow reflow and automated check passed
+New record narrow reflow and automated check passed
+Private file draft narrow reflow and automated check passed
+Reviewer and HTML preview narrow reflow and automated check passed
+Published document narrow reflow and automated check passed
+Actual browser upload, private refusal and authorized publication followed by byte-identical download passed

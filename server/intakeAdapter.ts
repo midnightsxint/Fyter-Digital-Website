@@ -14,7 +14,7 @@ import {
 
 export interface IntakeAdapterConfig {
   enabled: boolean;
-  mode: 'relay' | 'webhook';
+  mode: 'relay' | 'webhook' | 'first-party';
   successCodes: number[];
   endpointUrl: string | null;
   authToken: string | null;
@@ -30,7 +30,7 @@ export type AdapterResult =
 export function readIntakeConfigFromEnv(
   env: Record<string, string | undefined> = process.env,
 ): IntakeAdapterConfig {
-  const signingKey=env.FYTER_WEBHOOK_SIGNING_KEY;
+  const signingKey = env.FYTER_WEBHOOK_SIGNING_KEY;
   const mode = env.FYTER_INTAKE_MODE?.trim() || 'relay';
   const successCodes = (env.FYTER_WEBHOOK_SUCCESS_CODES ?? '200,201,202,204').split(',').map(Number);
   const enabled = env.FYTER_INTAKE_ENABLED === 'true';
@@ -39,6 +39,7 @@ export function readIntakeConfigFromEnv(
   const parsedTimeout = Number.parseInt(env.FYTER_INTAKE_TIMEOUT_MS ?? '8000', 10);
   const timeoutMs = Number.isFinite(parsedTimeout) ? Math.min(Math.max(parsedTimeout, 1000), 15000) : 8000;
 
+  const local = mode === 'first-party';
   let endpointUrl: string | null = null;
   if (rawUrl) {
     try {
@@ -67,13 +68,19 @@ export function readIntakeConfigFromEnv(
   return {
     enabled: Boolean(
       enabled &&
-      (signingKey===undefined || validSigningKey(signingKey)) &&
-      endpointUrl &&
-      (mode === 'relay'
-        ? authToken
-        : mode === 'webhook' && successCodes.every((code) => Number.isInteger(code) && code >= 200 && code < 300)),
+      (local
+        ? !rawUrl &&
+          !authToken &&
+          !signingKey &&
+          Boolean(env.FYTER_LEDGER_PATH && env.FYTER_LEDGER_PATH !== ':memory:')
+        : (signingKey === undefined || validSigningKey(signingKey)) &&
+          endpointUrl &&
+          (mode === 'relay'
+            ? authToken
+            : mode === 'webhook' &&
+              successCodes.every((code) => Number.isInteger(code) && code >= 200 && code < 300))),
     ),
-    mode: mode === 'webhook' ? mode : 'relay',
+    mode: local ? 'first-party' : mode === 'webhook' ? mode : 'relay',
     successCodes,
     endpointUrl,
     authToken,
@@ -90,6 +97,13 @@ export function readIntakeConfigFromEnv(
 }
 
 export function isIntakeConfigured(config: IntakeAdapterConfig): boolean {
+  if (config.mode === 'first-party')
+    return (
+      config.enabled &&
+      !config.endpointUrl &&
+      !config.authToken &&
+      Object.values(config.routes).every((route) => route && /^[a-zA-Z0-9_.:-]{1,100}$/.test(route))
+    );
   return Boolean(config.enabled && config.endpointUrl && (config.mode === 'webhook' || config.authToken));
 }
 
@@ -235,7 +249,7 @@ export async function deliverToIntakeEndpoint(
   const timer = setTimeout(() => controller.abort(), config.timeoutMs);
 
   try {
-    const raw=JSON.stringify(envelope);
+    const raw = JSON.stringify(envelope);
     const response = await fetchImpl(config.endpointUrl, {
       method: 'POST',
       redirect: 'error',
@@ -246,7 +260,7 @@ export async function deliverToIntakeEndpoint(
         'Idempotency-Key': envelope.requestId,
         'X-FYTER-Request-Id': envelope.requestId,
         'X-FYTER-Schema-Version': envelope.schemaVersion,
-        ...(config.signingKey ? signWebhook(Buffer.from(raw),config.signingKey) : {}),
+        ...(config.signingKey ? signWebhook(Buffer.from(raw), config.signingKey) : {}),
       },
       body: raw,
       signal: controller.signal,

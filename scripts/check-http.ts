@@ -41,7 +41,7 @@ for (const route of ROUTES) {
 assert.equal(titles.size, 27);
 assert.equal(descriptions.size, 27);
 assert.ok(!titles.has(undefined) && !descriptions.has(undefined));
-for (const path of ['/server.js', '/build-info.json', '/missing-test-path', '/api/missing', '/sitemap.xml']) {
+for (const path of ['/server.js', '/build-info.json', '/missing-test-path', '/api/missing','/api/inquiries','/api/inquiries/fyter_private','/api/inquiries/export','/local.sqlite','/server/ledger.ts','/work/unlisted', '/sitemap.xml']) {
   const r = await fetch(base + path);
   assert.equal(r.status, 404, path);
   if (path === '/missing-test-path') assert.match(await r.text(), /couldn.t find that page/i);

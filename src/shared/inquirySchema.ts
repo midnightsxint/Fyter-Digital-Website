@@ -381,6 +381,7 @@ export interface IntakeEnvelope {
 export interface DeliveryReceipt {
   requestId: string;
   status: 'accepted';
+  capture?: 'first-party';
   crmSyncStatus: 'queued' | 'synced' | 'unconfirmed';
 }
 

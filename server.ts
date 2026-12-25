@@ -21,6 +21,8 @@ const PORT = Number.parseInt(process.env.PORT ?? '3000', 10);
 
 function applySecurityHeaders(req: Request, res: Response, isIndexableRoute: boolean) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options','SAMEORIGIN');
+  res.setHeader('Cross-Origin-Resource-Policy','same-origin');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
 
@@ -35,6 +37,8 @@ function applySecurityHeaders(req: Request, res: Response, isIndexableRoute: boo
         "img-src 'self' data:",
         "font-src 'self'",
         "connect-src 'self'",
+        "media-src 'self'",
+        "worker-src 'none'",
         'frame-src https://www.youtube-nocookie.com',
         "object-src 'none'",
         "base-uri 'self'",
@@ -70,7 +74,8 @@ async function startServer() {
   const httpServer = http.createServer(app);
   app.disable('x-powered-by');
   app.set('trust proxy', process.env.FYTER_TRUST_PROXY === '1' ? 1 : false);
-  if (isProd && process.env.FYTER_INTAKE_ENABLED === 'true') {
+  if (process.env.FYTER_INTAKE_ENABLED === 'true') {
+    if(!isProd)throw Error('Intake requires the validated server build');
     requireDurableIntake(process.env, ROOT_DIR);
     process.umask(0o077);
   }

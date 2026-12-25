@@ -7,7 +7,7 @@ export function DeliveryBanner({mode}: {mode:DeliveryMode}) {
   const notices = {
     checking: 'Checking online delivery…',
     configured: 'Online requests are available.',
-    unavailable: 'Draft only. Nothing will be sent.',
+    unavailable: 'Draft only. Use sample details. Nothing will be sent.',
   };
   return (
     <div className="mb-8 rounded-lg border border-[var(--hairline)] bg-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">

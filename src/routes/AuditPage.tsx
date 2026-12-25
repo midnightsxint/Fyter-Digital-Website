@@ -64,12 +64,13 @@ export function AuditPage() {
           <DeliveryBanner mode={delivery.deliveryMode} />
 
           {delivery.phase === 'accepted' ? (
-            <div role="status" className="rounded-lg border-2 border-[var(--municipal-accent)] bg-[var(--paper)] p-6 md:p-8 space-y-4">
-              <h2 className="text-2xl font-bold text-[var(--text)]">Request accepted for processing.</h2>
-              <p>{delivery.receipt?.crmSyncStatus === 'synced' ? 'Our intake relay reports that your request was recorded in the CRM.' : 'Delivery to our team is not yet confirmed. Keep this reference for follow-up.'}</p>
+            <div tabIndex={-1} data-inquiry-outcome role="status" className="rounded-lg border-2 border-[var(--municipal-accent)] bg-[var(--paper)] p-6 md:p-8 space-y-4">
+              <h2 className="text-2xl font-bold text-[var(--text)]">{delivery.receipt?.capture === 'first-party' ? 'Your request is saved.' : 'Request accepted for processing.'}</h2>
+              <p>{delivery.receipt?.capture === 'first-party' ? 'FYTER stored your request for review. Staff notification and CRM delivery are unconfirmed. Keep your reference for follow-up.' : delivery.receipt?.crmSyncStatus === 'synced' ? 'Our intake relay reports that your request was recorded in the CRM.' : 'Delivery to our team is not yet confirmed. Keep this reference for follow-up.'}</p>
               <p className="text-sm text-[var(--secondary)]">
-                Reference ID: <span className="font-mono break-all text-[var(--text)]">{delivery.receipt?.requestId}</span>
+                Reference <span className="font-mono break-all text-[var(--text)]">{delivery.receipt?.requestId}</span>
               </p>
+              <button type="button" className="btn-primary mr-3" onClick={()=>{delivery.resetAttempt(); window.location.reload()}}>Start a new request</button>
               <Link to="/" className="btn-secondary">
                 Return Home
               </Link>
@@ -173,7 +174,7 @@ export function AuditPage() {
               </div>
 
               {delivery.phase === 'draft_reviewed' && delivery.draftSummary && (
-                <div role="status" className="rounded-md border border-[var(--control-border)] bg-[var(--wash)] p-4 text-sm space-y-2">
+                <div tabIndex={-1} data-inquiry-outcome role="status" className="rounded-md border border-[var(--control-border)] bg-[var(--wash)] p-4 text-sm space-y-2">
                   <p className="font-bold text-[var(--text)]">Local draft summary (nothing was sent)</p>
                   <p className="text-[var(--secondary)]">
                     Contact us at{' '}
@@ -184,7 +185,7 @@ export function AuditPage() {
               )}
 
               {delivery.statusMessage && delivery.phase !== 'draft_reviewed' && (
-                <p role="status" aria-live="polite" className="text-sm font-semibold text-[var(--text)]">
+                <p tabIndex={-1} data-inquiry-outcome role="status" aria-live="polite" className="text-sm font-semibold text-[var(--text)]">
                   {delivery.statusMessage}
                   {delivery.phase !== 'sending' && <span className="block mt-2"><DirectContact /></span>}
                 </p>

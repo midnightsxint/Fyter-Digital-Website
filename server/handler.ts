@@ -50,7 +50,8 @@ export function isSameOriginRequest(
     return false;
   }
 
-  if (parsedOrigin.origin !== originHeader || !['http:', 'https:'].includes(parsedOrigin.protocol)) return false;
+  if (parsedOrigin.origin !== originHeader || !['http:', 'https:'].includes(parsedOrigin.protocol))
+    return false;
   if (extraAllowedOrigins.includes(parsedOrigin.origin)) {
     return true;
   }
@@ -82,9 +83,17 @@ export function createInquiryHandler(options?: {
 
   // Note: For multi-instance production deployments, replace with a shared edge/Redis rate limiter.
   const rateBuckets = new Map<string, number[]>();
+  const local = config.mode === 'first-party';
+  if (
+    local &&
+    config.enabled &&
+    (!env.FYTER_LEDGER_PATH || env.FYTER_LEDGER_PATH === ':memory:' || !retentionPolicy(env).approved)
+  )
+    throw Error('First-party intake requires private persistent storage and approved retention');
   const ledger = isIntakeConfigured(config)
     ? new Ledger(env.FYTER_LEDGER_PATH || ':memory:', retentionPolicy(env))
     : null;
+  ledger?.check();
 
   let nextPrune = 0;
   const pruneCaches = (now: number) => {
@@ -171,7 +180,8 @@ export function createInquiryHandler(options?: {
       };
     }
 
-    if (!ledger) return { status: 503, headers: baseHeaders, body: { error: 'Online intake is unavailable.' } };
+    if (!ledger)
+      return { status: 503, headers: baseHeaders, body: { error: 'Online intake is unavailable.' } };
     const payload = parsed.data;
     const expectedSource =
       payload.kind === 'contact' ? '/contact' : payload.kind === 'audit' ? '/audit' : '/proposal';
@@ -181,7 +191,15 @@ export function createInquiryHandler(options?: {
     const envelope = buildIntakeEnvelope(payload, config);
     const { requestId } = envelope;
     try {
-      const existing = ledger.reserve(payload, envelope, now);
+      const receipt = {
+        status: 'accepted',
+        requestId,
+        capture: 'first-party',
+        crmSyncStatus: 'unconfirmed',
+      } as const;
+      const existing = local
+        ? ledger.store(payload, envelope, now, receipt, env.FYTER_NOTIFY_QUEUE === 'true')
+        : ledger.reserve(payload, envelope, now);
       if (existing === 'conflict') {
         return {
           status: 409,
@@ -190,17 +208,23 @@ export function createInquiryHandler(options?: {
         };
       }
       if (existing) {
-        if (existing.receipt) return { status: 200, headers: baseHeaders, body: JSON.parse(existing.receipt) };
+        if (existing.receipt)
+          return { status: 200, headers: baseHeaders, body: JSON.parse(existing.receipt) };
         return {
           status: 409,
           headers: baseHeaders,
           body: { requestId: existing.id, error: 'Pending verification.' },
         };
       }
+      if (local) return { status: 201, headers: baseHeaders, body: receipt };
       const result = await deliverToIntakeEndpoint(envelope, config, fetchImpl);
       if (result.ok === false) {
         ledger.uncertain(requestId, result.code);
-        return { status: 502, headers: baseHeaders, body: { requestId, error: 'Delivery needs verification.' } };
+        return {
+          status: 502,
+          headers: baseHeaders,
+          body: { requestId, error: 'Delivery needs verification.' },
+        };
       }
       ledger.finish(requestId, result.receipt);
       return { status: 201, headers: baseHeaders, body: { ...result.receipt } };
@@ -213,6 +237,7 @@ export function createInquiryHandler(options?: {
   return {
     handleStatus,
     handlePost,
+    close: () => ledger?.close(),
     isConfigured: () => isIntakeConfigured(config),
   };
 }

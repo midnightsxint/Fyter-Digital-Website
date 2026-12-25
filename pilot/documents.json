@@ -1,0 +1,12 @@
+{
+  "agenda.pdf": {
+    "category": "Agenda",
+    "text": "Alder Crossing · Fictional training record\nAgenda / Library access meeting\nMay 6, 2027 at 6 p.m. Eastern\nMeeting room, Alder Crossing Library\n1. Review the step-free entrance and seating.\n2. Discuss the bridge path and library crossing.\n3. Invite public comment.",
+    "sha256": "1848162f0b79d4428caff45c662a8a86993290edf1032a1b6d18291992503448"
+  },
+  "minutes.pdf": {
+    "category": "Minutes",
+    "text": "Alder Crossing · Fictional training record\nMinutes / Library access minutes\nMay 6, 2027 at 6 p.m. Eastern\nMeeting room, Alder Crossing Library\n1. Staff demonstrated the step-free entrance.\n2. The committee requested an accessible crossing map.\n3. The chair closed public comment at 6:45 p.m.",
+    "sha256": "cccbc650fadb88a49f9c620b2ca32d852b181f73f8e07aa638ece9bd64cd33dc"
+  }
+}

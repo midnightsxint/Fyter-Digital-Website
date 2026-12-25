@@ -275,3 +275,136 @@ test('Each collection can be authored, released and recovered without materializ
   t.run("DELETE FROM events WHERE id='new-page' AND action='approve'");
   assert.throws(() => t.integrity(), /history/);
 });
+
+import { inspectPDF, mapVerifiedIdentity, connectorReview } from './workflows.mjs';
+test('Approved PDF, matching alternative, revision history and private export. Other bytes are rejected.', async (ctx) => {
+  const { call, login, t, root } = await http(ctx),
+    s = await login('clerk');
+  const id = 'study-agenda',
+    file = 'agenda.pdf',
+    buf = readFileSync(new URL(file, import.meta.url));
+  const upload = async (bytes, name = file, mime = 'application/pdf') => {
+    const form = new FormData();
+    for (const [k, x] of Object.entries({
+      ...fields,
+      id,
+      type: 'document',
+      stamp: 0,
+      action: 'create',
+      csrf: s.csrf,
+    }))
+      form.set(k, x);
+    form.set('upload', new Blob([bytes], { type: mime }), name);
+    return (await call('/staff/save', form, s)).status;
+  };
+  assert.equal(await upload(Buffer.concat([buf, Buffer.from('extra')])), 422);
+  assert.equal(await upload(buf, 'different.pdf'), 422);
+  assert.equal(await upload(buf, file, 'application/octet-stream'), 422);
+  assert.equal(await upload(Buffer.alloc(300000)), 413);
+  assert.equal(await upload(buf), 303);
+  assert.equal((await call('/files/' + id)).status, 404);
+  assert.equal(t.search('seating', 'document').length, 0);
+  t.change('clerk', id, edit('submit', 1));
+  t.change('review', id, edit('approve', 2, { checked: 'yes' }));
+  assert.equal((await call('/files/' + id)).status, 404);
+  t.change('publish', id, edit('publish', 3));
+  assert.equal((await call('/files/' + id)).headers.get('content-type'), 'application/pdf');
+  assert.match((await call('/record/' + id)).text, /step-free entrance and seating/);
+  assert.equal(t.search('seating', 'document')[0].category, 'Agenda');
+  const second = 'minutes.pdf';
+  t.change(
+    'clerk',
+    id,
+    edit('save', 4, { ...fields, upload: inspectPDF(second, readFileSync(new URL(second, import.meta.url))) }),
+  );
+  assert.equal(t.published(id).file, file);
+  assert.equal(t.version(id, 2).category, 'Minutes');
+  const path = join(root, 'transfer');
+  t.export(path);
+  const copy = new Town(join(root, 'test.sqlite'), true);
+  copy.import(path);
+  assert.deepEqual(Buffer.from(copy.version(id, 1).bytes, 'base64'), buf);
+  copy.run("UPDATE revisions SET text='Unexpected alternative text' WHERE id=? AND version=1", id);
+  assert.throws(() => copy.integrity(), /mismatch/);
+  copy.close();
+});
+test('Service routing, staff-only status, stale conflict, explicit training disposal and non-reused receipt', async (ctx) => {
+  const { t, login, call } = await http(ctx);
+  const w = await login('works'),
+    p = await login('parks');
+  const form = new FormData();
+  form.set('topic', 'lighting');
+  form.set('place', 'garden');
+  const result = await call('/service', form);
+  assert.match(result.text, /Public Works/);
+  const advance = (s, expected) => call('/staff/ticket', { seq: 1, expected }, s);
+  assert.equal((await advance({}, 'received')).status, 401);
+  assert.equal((await advance(p, 'received')).status, 404);
+  assert.equal((await advance(w, 'received')).status, 303);
+  assert.equal((await advance(w, 'received')).status, 409);
+  assert.equal((await advance(w, 'assigned')).status, 303);
+  assert.equal(t.dump().requests[0].status, 'resolved');
+  assert.throws(() => t.expireTraining('unapproved'));
+  assert.equal(t.expireTraining('training-30'), 0);
+  t.service('trail', 'library');
+  assert.equal(t.expireTraining('training-30', Date.now() + 31 * 86400000), 1);
+  assert.equal(t.dump().requests.length, 1);
+  assert.equal(t.service('lighting', 'bridge').id, 3);
+});
+test('Individual recovery revokes existing sessions, throttles failures, emits scrubbed audit and refuses disabled access', async (ctx) => {
+  const { t, keys, login, advance, call } = await http(ctx);
+  const a = await login('works');
+  const newer = t.recover('works');
+  assert.equal(t.authenticate('works', keys.works), null);
+  assert.equal((await call('/staff/snow', null, a)).status, 401);
+  for (let i = 0; i < 5; i++)
+    assert.equal((await call('/staff/login', { login: 'works', password: keys.works })).status, 401);
+  const blocked = await call('/staff/login', { login: 'works', password: newer.works });
+  assert.equal(blocked.status, 429);
+  assert.ok(blocked.headers.get('retry-after'));
+  assert.equal((await call('/staff/login', { login: 'clerk', password: keys.clerk })).status, 303);
+  advance();
+  assert.equal((await call('/staff/login', { login: 'works', password: newer.works })).status, 303);
+  t.toggle('admin', 'works');
+  assert.equal(t.authenticate('works', t.recover('works').works), null);
+  const log = JSON.stringify(t.dump().events);
+  assert.match(log, /rate limited/);
+  assert.ok(!log.includes(newer.works));
+});
+test('Verified identity boundary requires a recent approved assurance and an explicit subject mapping', () => {
+  const policy = {
+    audience: 'pilot',
+    allowedAssurance: ['mfa'],
+    bindings: [{ issuer: 'https://id.example.org', sub: 'training-user', enabled: true, localId: 'parks' }],
+  };
+  const a = {
+    sub: 'training-user',
+    iss: policy.bindings[0].issuer,
+    acr: 'mfa',
+    aud: 'pilot',
+    exp: 3000,
+    auth_time: 990,
+    role: 'admin',
+  };
+  assert.equal(mapVerifiedIdentity(a, policy, 1000), 'parks');
+  for (const change of [
+    { aud: 'other' },
+    { acr: 'password' },
+    { exp: 999 },
+    { auth_time: 0 },
+    { auth_time: 1500 },
+    { iss: 'https://other.example.org' },
+    { sub: 'unmapped' },
+  ])
+    assert.equal(mapVerifiedIdentity({ ...a, ...change }, policy, 1000), null);
+  policy.bindings[0].enabled = false;
+  assert.equal(mapVerifiedIdentity(a, policy, 1000), null);
+  for (const scope of ['payments', 'gis', 'permitting', 'services']) {
+    const c = connectorReview(scope);
+    assert.equal(c.missing.length, 3);
+    assert.equal(
+      connectorReview(scope, Object.fromEntries(c.missing.map((k) => [k, 'sample']))).enabled,
+      false,
+    );
+  }
+});

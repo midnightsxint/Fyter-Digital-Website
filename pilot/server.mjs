@@ -1,4 +1,6 @@
-import { createServer } from 'node:http';
+import { createServer as httpsServer } from 'node:https';
+import { inspectPDF, serviceConfig as spec } from './workflows.mjs';
+import { createServer as httpServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { check, names, random, types } from './store.mjs';
 import * as v from './views.mjs';
@@ -9,7 +11,7 @@ async function fields(req, origin) {
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    check(size <= 65536, 'Form too large.', 413);
+    check(size <= 294912, 'Form too large.', 413);
     chunks.push(chunk);
   }
   const obj = Object.create(null);
@@ -23,6 +25,10 @@ async function fields(req, origin) {
       check(!Object.hasOwn(obj, key), 'Repeated field.', 400);
       if (key === 'upload') {
         if (!val.name && !val.size) continue;
+        if (val.type === 'application/pdf') {
+          obj.upload = inspectPDF(val.name, Buffer.from(await val.arrayBuffer()));
+          continue;
+        }
         check(val.type === 'text/plain' && val.size <= 32768, 'Attach UTF-8 plain text only.', 422);
         obj.upload = {
           name: val.name,
@@ -39,13 +45,15 @@ async function fields(req, origin) {
   }
   return obj;
 }
-export function createApp(t, { ttl = 1800000, clock = Date.now } = {}) {
+export function createApp(t, { ttl = 1800000, idle = 900000, tls = null, clock = Date.now } = {}) {
   const sessions = new Map(),
-    cookie = 'alder_' + random();
+    failures = new Map(),
+    cookie = (tls ? '__Host-alder_' : 'alder_') + random();
   let since = clock(),
     attempts = 0,
     requests = 0;
-  return createServer({ requestTimeout: 10000, headersTimeout: 10000 }, async (req, res) => {
+  const server = tls ? httpsServer : httpServer;
+  return server({ ...tls, requestTimeout: 10000, headersTimeout: 10000 }, async (req, res) => {
     const send = (status, type, data) => {
       res.writeHead(status, { 'Content-Type': type + '; charset=utf-8' });
       res.end(data);
@@ -62,11 +70,12 @@ export function createApp(t, { ttl = 1800000, clock = Date.now } = {}) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'same-origin');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    const origin = 'http://127.0.0.1:' + req.socket.localPort;
+    const protocol = tls ? 'https://' : 'http://';
+    const origin = protocol + '127.0.0.1:' + req.socket.localPort;
     let s;
     const page = (title, body, status = 200) => send(status, 'text/html', v.layout(title, body, s));
     try {
-      check('http://' + req.headers.host === origin && req.url.startsWith('/') && !req.url.startsWith('//'));
+      check(protocol + req.headers.host === origin && req.url.startsWith('/') && !req.url.startsWith('//'));
       const url = new URL(req.url, origin),
         p = url.pathname;
       check(url.origin === origin && ['POST', 'GET'].includes(req.method));
@@ -77,16 +86,27 @@ export function createApp(t, { ttl = 1800000, clock = Date.now } = {}) {
         .split(/;\s*/)
         .find((k) => k.startsWith(cookie + '='))
         ?.split('=')[1];
-      for (const [key, x] of sessions) if (x.end <= clock()) sessions.delete(key);
+      for (const [key, x] of sessions)
+        if (Math.min(x.end, x.last + idle) <= clock()) {
+          sessions.delete(key);
+          t.event('accounts', 0, x.login, 'session expired');
+        }
       if (clock() - since >= 60000) {
         since = clock();
         attempts = requests = 0;
+        failures.clear();
       }
       s = sessions.get(sid);
       const u = s && t.user(s.login);
-      if (!u) s = undefined;
+      if (!u || u.epoch !== s.epoch || u.dept !== s.dept || u.role !== s.role) {
+        sessions.delete(sid);
+        s = undefined;
+      } else if (p !== '/town.css') s.last = clock();
       const setCookie = (id, age) =>
-        res.setHeader('Set-Cookie', cookie + '=' + id + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + age);
+        res.setHeader(
+          'Set-Cookie',
+          cookie + '=' + id + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + age + (tls ? '; Secure' : ''),
+        );
       if (!post && p === '/town.css') return send(200, 'text/css', css);
       if (!post && p === '/') {
         const q = url.searchParams.get('q')?.slice(0, 100) || '',
@@ -101,7 +121,7 @@ export function createApp(t, { ttl = 1800000, clock = Date.now } = {}) {
         const ticket = t.service(f.topic, f.place);
         return page(
           'Service receipt',
-          `<h1>Practice request #${ticket.id}</h1><p>Routed locally to ${names[ticket.dept]}.</p><a href="/">Return home</a>`,
+          `<h1>Practice request #${ticket.id}</h1><p>Routed locally to ${names[ticket.dept]}.</p><p>Received · Exercise ${spec.version}. Only department staff can update this practice request.</p><a href="/">Return home</a>`,
         );
       }
       if (!post && p.startsWith('/legacy/')) {
@@ -115,23 +135,42 @@ export function createApp(t, { ttl = 1800000, clock = Date.now } = {}) {
         if (path[1] === 'record') return page(r.title, v.record(t, r));
         check(r.file, 'Document unavailable.', 404);
         res.setHeader('Content-Disposition', 'attachment; filename="' + r.file + '"');
+        if (r.file.endsWith('.pdf')) {
+          const rev = t.version(r.id, r.version);
+          const bytes = Buffer.from(rev.bytes, 'base64');
+          inspectPDF(r.file, bytes);
+          res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Length': bytes.length });
+          res.end(bytes);
+          return;
+        }
         return send(200, 'text/plain', r.text);
       }
       if (p === '/staff/login') {
         if (!post) return page('Staff access', v.login);
-        check(++attempts <= 12, 'Too many attempts. Wait one minute.', 429);
-        check(
+        const actor = (f.login && t.one('SELECT login FROM users WHERE login=?', f.login)?.login) || 'unknown';
+        const n = failures.get(actor) || 0;
+        if (++attempts > 20 || n >= 5) {
+          res.setHeader('Retry-After', String(Math.max(1, Math.ceil((60000 - clock() + since) / 1000))));
+          if (attempts === 21 || (n === 5 && attempts < 21))
+            t.event('accounts', 0, actor, 'sign-in rate limited');
+          check(false, 'Too many attempts. Wait one minute.', 429);
+        }
+        const identity =
           f.login &&
-            f.password &&
-            f.login.length <= 32 &&
-            f.password.length <= 128 &&
-            t.authenticate(f.login, f.password),
-          'Invalid credentials.',
-          401,
-        );
+          f.password &&
+          f.login.length <= 32 &&
+          f.password.length <= 128 &&
+          t.authenticate(f.login, f.password);
+        if (!identity) {
+          failures.set(actor, n + 1);
+          t.event('accounts', 0, actor, 'sign-in failed');
+          check(false, 'Invalid credentials.', 401);
+        }
+        failures.delete(actor);
+        t.event('accounts', 0, actor, 'session started');
         sessions.delete(sid);
         const id = random();
-        sessions.set(id, { login: f.login, end: clock() + ttl, csrf: random() });
+        sessions.set(id, { ...identity, last: clock(), end: clock() + ttl, csrf: random() });
         setCookie(id, Math.ceil(ttl / 1000));
         return redirect('/staff');
       }
@@ -149,6 +188,7 @@ export function createApp(t, { ttl = 1800000, clock = Date.now } = {}) {
         check(f.csrf === s.csrf);
         if (p === '/staff/logout') {
           sessions.delete(sid);
+          t.event('accounts', 0, s.login, 'signed out');
           setCookie('', 0);
           return redirect('/');
         }
@@ -156,6 +196,10 @@ export function createApp(t, { ttl = 1800000, clock = Date.now } = {}) {
           t.toggle(s.login, f.target);
           for (const [k, x] of sessions) if (x.login === f.target) sessions.delete(k);
           return redirect('/staff');
+        }
+        if (p === '/staff/ticket') {
+          t.routeTicket(s.login, f.seq, f.expected);
+          return redirect('/staff#inbox');
         }
         if (p === '/staff/save') {
           t.change(s.login, f.id, f);

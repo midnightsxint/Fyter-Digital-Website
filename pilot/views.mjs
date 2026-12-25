@@ -1,3 +1,4 @@
+import { categories, serviceConfig as spec } from './workflows.mjs';
 import { names, types } from './store.mjs';
 export const e = (s) =>
   String(s ?? '')
@@ -26,13 +27,13 @@ export function home(rows, q, type) {
 <div class="cards">${list(rows, (r) => `<article>${tag(types[r.type])}<h3>${link(r.id, r.title)}</h3><p>${e(r.body.slice(0, 140))}${r.body.length > 140 ? '…' : ''}</p><div class="meta">${e(names[r.dept])} · ${e(r.date)}</div></article>`) || '<p>No matches. Try fewer words or clear the filters.</p>'}</div>`;
 }
 const content = (r) =>
-  `<p class="text">${e(r.body)}</p>${r.text ? `<h2>Document in HTML</h2><div class="text inset">${e(r.text)}</div><p>Plain text · ${e(r.file)} · Check reading order and meaning against the source.</p>` : ''}`;
+  `<p class="text">${e(r.body)}</p>${r.text ? `<h2>Document in HTML</h2><div class="text inset">${e(r.text)}</div><p>${e(r.category)} · ${e(r.file)} · Check reading order and meaning against the source. A file check cannot establish accessibility.</p>` : ''}`;
 export function record(t, r) {
   return `<article class="narrow">${tag(names[r.dept] + ' / ' + types[r.type])}<h1>${e(r.title)}</h1><span>${e(r.date)} · Revision ${r.version}</span>${content(r)}
-${r.file ? `<p><a href="/files/${e(r.id)}">Download ${e(r.file)} (UTF-8 text)</a></p>` : ''}
+${r.file ? `<p><a href="/files/${e(r.id)}">Download ${e(r.file)} (${r.file.endsWith('.pdf') ? 'PDF' : 'UTF-8 text'})</a></p>` : ''}
 ${r.related ? `<p>Related record · ${link(r.related, t.published(r.related)?.title)}</p>` : ''}<a href="/">All records</a></article>`;
 }
-export const service = `<section class="narrow">${tag('Practice routing')}<h1>Request a service</h1><p>Choose fictional details. Requests stay on this computer. For emergencies, contact your local emergency services.</p><form method="post" action="/service"><label>Service<select required name="topic">${opts({ '': 'Select a service', street: 'Street repair', trail: 'Trail maintenance', records: 'Public record inquiry' })}</select></label><label>Location<select required name="place">${opts({ '': 'Select a landmark', library: 'Library', garden: 'Garden', bridge: 'Bridge' })}</select></label><button>Route sample request</button></form></section>`;
+export const service = `<section class="narrow">${tag('Practice routing')}<h1>Request a service</h1><p>Choose fictional details. Requests stay on this computer. Closed samples are eligible for operator removal after 30 days. For emergencies, contact your local emergency services.</p><form method="post" action="/service"><label>Service<select required name="topic">${opts({ '': 'Select a service', ...Object.fromEntries(Object.entries(spec.topics).map(([k, v]) => [k, v[0]])) })}</select></label><label>Location<select required name="place">${opts({ '': 'Select a landmark', ...spec.places })}</select></label><button>Route sample request</button></form></section>`;
 const history = (rows) =>
   `<h2>Audit history</h2>${list(rows, (a) => `<div class="line">${e(a.id)} · v${a.version} · ${e(a.action)} by ${e(a.actor)} <time>${e(a.at)}</time></div>`)}`;
 export function desk(t, u, token) {
@@ -48,7 +49,7 @@ export function desk(t, u, token) {
     u.role === 'author' ? t.all('SELECT * FROM requests WHERE dept=? ORDER BY seq DESC', u.dept) : [];
   return `<section class="hero">${tag((names[u.dept] || 'All departments') + ' / ' + u.role)}<div class="between"><h1>${admin ? 'Staff access' : 'Publishing desk'}</h1>${u.role === 'author' ? '<a class="button" href="/staff/new">Create a record</a>' : ''}</div><p>${{ author: 'Write a draft, check the details and send it for independent review.', reviewer: 'Check each submission for accuracy and accessibility before approval.', publisher: 'Review approved revisions and release them to the resident portal.', administrator: 'Manage account access and inspect activity.' }[u.role]}</p></section>
 ${admin ? list(t.all('SELECT login,role,enabled FROM users WHERE login<>?', u.login), (a) => `<form class="line" method="post" action="/staff/account">${token}${hidden('target', a.login)}${e(a.login)} · ${e(a.role)}<button>${a.enabled ? 'Disable' : 'Enable'} ${e(a.login)}</button></form>`) + history(t.all('SELECT * FROM events ORDER BY seq DESC')) : `<h2>Records · ${rows.length}</h2><div class="panel">${list(rows, (r) => `<div class="line"><div>${tag(types[r.type])}<a href="/staff/${e(r.id)}">${e(r.title)}</a></div><span>v${r.version} &nbsp; ${badge(r.state)}</span></div>`)}</div>`}
-${u.role === 'author' ? `<h2>Service inbox · ${tickets.length}</h2>${list(tickets, (a) => `<p>#${a.seq} · ${e(a.topic)} · ${e(a.place)}</p>`)}` : ''}`;
+${u.role === 'author' ? `<h2 id="inbox">Service inbox · ${tickets.length}</h2>${list(tickets, (a) => `<p>#${a.seq} · ${e(a.topic)} · ${e(a.place)} · <strong>${e(a.status)}</strong></p>${spec.transitions[a.status] ? `<form method="post" action="/staff/ticket">${token}${hidden('seq', a.seq)}${hidden('expected', a.status)}<button>Mark #${a.seq} ${e(spec.transitions[a.status])}</button></form>` : ''}`)}` : ''}`;
 }
 export function editor(t, u, row, token) {
   const r = row ? t.version(row.id, row.version) : {};
@@ -78,7 +79,7 @@ export function editor(t, u, row, token) {
    },
    r.related,
  )}</select></label>
- ${!row || row.type === 'document' ? `<label>Document records only · UTF-8 .txt, up to 32 KiB. Leave blank to keep an existing file.<input name="upload" type="file" accept=".txt"></label>` : ''}
+ ${!row || row.type === 'document' ? `<label>Document collection · UTF-8 .txt up to 32 KiB or the packaged agenda.pdf and minutes.pdf up to 256 KiB. Leave blank to keep a file. PDF content stays private through review.<input name="upload" type="file" accept=".txt,.pdf"></label><label>Text file category (PDFs use their verified category)<select name="category">${opts(Object.fromEntries(categories.map((c) => [c, c])), r.category || 'Public record')}</select></label>` : ''}
  <button name="action" value="${row ? 'save' : 'create'}">Save draft</button></form>${row?.state === 'draft' ? action('submit', 'Submit saved draft for review') : ''}`
      : ''
  }

@@ -32,8 +32,9 @@ async function run(name) {
     page.setDefaultTimeout(8000);
     const get = (role, name) => page.getByRole(role, { name, exact: true }).first();
     const click = async (role, name) => {
-      await get(role, name).click();
-      await page.waitForLoadState();
+      // A POST may redirect to the same URL. Arm the next load before dispatch,
+      // otherwise WebKit can report the previous page as already loaded.
+      await Promise.all([page.waitForEvent('load'), get(role, name).click()]);
     };
     const button = (name) => click('button', name);
     const link = (name) => click('link', name);
@@ -90,7 +91,8 @@ async function run(name) {
     await mark('Residents see published records in this fictional town.');
     await link('Request a service');
     await scan();
-    await button('Route sample request');
+    // Native required-field validation prevents navigation on this attempt.
+    await get('button', 'Route sample request').click();
     assert.ok(await page.locator('select:invalid').count());
     await page.locator('select[name=topic]').selectOption('street');
     await page.getByLabel('Location').selectOption('bridge');
@@ -116,6 +118,7 @@ async function run(name) {
     await get('button', 'Submit saved draft for review').scrollIntoViewIfNeeded();
     await mark('Submit the saved version for independent review.');
     await button('Submit saved draft for review');
+    await page.locator('article .state.review').waitFor();
     await capture('staff-record');
     await link('Workspace');
     await capture('staff');

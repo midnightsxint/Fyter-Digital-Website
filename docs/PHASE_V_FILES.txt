@@ -112,6 +112,7 @@ A	public/alder-request.jpg
 M	public/fyter-digital-capability-statement.pdf
 A	scripts/assurance.mjs
 A	scripts/check-access.mjs
+M	scripts/check-pilot.mjs
 M	scripts/check-ui.cjs
 A	scripts/evaluator.mjs
 M	scripts/intelligence.mjs

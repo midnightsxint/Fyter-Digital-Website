@@ -100,11 +100,16 @@ Use `EVALUATOR_CAPTURE=1 node scripts/evaluator.mjs` in a disposable copy for th
 
 ## Revision reference
 
-Fetched and verified production-refinement at Phase IV head 3145661eb51605c90db07eb246489b5e175fb95e. [Exact changed paths](PHASE_V_FILES.txt) are relative to that commit. The final V-F SHA is available from the draft PR head at handoff and the private review archive. Reproduce the range using the archive head to exclude future changes.
+Fetched and verified production-refinement at Phase IV head 3145661eb51605c90db07eb246489b5e175fb95e. [Exact changed paths](PHASE_V_FILES.txt) are relative to that commit. The final V-G SHA is available from the draft PR head at handoff and the private review archive. Reproduce the range using the archive head to exclude future changes.
 
 - 52b7cb3faa8a1d0279beb99ea061b42438bd3392 · V-A Extend private municipal revisions, controlled PDFs, access revocation and service workflows
 - 27240a9cef1cd2bbd70f23ab96ef72384ba06bab · V-B Rehearse larger transfers, trusted TLS, encrypted recovery and isolated deployment
 - e107a4189a6e737227322bc14c9a037cb2ddbaaf · V-C Show an evaluator the local publishing, request and migration evidence
 - 3d8e2cd7902f0648bd8f1118c557b475090d2997 · V-D Gate municipal costing and capacity on named evidence and annual service limits
 - 0a376c8e9e45df87dd69dd8814b6edd1685096a9 · V-E Reconcile readiness evidence and separate evaluator, operator and partner materials
-- V-F · Consolidated handoff and exact path manifest
+- e90bf24d23ee09f1681b81daffcaf20083488fd9 · V-F Consolidated handoff and exact path manifest
+- V-G · Stabilize document navigation checks during same-URL form redirects
+
+### Hosted failure and correction
+
+[Run 51794232262](https://github.com/midnightsxint/Fyter-Digital-Website/actions/runs/51794232262) at V-F passed the three test suites and the Chromium and Firefox core exercises. WebKit destroyed the previous document context while the test was measuring reflow immediately after submitting the saved draft. Waiting on the current document after clicking could resolve before the same-URL redirect completed. The three pilot browser drivers now listen for the next document load before dispatch. The publishing exercise also requires an explicit review-state badge. Native invalid submissions still require validation without navigation. No accessibility, permission or publication assertion was removed. See REVISION.txt in the review archive for the V-G hosted outcome.

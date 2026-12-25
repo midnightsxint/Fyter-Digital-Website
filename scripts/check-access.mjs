@@ -21,7 +21,8 @@ const root = 'http://127.0.0.1:' + app.address().port;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/chromium' });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 page.setDefaultTimeout(4500);
-const button = (n) => page.getByRole('button', { name: n, exact: true }).click();
+const button = (n) =>
+  Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: n, exact: true }).click()]);
 const field = (n) => page.locator('[name=' + n + ']');
 const check = async (name) => {
   await page.evaluate(axe.source);

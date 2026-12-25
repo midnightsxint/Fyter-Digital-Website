@@ -29,8 +29,8 @@ let scans = 0;
 page.setDefaultTimeout(10000);
 const field = (n) => page.locator('[name="' + n + '"]');
 const hit = async (label, role = 'button') => {
-  await page.getByRole(role, { name: label, exact: true }).first().click();
-  await page.waitForLoadState();
+  const control = page.getByRole(role, { name: label, exact: true }).first();
+  await Promise.all([page.waitForEvent('load'), control.click()]);
 };
 const go = (path) => page.goto(root + path);
 const sign = async (id) => {

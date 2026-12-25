@@ -14,7 +14,7 @@
         "criterion": "Design, responsiveness and usability",
         "earned": 13,
         "maximum": 15,
-        "evidence": "EV-GOV, EV-PROC · Mobile and desktop reviews, seven widths. No moderated task study."
+        "evidence": "EV-V-WEB · Government journey and actual captures checked across seven widths. No moderated study."
       },
       {
         "criterion": "Performance",
@@ -26,7 +26,7 @@
         "criterion": "Accessibility",
         "earned": 12,
         "maximum": 15,
-        "evidence": "EV-AXE and EV-PDF · 21 automated states, keyboard and print. Manual signoff outstanding."
+        "evidence": "EV-V-AT · 18 flagship and three simulation scans, modal and keyboard checks. Manual signoff outstanding."
       },
       {
         "criterion": "Security and privacy",
@@ -51,7 +51,7 @@
   {
     "name": "Government procurement",
     "target": 95,
-    "total": 53,
+    "total": 55,
     "items": [
       {
         "criterion": "Mandatory eligibility",
@@ -67,9 +67,9 @@
       },
       {
         "criterion": "Technical solution",
-        "earned": 12,
+        "earned": 13,
         "maximum": 15,
-        "evidence": "EV-SITE, EV-RELEASE · Working authenticated CMS with seven collections. Agency infrastructure and integrations unresolved."
+        "evidence": "EV-V-FORM and EV-V-PDF · Restricted publishing, service routing and status demonstrated. No general uploads or agency integration."
       },
       {
         "criterion": "Accessibility methodology",
@@ -85,15 +85,15 @@
       },
       {
         "criterion": "Implementation methodology",
-        "earned": 8,
+        "earned": 9,
         "maximum": 10,
-        "evidence": "EV-DELIVERY · 17 gated stages and templates. Unrehearsed with a client."
+        "evidence": "EV-V-SCALE · Two measured migration and recovery rehearsals support the gated delivery method. No client acceptance."
       },
       {
         "criterion": "Demonstration",
         "earned": 9,
         "maximum": 10,
-        "evidence": "EV-SEARCH · End-to-end workflow in three hosted browsers. Evaluator acceptance pending."
+        "evidence": "EV-V-DEMO · Recorded workflow, cross-browser core and teach-back script. Independent review open."
       },
       {
         "criterion": "Pricing",
@@ -112,37 +112,37 @@
   {
     "name": "Government delivery",
     "target": 95,
-    "total": 61,
+    "total": 65,
     "items": [
       {
         "criterion": "Reusable platform capability",
-        "earned": 13,
+        "earned": 14,
         "maximum": 20,
-        "evidence": "EV-SITE, EV-RELEASE · Independently runnable SQL-backed authoring and approval with revisions. Pilot only."
+        "evidence": "EV-V-PDF and EV-V-FORM · Controlled files and department queues. Supported production CMS remains a proposal."
       },
       {
         "criterion": "Migration and integration",
-        "earned": 10,
+        "earned": 11,
         "maximum": 15,
-        "evidence": "EV-TRANSFER · Clean reimport and link checks, 12 records. No real connector or full-scale migration."
+        "evidence": "EV-V-SCALE · 240 and 2,400 synthetic records reconciled. No customer inventory or live system."
       },
       {
         "criterion": "Accessibility verification",
         "earned": 10,
         "maximum": 15,
-        "evidence": "EV-MANUAL-IV and EV-SEARCH · 17 additional Chromium scans, keyboard path and restricted document formats. Qualified manual review pending."
+        "evidence": "EV-V-AT · Extended automation, HTML and worksheet. Human AT and document review still required."
       },
       {
         "criterion": "Security and reliability",
-        "earned": 10,
+        "earned": 11,
         "maximum": 15,
-        "evidence": "EV-ROLES and EV-RECOVERY · Enforced roles, revocation, verified local restore. No hosted MFA or off-site recovery."
+        "evidence": "EV-V-TLS and EV-V-AUTH · Encrypted recovery, TLS and revocation verified locally. No external operations or federation."
       },
       {
         "criterion": "Testing and acceptance",
-        "earned": 12,
+        "earned": 13,
         "maximum": 15,
-        "evidence": "EV-REGRESSION · Seven pilot groups and cross-browser workflow, no independent acceptance."
+        "evidence": "EV-V-QA · Eleven pilot groups, 49 pilot scan executions and actual file release checks. Independent acceptance open."
       },
       {
         "criterion": "Staffing and implementation capacity",
@@ -161,7 +161,7 @@
   {
     "name": "Operational systems",
     "target": 95,
-    "total": 63,
+    "total": 65,
     "items": [
       {
         "criterion": "CRM and data interoperability",
@@ -171,15 +171,15 @@
       },
       {
         "criterion": "Procurement workflow",
-        "earned": 11,
+        "earned": 12,
         "maximum": 15,
-        "evidence": "EV-MATRIX and EV-WEIGHTS · Dated qualification gates and official weight checks using supplied data. Package gaps remain."
+        "evidence": "EV-V-DN, EV-V-OX and EV-V-COST · Duplicate reference and staff allocation gates tested. Official files incomplete."
       },
       {
         "criterion": "Sales and financial reporting",
-        "earned": 5,
+        "earned": 6,
         "maximum": 15,
-        "evidence": "Margin and cost ceilings modeled. No actual revenue reconciliation."
+        "evidence": "EV-V-COST · Tested separate annual floors, scenario model and empty input hold. No confirmed costs or revenue reporting."
       },
       {
         "criterion": "Delivery management",

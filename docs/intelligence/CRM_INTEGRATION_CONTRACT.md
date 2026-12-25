@@ -29,3 +29,16 @@ Keep intake disabled. Before a synthetic staging run supply a named technical an
 `server/crm.test.ts` signs synthetic envelopes, passes them through receiveSigned and starts `scripts/receiver-fixture.mjs` as a fresh SQLite process for each reservation. The sequence is created/queued, duplicate/review, duplicate/review, conflict/review, with one durable job. This private test has no network listener or delivery worker. The review flag pauses investigation. A queue receipt never implies an opportunity, staff alert or email was delivered.
 
 Next run the same cases against an authorized sandbox. Include bearer denial, wrong timestamp, duplicate after lost response, conflicting payload, restart during notification, downstream outage, restore, read-back and deletion. Capture sanitized correlation IDs and timestamps with a named reviewer. Keep the website ledger unresolved on ambiguity. Require approval before connecting any live receiver.
+
+## Phase V · joint acceptance record
+
+Keep fyter.handoff/1 tasks separate from fyter.crm/1 inquiry processing. The receiving team fills in this record privately. Exchange only references to approved secrets. A sandbox request is permitted only with the owner's authorization. The local signed fixture has no authority to contact a provider.
+
+| Owner | Supply before testing | Evidence required |
+|---|---|---|
+| Partner security | Authorized origin, ingress restrictions, tenant, credentials profile, secret manager references, rotation and revocation window | Bearer denial, wrong tenant, stale timestamp, altered bytes and revoked credential fail closed |
+| Integration owner | Accepted schema versions, size and timeout limits, field map, five destinations, response and conflict semantics | Version fixture, exact receipt, destination and ID match, redirect refused, duplicate after restart produces one job |
+| Operations | Evidence lookup by original ID, partial failure journal, backup scope, deletion and replay retention, dead-letter owner | Demonstrate absent versus uncertain write, restore, controlled retry and independent alert receipt |
+| Business owner | Contact matching rules, opportunity owner, consent, suppression and provider notification evidence | Read back records, separately verify staff and customer delivery or suppression, approve exception handling |
+
+For each field record FYTER path / recipient path / type and length / required or optional / normalization / null handling / owner / read-back assertion. Keep free text restricted and exclude resident records. Begin with the enclosed synthetic example. Sign each transmission at send time using fresh timestamp and unchanged request ID and body. Capture redacted evidence ID, UTC, schema and outcome per step. Revoke test secrets after the drill. On a mismatch keep intake off, preserve the queue, investigate with the named owner and rerun from a clean sandbox. Signatures for the partner, security, operations and founder remain outstanding.

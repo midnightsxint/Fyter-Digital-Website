@@ -24,3 +24,7 @@ A blocked essential task or mandatory failure stops acceptance. Give an accessib
 ## Phase IV date evidence · 2026-12-24
 
 SRC-IV-ADA and SRC-IV-DOJ are official guidance links externally checked by ChatGPT according to the founder on December 24, 2026. The April 2026 interim final rule reportedly extended the dates to **April 26, 2027** for covered entities with at least 50,000 people and **April 26, 2028** for smaller covered entities and special districts. The applicable rule standard is WCAG 2.1 AA. FYTER targets WCAG 2.2 AA internally. Codex retrieval was blocked. Confirm entity class, current rule, exceptions and any earlier or additional contractual requirements individually. Use [the qualified pilot worksheet](../../pilot/VERIFICATION.md) to collect manual evidence. No date constitutes permission to defer existing access duties.
+
+## Phase V · December 25, 2026
+
+Use the [two-product manual review](../phase5/ACCESSIBILITY.md) and CSV for current coverage. Confirm applicability and amendments separately. The 70 Chromium axe executions cover overlapping states. No human acceptance or certification has been recorded.

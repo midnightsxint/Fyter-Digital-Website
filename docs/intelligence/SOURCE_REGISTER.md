@@ -37,3 +37,7 @@ SRC-IV is the directive received on 2026-12-24 UTC. The following links were att
 | SRC-IV-DOJ | [DOJ small entities](https://www.ada.gov/resources/small-entity-compliance-guide/) | ChatGPT retrieval reported by founder · 2026-12-24 |
 
 **Ocala identity check.** The first supplied GUID matches Carson and is rejected. Only ocala.legistar.com, ID 7687670, GUID E9085CFF-D47A-4A13-AD26-D75963EB0903 is retained as the supplied candidate. The URL structure matches the correction. Record title, action, agreement and attachments still require independent verification. Do not use this estimate in bidding.
+
+## Phase V · December 25, 2026
+
+SRC-V is the founder's Phase V directive received December 25, 2026 UTC. Question deadlines and Title II dates are supplied evidence. SRC-V-DN, SRC-V-TOWN, SRC-V-OX, SRC-V-GUIDE and SRC-V-RULE in [sources.json](sources.json) record attempted official URLs. CONNECT 403 persisted on retry. No document, amendment, authorized portal attachment or current legal text was independently retrieved. Record any later official version, retrieval UTC, digest, affected clauses and second reader before changing the hold.

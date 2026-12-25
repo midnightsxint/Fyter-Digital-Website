@@ -202,5 +202,56 @@
     "provenance": "ChatGPT retrieval reported by founder",
     "supplied": "2026-12-24",
     "externalRetrievalDate": "2026-12-24"
+  },
+  {
+    "id": "SRC-V",
+    "retrieved": "2026-12-25",
+    "status": "supplied",
+    "provenance": "Founder directive Phase V. External facts supplied separately from local engineering evidence."
+  },
+  {
+    "id": "SRC-V-DN",
+    "url": "https://www.delnortecolorado.com/wp-content/uploads/2026/11/Website-Request-for-Proposals-ACC.pdf",
+    "attempted": "2026-12-25",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403 on retry",
+    "provenance": "Official reference supplied by founder, content unverified in this environment",
+    "supplied": "2026-12-25"
+  },
+  {
+    "id": "SRC-V-TOWN",
+    "url": "https://www.delnortecolorado.com/",
+    "attempted": "2026-12-25",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403 on retry",
+    "provenance": "Official reference supplied by founder, content unverified in this environment",
+    "supplied": "2026-12-25"
+  },
+  {
+    "id": "SRC-V-OX",
+    "url": "https://www.oxfordmsbids.com/projects/21382/details/2026-031-municipal-website-design-hosting-maintenance-services-rfp",
+    "attempted": "2026-12-25",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403 on retry",
+    "provenance": "Official reference supplied by founder, content unverified in this environment",
+    "supplied": "2026-12-25"
+  },
+  {
+    "id": "SRC-V-GUIDE",
+    "url": "https://www.ada.gov/resources/small-entity-compliance-guide/",
+    "attempted": "2026-12-25",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403 on retry",
+    "provenance": "Official reference supplied by founder, content unverified in this environment",
+    "supplied": "2026-12-25"
+  },
+  {
+    "id": "SRC-V-RULE",
+    "url": "https://www.ada.gov/notices/2024/03/08/web-rule/",
+    "attempted": "2026-12-25",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403 on retry",
+    "provenance": "Official reference supplied by founder, content unverified in this environment",
+    "supplied": "2026-12-25"
   }
 ]

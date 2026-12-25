@@ -1,62 +1,64 @@
-# Phase IV · four independent readiness assessments
+# Phase V · independent readiness assessments
 
-Internal assessments dated 2026-12-24 UTC. The [Phase III snapshot](scores-phase3.json) fixes criteria, order, maxima and targets. Checks reject drift or incorrect arithmetic. [Evidence register](EVIDENCE_REGISTER.md) · [current scores](scores.json). These are management judgments, without external certification or award probability.
+December 25, 2026 UTC. Internal engineering judgments only. [Phase III](scores-phase3.json) and [Phase IV](scores-phase4.json) fix criteria, maxima and targets. Computed totals in [scores.json](scores.json) reconcile to [evidence](EVIDENCE_REGISTER.md). No outside auditor, production validation or award prediction is implied.
 
-Planned indicates a design. Implemented indicates code or an artifact. Demonstrated requires an observed exercise. Tested requires repeatable checks within the stated scope. Independently verified needs an outside reviewer. Production verified requires live evidence on an authorized system. CI is hosted synthetic testing. Blocked marks unresolved dependencies.
+Planned means a design. Implemented means code or material exists. Demonstrated requires an observed exercise. Tested requires repeatable checks in the specified environment. Independently verified requires a separate reviewer. Production verified requires observed results on an authorized live system. Hosted CI uses synthetic data.
 
-## A · Corporate website · 81 → 82/100 · target 97
+Each new exercised control below receives at most one additional point per criterion. Procurement gains technical and implementation proof, delivery gains platform, migration, recovery and test evidence, and operations gains procurement and cost controls. No added points for legal, staffing, identity federation, CRM delivery, production or manual acceptance claims.
+
+## A · Corporate website · 82 → 82/100 · target 97
 
 | Criterion | Earned | Available | Evidence and limits |
 |---|---:|---:|---|
 | Functionality and reliability | 18 | 20 | EV-BASE, EV-SECURITY · HTTP, restart and error paths pass. No hosted recovery rehearsal. |
-| Design, responsiveness and usability | 13 | 15 | EV-GOV, EV-PROC · Mobile and desktop reviews, seven widths. No moderated task study. |
+| Design, responsiveness and usability | 13 | 15 | EV-V-WEB · Government journey and actual captures checked across seven widths. No moderated study. |
 | Performance | 14 | 15 | Local Lighthouse and 16 route samples. No public field INP. |
-| Accessibility | 12 | 15 | EV-AXE and EV-PDF · 21 automated states, keyboard and print. Manual signoff outstanding. |
+| Accessibility | 12 | 15 | EV-V-AT · 18 flagship and three simulation scans, modal and keyboard checks. Manual signoff outstanding. |
 | Security and privacy | 12 | 15 | EV-AUTH, EV-SECURITY · Validations and clean audits. Deployment and processor approvals open. |
 | Conversion and verified delivery | 5 | 10 | EV-CRM · Synthetic receipt and failures covered. EV-RECEIPT is blocked. |
 | SEO and content credibility | 8 | 10 | EV-PUBLIC · Published-scope copy tied to two actual pilot captures and a printable statement. No verified references or active indexing. |
 | **Total** | **82** | **100** | Internal review only |
 
-## B · Government procurement · 48 → 53/100 · target 95
+## B · Government procurement · 53 → 55/100 · target 95
 
 | Criterion | Earned | Available | Evidence and limits |
 |---|---:|---:|---|
 | Mandatory eligibility | 0 | 15 | EV-MATRIX and EV-WEIGHTS · No verified mandatory eligibility or complete solicitation. |
 | Relevant experience and references | 0 | 15 | No approved municipal references or awards. |
-| Technical solution | 12 | 15 | EV-SITE, EV-RELEASE · Working authenticated CMS with seven collections. Agency infrastructure and integrations unresolved. |
+| Technical solution | 13 | 15 | EV-V-FORM and EV-V-PDF · Restricted publishing, service routing and status demonstrated. No general uploads or agency integration. |
 | Accessibility methodology | 10 | 15 | EV-MANUAL-IV · Qualified worksheet and automated scans only. Contract-specific review pending. |
 | Security and continuity | 7 | 10 | EV-ROLES, EV-RECOVERY · Local permissions and recovery exercised. Hosting commitments unresolved. |
-| Implementation methodology | 8 | 10 | EV-DELIVERY · 17 gated stages and templates. Unrehearsed with a client. |
-| Demonstration | 9 | 10 | EV-SEARCH · End-to-end workflow in three hosted browsers. Evaluator acceptance pending. |
+| Implementation methodology | 9 | 10 | EV-V-SCALE · Two measured migration and recovery rehearsals support the gated delivery method. No client acceptance. |
+| Demonstration | 9 | 10 | EV-V-DEMO · Recorded workflow, cross-browser core and teach-back script. Independent review open. |
 | Pricing | 3 | 5 | Private sensitivity tests pass. Inventory, rates and capacity unverified. |
 | Training and support | 4 | 5 | EV-TRAIN · Recorded walkthrough and operating drill. No staff signoff or contracted support. |
-| **Total** | **53** | **100** | Internal review only |
+| **Total** | **55** | **100** | Internal review only |
 
-## C · Government delivery · 45 → 61/100 · target 95
+## C · Government delivery · 61 → 65/100 · target 95
 
 | Criterion | Earned | Available | Evidence and limits |
 |---|---:|---:|---|
-| Reusable platform capability | 13 | 20 | EV-SITE, EV-RELEASE · Independently runnable SQL-backed authoring and approval with revisions. Pilot only. |
-| Migration and integration | 10 | 15 | EV-TRANSFER · Clean reimport and link checks, 12 records. No real connector or full-scale migration. |
-| Accessibility verification | 10 | 15 | EV-MANUAL-IV and EV-SEARCH · 17 additional Chromium scans, keyboard path and restricted document formats. Qualified manual review pending. |
-| Security and reliability | 10 | 15 | EV-ROLES and EV-RECOVERY · Enforced roles, revocation, verified local restore. No hosted MFA or off-site recovery. |
-| Testing and acceptance | 12 | 15 | EV-REGRESSION · Seven pilot groups and cross-browser workflow, no independent acceptance. |
+| Reusable platform capability | 14 | 20 | EV-V-PDF and EV-V-FORM · Controlled files and department queues. Supported production CMS remains a proposal. |
+| Migration and integration | 11 | 15 | EV-V-SCALE · 240 and 2,400 synthetic records reconciled. No customer inventory or live system. |
+| Accessibility verification | 10 | 15 | EV-V-AT · Extended automation, HTML and worksheet. Human AT and document review still required. |
+| Security and reliability | 11 | 15 | EV-V-TLS and EV-V-AUTH · Encrypted recovery, TLS and revocation verified locally. No external operations or federation. |
+| Testing and acceptance | 13 | 15 | EV-V-QA · Eleven pilot groups, 49 pilot scan executions and actual file release checks. Independent acceptance open. |
 | Staffing and implementation capacity | 0 | 10 | No verified staffing plan or committed backup capacity. |
 | Training and ongoing support | 6 | 10 | EV-TRAIN · Actual recorded task, checklist and support procedure. No staffed service. |
-| **Total** | **61** | **100** | Internal review only |
+| **Total** | **65** | **100** | Internal review only |
 
-## D · Operational systems · 58 → 63/100 · target 95
+## D · Operational systems · 63 → 65/100 · target 95
 
 | Criterion | Earned | Available | Evidence and limits |
 |---|---:|---:|---|
 | CRM and data interoperability | 14 | 20 | EV-QUEUE · Durable local replay and review across process exits. Partner receipts unverified. |
-| Procurement workflow | 11 | 15 | EV-MATRIX and EV-WEIGHTS · Dated qualification gates and official weight checks using supplied data. Package gaps remain. |
-| Sales and financial reporting | 5 | 15 | Margin and cost ceilings modeled. No actual revenue reconciliation. |
+| Procurement workflow | 12 | 15 | EV-V-DN, EV-V-OX and EV-V-COST · Duplicate reference and staff allocation gates tested. Official files incomplete. |
+| Sales and financial reporting | 6 | 15 | EV-V-COST · Tested separate annual floors, scenario model and empty input hold. No confirmed costs or revenue reporting. |
 | Delivery management | 10 | 15 | EV-TRANSFER and EV-TRAIN · Rehearsed transfer and operating drill. No client delivery. |
 | Knowledge management | 8 | 10 | EV-SOURCES · Expanded provenance. Official retrieval blocked. |
 | Agent coordination | 6 | 10 | EV-HANDOFF · Scoped transfer contract only. No inter-system round trip. |
 | Security and governance | 7 | 10 | EV-ROLES and EV-RECOVERY · Tested local separation and recovery. No organizational assurance. |
 | Renewal operations | 2 | 5 | Obligation and notice fields. No active renewal schedule or tested reminders. |
-| **Total** | **63** | **100** | Internal review only |
+| **Total** | **65** | **100** | Internal review only |
 
-The four results remain separate. Agency criteria govern every bid. Unresolved mandatory clauses, missing eligible personnel and references, critical vulnerabilities, failed required acceptance, unverified live lead delivery or missing operational control evidence block the relevant decision regardless of score. The founder retains bid, pricing, contracting and release authority.
+Original acquisition and delivery gates remain binding. Agency terms govern. Missing mandatory proof, personnel, references, critical vulnerabilities, failed acceptance, unverified live lead delivery or absent operational evidence block the relevant decision at any score. Founder authority remains necessary for pricing, contracting, submission and activation.

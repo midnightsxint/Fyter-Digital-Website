@@ -28,3 +28,15 @@ Do not score unavailable evidence as zero market capability. Start every compari
 | Streamline VPAT | Supplied accessibility disclosure location | CAP-05. HTML alternative and release review. Obtain dated version, actual conformance report, exceptions, testing scope and remediation commitments. |
 
 CAP-10 remains unnormalized. See [contract evidence and limits](COMPETITIVE_INTELLIGENCE.md). Product references establish research targets only.
+
+## Phase V · December 25, 2026
+
+Use the [current candidate comparison](../phase5/ARCHITECTURE.md) alongside the historical vendor evidence. No new vendor verification is assumed.
+
+| Capability | Local FYTER evidence | Qualification limit |
+|---|---|---|
+| Editorial access | Revocation, department roles, stale revision rejection | No federated MFA or directory |
+| Documents | Two controlled PDFs, text, private review and public alternative | No general scan, OCR or PDF certification |
+| Service workflow | Versioned choice form, receipt and private status transitions | No agency dispatcher or real resident data |
+| Continuity and ownership | 240 and 2,400 records with reconciled imports and local restores | No contracted hosting or recovery time |
+| Operator assurance | Restricted container and TLS drill | No independent agency evaluation |

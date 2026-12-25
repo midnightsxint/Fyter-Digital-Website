@@ -59,3 +59,28 @@ Earlier rows retain their historical scope. Current implementation and acceptanc
 | REQ-LOCAL | Deliver isolated runnable review builds | implemented | [EV-LOCAL](../../pilot/start.mjs) |
 | REQ-SCORES | Retain founder weights and decision gates | tested | [EV-SCORES](READINESS_RUBRICS.md) |
 | REQ-REPORT | Provide controlled engineering handoff | implemented | [EV-REPORT](../PHASE_IV.md) |
+
+## Phase V · December 25, 2026
+
+Internal evidence. Test scope is synthetic unless stated otherwise. Human owners unassigned. See [requirements](requirements.json) for verification and dependencies.
+
+| ID | Evidence | Scope | Status | Artifact |
+|---|---|---|---|---|
+| REQ-V-BASE | EV-V-BASE | Confirm working branch and preservation | tested | [Review](../TRACKER.md) |
+| REQ-V-COUNT | EV-V-COUNT | Reconcile historic test groups | tested | [Review](../PHASE_V.md) |
+| REQ-V-CMS | EV-V-CMS | Select maintainable production direction | planned | [Review](../phase5/ARCHITECTURE.md) |
+| REQ-V-PDF | EV-V-PDF | Restrict file publication and preserve alternatives | tested | [Review](../../pilot/documents.json) |
+| REQ-V-AUTH | EV-V-AUTH | Enforce access revocation and identity mapping | tested | [Review](../../pilot/pilot.test.mjs) |
+| REQ-V-FORM | EV-V-FORM | Route fictional service requests | tested | [Review](../../pilot/workflows.mjs) |
+| REQ-V-SCALE | EV-V-SCALE | Measure repeatable municipal transfer | tested | [Review](../evidence/phase5-migration.json) |
+| REQ-V-TLS | EV-V-TLS | Exercise TLS and encrypted recovery | tested | [Review](../../deployment/recovery.sh) |
+| REQ-V-AT | EV-V-AT | Prepare qualified accessibility review | implemented | [Review](../phase5/ACCESSIBILITY.md) |
+| REQ-V-DN | EV-V-DN | Reconcile similar work and personnel requirements | blocked | [Review](DEL_NORTE.md) |
+| REQ-V-OX | EV-V-OX | Map evidence to supplied evaluation factors | blocked | [Review](OXFORD.md) |
+| REQ-V-COST | EV-V-COST | Protect support and labor capacity | tested | [Review](assurance.json) |
+| REQ-V-DEMO | EV-V-DEMO | Provide guided evaluator proof | demonstrated | [Review](../phase5/EVALUATOR.md) |
+| REQ-V-WEB | EV-V-WEB | Expose bounded municipal evidence | tested | [Review](../evidence/phase5-site.json) |
+| REQ-V-CRM | EV-V-CRM | Maintain signed intake separation | tested | [Review](CRM_INTEGRATION_CONTRACT.md) |
+| REQ-V-SHARE | EV-V-SHARE | Keep advisory handoff restricted | tested | [Review](../../scripts/intelligence.mjs) |
+| REQ-V-QA | EV-V-QA | Repeat acceptance and cross-browser exercises | tested | [Review](../../.github/workflows/quality.yml) |
+| REQ-V-PACK | EV-V-PACK | Deliver separate review and operation packages | implemented | [Review](../PHASE_V.md) |

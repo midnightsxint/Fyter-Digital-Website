@@ -10,3 +10,4 @@ coverage/
 *.sqlite*
 *.part
 .alder-crossing-pilot/
+.alder-crossing-v/

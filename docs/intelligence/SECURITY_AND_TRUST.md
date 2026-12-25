@@ -24,3 +24,7 @@ At offboarding inventory accounts and licenses, transfer registrar and DNS contr
 ## Phase IV verification boundary
 
 See [pilot controls and escalation](../../pilot/VERIFICATION.md), [local test results](../evidence/phase4-pilot.txt) and [operator procedure](../../pilot/README.md). Retain separate scopes for local recovery, hosted synthetic CI, independent acceptance and production. Verify the jurisdiction and custody of every backup, an approved off-site retention schedule, loss tolerance, alert recipients and a witnessed restore at representative scale before launch. No documented control confers a certification.
+
+## Phase V · December 25, 2026
+
+The [controlled deployment drill](../../deployment/README.md) covers restricted local TLS and encrypted recovery. Revoke staff access after assignment changes. The offline identity mapping check has no connected IdP. Require external alert receipts, approved retention and witnessed off-site recovery.

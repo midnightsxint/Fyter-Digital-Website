@@ -48,3 +48,7 @@ Commercial can reuse discovery, industry templates, inventory, test automation, 
 ## Phase IV implementation boundary
 
 [Standalone pilot](../../pilot/README.md) and [platform decision](../../pilot/VERIFICATION.md). The production decision remains open. The CMS has no inbound connection from the flagship, shared identity, database, connector or CRM. Its service exercise routes predefined choices only. Isolate test instances by private data home and port. Use separate service accounts and hosts for any future client systems. The original public demonstration remains an in-memory simulation.
+
+## Phase V · December 25, 2026
+
+The [current comparison](../phase5/ARCHITECTURE.md) recommends a managed single-agency Drupal candidate, subject to pricing, staffing, control verification and agency approval. Preserve the independent pilot as an executable acceptance model.

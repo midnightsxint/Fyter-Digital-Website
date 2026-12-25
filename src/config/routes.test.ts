@@ -4,7 +4,7 @@ import { ROUTES, buildJsonLd, findRoute, getSitemapRoutes } from './routes';
 import { PUBLISHED_PROJECTS } from '../content/projects';
 import { SERVICE_DETAILS } from '../content/services';
 
-test('all 7 service detail pages and both project case routes exist in route registry', () => {
+test('all 7 service detail pages and all four project case routes exist in route registry', () => {
   for (const service of SERVICE_DETAILS) {
     const found = findRoute(service.path);
     assert.ok(found, `Missing route for ${service.path}`);

@@ -1,5 +1,6 @@
 @import "./statement.css";
 @import "tailwindcss";
+@import "./flagship.css";
 
 :root {
   --obsidian: #030a14;

@@ -7,7 +7,7 @@ const routes = fs
   .readdirSync('dist', { recursive: true })
   .filter((p) => p.endsWith('index.html'))
   .map((p) => '/' + p.replace(/\/?index.html$/, ''));
-assert.equal(routes.length, 27);
+assert.equal(routes.length, 29);
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/chromium' });
   try {

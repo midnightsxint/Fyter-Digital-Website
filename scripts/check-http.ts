@@ -38,8 +38,8 @@ for (const route of ROUTES) {
     assert.equal(org.telephone, COMPANY.phoneHref.slice(4));
   }
 }
-assert.equal(titles.size, 27);
-assert.equal(descriptions.size, 27);
+assert.equal(titles.size, 29);
+assert.equal(descriptions.size, 29);
 assert.ok(!titles.has(undefined) && !descriptions.has(undefined));
 for (const path of ['/server.js', '/build-info.json', '/missing-test-path', '/api/missing','/api/inquiries','/api/inquiries/fyter_private','/api/inquiries/export','/local.sqlite','/server/ledger.ts','/work/unlisted', '/sitemap.xml']) {
   const r = await fetch(base + path);
@@ -61,7 +61,7 @@ const post = async (body: string) =>
 assert.equal((await post('{')).status, 400);
 assert.equal((await post(JSON.stringify({ x: 'a'.repeat(35000) }))).status, 413);
 assert.equal((await post('{}')).status, 403);
-console.log('27 routes, unique metadata, schema, identity, 404s, static headers, indexing and API guards passed');
+console.log('29 routes, unique metadata, schema, identity, 404s, static headers, indexing and API guards passed');
 
 const home = await (await fetch(base)).text();
 const bundle = home.match(/src="(\/assets\/index-[\w-]+\.js)"/)?.[1];

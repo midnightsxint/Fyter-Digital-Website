@@ -8,6 +8,7 @@ import { Link } from '../lib/router';
 import { useSensory } from '../sensory/SensoryEngine';
 
 export function PricingPage() {
+  const [goal, setGoal] = React.useState('');
   const meta = findRoute('/pricing');
   const { setDossierOpen, playClick } = useSensory();
 
@@ -24,54 +25,63 @@ export function PricingPage() {
       />
 
       <SectionRule className="bg-[var(--wash)] text-[var(--text)]">
-        <div className="container-fyter space-y-6">
-          <div className="divide-y divide-[var(--hairline)] border border-[var(--hairline)] bg-[var(--paper)] rounded-xl overflow-hidden shadow-[0_14px_34px_-24px_rgba(3,10,20,0.22)]">
-            {COMMERCIAL_TIERS.map((tier, idx) => {
-              const proposalLink =
-                tier.slug === 'enterprise'
-                  ? `/proposal?division=enterprise&tier=${tier.slug}`
-                  : `/proposal?division=commercial&tier=${tier.slug}`;
+        <div className="container-fyter">
+          <h2 className="section-heading">What needs to change?</h2>
+          <div role="group" aria-label="Highlight a package by project goal" className="scope-goals">
+            {[
+              'Show all',
+              'Launch a site',
+              'Get more inquiries',
+              'Connect systems',
+              'Coordinate locations',
+            ].map((label, i) => {
+              const slug = COMMERCIAL_TIERS[i - 1]?.slug ?? '';
               return (
-                <article
-                  key={tier.slug}
-                  className="p-6 md:p-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start transition-colors hover:bg-[#f7faff]"
-                >
-                  <div className="lg:col-span-4 space-y-2">
-                    <span className="figure-label">Option 0{idx + 1}</span>
-                    <h2 className="text-2xl font-bold text-[var(--text)]">{tier.name}</h2>
-                    <p className="text-base font-medium text-[var(--text)]">{tier.tagline}</p>
-                  </div>
-
-                  <div className="lg:col-span-5 space-y-3">
-                    <p className="figure-label">Planning question</p>
-                    <p>{tier.scopeSummary}</p>
-                    {tier.deliverables.length > 0 && <>
-                    <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--text)]">
+                <button type="button" key={label} aria-pressed={goal === slug} onClick={() => setGoal(slug)}>
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mb-6 text-[var(--secondary)]" role="status">
+            {goal ? `Start with ${COMMERCIAL_TIERS.find((t) => t.slug === goal)?.name}. ` : ''}These are
+            examples of work to discuss. Your written proposal defines the deliverables, fees and timeline.
+          </p>
+          <div className="package-grid">
+            {[...COMMERCIAL_TIERS]
+              .sort((a, b) => Number(b.slug === goal) - Number(a.slug === goal))
+              .map((tier) => {
+                const idx = COMMERCIAL_TIERS.indexOf(tier);
+                const division = tier.slug === 'enterprise' ? 'enterprise' : 'commercial';
+                const service = ['website-design', 'website-design', 'automation', 'multi-location'][idx];
+                return (
+                  <article key={tier.slug} data-match={goal === tier.slug}>
+                    <p className="proof-kicker">
+                      0{idx + 1} / {goal === tier.slug ? 'Suggested fit' : 'Scope'}
+                    </p>
+                    <h2>{tier.name}</h2>
+                    <p className="package-lead">{tier.tagline}</p>
+                    <ul>
                       {tier.deliverables.map((item) => (
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
-                    <p className="text-xs text-[var(--secondary)] pt-2">
-                      {tier.dependencies}
-                    </p></>}
-                  </div>
-
-                  <div className="lg:col-span-3 flex flex-col lg:items-end justify-between gap-4">
-                    <div className="lg:text-right">
-                      <p className="figure-label">Estimate</p>
-                      <p className="text-lg font-bold text-[var(--text)] mt-0.5">
-                        {tier.priceVisible && tier.amount !== null
-                          ? `$${tier.amount.toLocaleString()}`
-                          : tier.priceLabel}
-                      </p>
+                    <div className="package-question">
+                      <strong>{tier.scopeSummary}</strong>
+                      <p>{tier.dependencies}</p>
                     </div>
-                    <Link to={proposalLink} className="btn-primary w-full lg:w-auto text-sm">
-                      Request pricing
+                    <Link
+                      to={`/proposal?division=${division}&tier=${tier.slug}&service=${service}`}
+                      aria-label={`Request pricing for ${tier.name}`}
+                      className="btn-primary"
+                    >
+                      {tier.priceVisible && tier.amount !== null
+                        ? `From $${tier.amount.toLocaleString('en-US')}`
+                        : tier.priceLabel}
                     </Link>
-                  </div>
-                </article>
-              );
-            })}
+                  </article>
+                );
+              })}
           </div>
         </div>
       </SectionRule>
@@ -82,8 +92,9 @@ export function PricingPage() {
             <FigureCaption figure="Optional" label="Ongoing support" tone="dark" />
             <h2 className="section-heading text-white">Website care is optional.</h2>
             <p className="text-[#cad9ec] leading-relaxed prose-measure">
-              We separate the initial build from hosting, maintenance, content changes and vendor fees. Your proposal
-              spells out ownership and renewal terms.
+              Use your existing host or ask about managed hosting. We can quote backups, software updates,
+              accessibility reviews, content changes and support separately. Compare the build fee with
+              renewal dates, support hours and third-party fees in your proposal.
             </p>
             <div className="pt-2">
               <button
@@ -104,10 +115,13 @@ export function PricingPage() {
             <p className="figure-label-dark">Public agencies</p>
             <h3 className="text-xl font-bold text-white">Evaluating a municipal solicitation?</h3>
             <p className="text-sm text-[#cad9ec] leading-relaxed">
-              Public-sector projects are scoped directly around the agency’s requirements, procurement rules and
-              acceptance milestones — never through commercial packages.
+              Public-sector projects are scoped directly around the agency’s requirements, procurement rules
+              and acceptance milestones — never through commercial packages.
             </p>
-            <Link to="/government/procurement" className="inline-link-dark inline-block pt-1 text-sm font-semibold">
+            <Link
+              to="/government/procurement"
+              className="inline-link-dark inline-block pt-1 text-sm font-semibold"
+            >
               Go to Procurement &amp; Qualifications
             </Link>
           </div>

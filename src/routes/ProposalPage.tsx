@@ -274,7 +274,7 @@ export function ProposalPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedTier(undefined)}
-                    className="text-xs font-medium text-[var(--primary)] underline cursor-pointer"
+                    className="min-h-[44px] text-sm font-medium text-[var(--primary)] underline cursor-pointer"
                   >
                     Clear option
                   </button>

@@ -182,7 +182,7 @@ export function EnterprisePage() {
         </div>
       </DarkSectionRule>
 
-      <OwnerPreview />
+      <div id="owner-preview"><OwnerPreview /></div>
       <SectionRule id="pilot" className="bg-[var(--paper)] text-[var(--text)]">
         <div className="container-fyter grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8 space-y-3">

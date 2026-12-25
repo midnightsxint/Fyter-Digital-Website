@@ -39,6 +39,7 @@ export function CommercialPage() {
   const [selectedJobId, setSelectedJobId] = useState<(typeof JOB_CATEGORIES)[number]['id']>('trades');
   const activeJob = JOB_CATEGORIES.find((j) => j.id === selectedJobId) ?? JOB_CATEGORIES[0];
 
+  const fit = {trades:'Growth',automotive:'Advanced',hospitality:'Essential',professional:'Growth'}[activeJob.id];
   const [share, setShare] = useState('');
   const copyDemo = async () => {
     const url = new URL('/demo/service', window.location.origin).href;
@@ -120,6 +121,10 @@ export function CommercialPage() {
                 <p className="figure-label-dark mb-1.5">Example customer path</p>
                 <p className="text-sm text-[#c4d5eb] leading-relaxed prose-measure">{activeJob.taskExample}</p>
                 <Link className="inline-link-dark inline-flex items-center min-h-[44px] mt-2" to="/contact?intent=consultation&division=commercial">Discuss your customer’s next step</Link>
+                <div className="flex gap-5 flex-wrap">
+                  <Link className="btn-on-dark" to={`/proposal?division=commercial&tier=${fit.toLowerCase()}&service=${fit==='Advanced'?'automation':'website-design'}`}>Scope a {fit} website</Link>
+                  <Link className="inline-link-dark self-center" to="/work/service-estimate">See a sample quote request</Link>
+                </div>
               </div>
             </div>
           </div>

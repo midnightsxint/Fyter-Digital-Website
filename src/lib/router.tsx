@@ -207,7 +207,9 @@ export function RouterProvider({ initialPath, children }: RouterProviderProps) {
 
       if (options?.focusMain !== false) {
         requestAnimationFrame(() => {
-          const main = document.getElementById('main-content');
+          const target = next.hash ? document.getElementById(next.hash.slice(1)) : null;
+          if (target && target.tabIndex < 0) target.tabIndex = -1;
+          const main = target ?? document.getElementById('main-content');
           if (main) {
             main.focus({ preventScroll: true });
           }

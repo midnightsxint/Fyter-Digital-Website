@@ -18,3 +18,7 @@ No submission authority is delegated. Use one restricted working folder per oppo
 | OPP-OXFORD | [Provisional criteria and missing records](OXFORD.md) | Remediate or no bid. Verify jurisdiction and solicitation before qualification. |
 
 Neither is a customer, a verified open solicitation or a booked sale. No dates, mandatory criteria, incumbents or awards have been inferred.
+
+## Phase V review · December 25, 2026
+
+See the [private decision brief and threshold analysis](../phase5/PROCUREMENT.md). The previous figures remain scenario evidence. Both supplied question dates have passed. The public documents were inaccessible here. The Phase V crosswalk adds current evidence while preserving the original matrix. Reconcile every official amendment and required submission item before a human decision. Hold both opportunities.

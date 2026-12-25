@@ -17,3 +17,7 @@ Reproduce from the repository root with `node scripts/qualification.mjs`. [Dated
 ### Convert to a defensible estimate
 
 The measured sample had 12 curated records, one text file and zero PDFs, 12 mappings and six practice identities. Restore seconds are machine timings. No production labor, staff availability, PDF remediation speed or support demand can be inferred. Obtain authorized source counts by type, scan and language. Have identified delivery, migration, accessibility, security, QA and backup staff log representative task hours including corrections. Record weekly availability after existing commitments, coverage during absence, named approver, vendor quotes, escalation and excluded work. Sum per-task hours and divide by available hours per role per week, respecting dependencies and staff approval windows. Re-run against observed throughput and adverse volumes. Reject an unattainable schedule, unclear renewal terms, missing references or costs above either approved ceiling. Require human review before any offer.
+
+## Phase V review · December 25, 2026
+
+See the [private decision brief and threshold analysis](../phase5/PROCUREMENT.md). The previous figures remain scenario evidence. Both supplied question dates have passed. The public documents were inaccessible here. The Phase V crosswalk adds current evidence while preserving the original matrix. Reconcile every official amendment and required submission item before a human decision. Hold both opportunities.

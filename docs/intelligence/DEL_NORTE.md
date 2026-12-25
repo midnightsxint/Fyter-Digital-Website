@@ -25,3 +25,7 @@ SRC-IV section 5, received 2026-12-24. The supplied list is treated conservative
 | DN-17 | Itemized implementation and annual pricing | Open | Reconcile mandatory inclusions with cost model, migration volume, audited staffing and contract risk before any approval. |
 
 If qualifying references, named personnel, mandatory evidence or submission rules cannot be confirmed in time, record **no bid**. Founder pricing of $11,500 plus $4,500 per year for three years totals $25,000. Private proposal scenario only. No approval, submission or award. See [capacity tests](CAPACITY.md).
+
+## Phase V review · December 25, 2026
+
+See the [private decision brief and threshold analysis](../phase5/PROCUREMENT.md). The previous figures remain scenario evidence. Both supplied question dates have passed. The public documents were inaccessible here. The Phase V crosswalk adds current evidence while preserving the original matrix. Reconcile every official amendment and required submission item before a human decision. Hold both opportunities.

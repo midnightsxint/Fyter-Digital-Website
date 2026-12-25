@@ -1,0 +1,70 @@
+{
+  "asOf": "2026-12-25",
+  "source": "SRC-V",
+  "scope": "Private sensitivity only. No approval or submission.",
+  "questionsDue": {
+    "OPP-DEL-NORTE": "2026-12-23",
+    "OPP-OXFORD": "2026-12-21"
+  },
+  "officialPackageVerified": false,
+  "setup": {
+    "discovery": 900,
+    "design": 1800,
+    "cms": 3000,
+    "migration": 1800,
+    "verification": 1800,
+    "training": 1200,
+    "cutover": 1000
+  },
+  "annual": {
+    "hosting": 960,
+    "monitoring": 840,
+    "recovery": 720,
+    "maintenance": 900,
+    "help": 1080
+  },
+  "limits": [
+    {
+      "id": "Small sample",
+      "setupHoursRemaining": 39.86,
+      "extraPagesOnly": 113,
+      "extraPdfPagesOnly": 79,
+      "monthlyHoursAtYearThreeTarget": 2.01,
+      "setupFloor": 7621,
+      "fixedAnnualFloor": 4478,
+      "termFloor": 20545
+    },
+    {
+      "id": "Additional accessibility and support",
+      "setupHoursRemaining": -3.78,
+      "extraPagesOnly": 0,
+      "extraPdfPagesOnly": 0,
+      "monthlyHoursAtYearThreeTarget": 1.56,
+      "setupFloor": 11868,
+      "fixedAnnualFloor": 7578,
+      "termFloor": 33738
+    },
+    {
+      "id": "Complex sample",
+      "setupHoursRemaining": -251.39,
+      "extraPagesOnly": 0,
+      "extraPdfPagesOnly": 0,
+      "monthlyHoursAtYearThreeTarget": 0.65,
+      "setupFloor": 35962,
+      "fixedAnnualFloor": 12515,
+      "termFloor": 72082
+    }
+  ],
+  "review": {
+    "decision": "HOLD",
+    "blockers": [
+      "staff",
+      "clearedReferenceIds",
+      "issuedPackageId",
+      "addendaCheckId",
+      "mandatoryEvidenceId",
+      "costingApprovalId",
+      "supportHoursPerMonth"
+    ]
+  }
+}

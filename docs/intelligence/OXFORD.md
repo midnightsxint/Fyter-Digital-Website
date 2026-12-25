@@ -23,3 +23,7 @@ The full file set reportedly requires authorized registration or login. This wor
 - Obtain website inventory and migration volumes, documents and accessibility status, editor counts, maps and GIS layers, integration specifications, forms/workflow lists, platform constraints, hosting obligations, term, support and included redesign scope.
 
 No owner assigned. High risk until verified. Save each source with revision, retrieval time, checksum and official page, reconcile to the rows above, reopen affected approvals and obtain an independent completeness signoff. Real integration dependencies are listed in [the pilot review](../../pilot/VERIFICATION.md). The official package overrides this matrix.
+
+## Phase V review · December 25, 2026
+
+See the [private decision brief and threshold analysis](../phase5/PROCUREMENT.md). The previous figures remain scenario evidence. Both supplied question dates have passed. The public documents were inaccessible here. The Phase V crosswalk adds current evidence while preserving the original matrix. Reconcile every official amendment and required submission item before a human decision. Hold both opportunities.

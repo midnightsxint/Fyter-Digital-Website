@@ -136,6 +136,7 @@ export function ContactPage() {
           ) : (
             <form
               onSubmit={handleSubmit}
+              onChange={delivery.invalidateDraft}
               noValidate
               className="rounded-lg border border-[var(--hairline)] bg-[var(--paper)] p-6 md:p-8 space-y-6"
             >
@@ -186,6 +187,9 @@ export function ContactPage() {
                 </div>
               </fieldset>
 
+              {intent === 'procurement' && (
+                <p>Have a solicitation number or a deadline? <Link className="inline-link" to="/proposal?division=government&service=municipal-websites">Include RFP details in a proposal request</Link>.</p>
+              )}
               {intent === 'consultation' && (
                 <p className="text-sm text-[var(--text)] rounded-md border border-[var(--hairline)] bg-[var(--wash)] px-4 py-3">
                   Share a few times and your time zone. We’ll arrange a time by email.

@@ -1268,9 +1268,6 @@ html[data-theme="civic-paper"] .on-dark a.inline-link-dark {color:#124ab6!import
 /* Keep optional controls out of the reading and form area on phones and short screens. */
 .studio-dock {padding-bottom: max(1rem, env(safe-area-inset-bottom))}
 .studio-dock button {min-height: 44px}
-@media (min-width: 1280px) and (min-height: 720px) {
-  .studio-dock {position: fixed; bottom: 1rem; right: 1rem; padding: 0; background: transparent}
-}
 @media (max-width: 639px) {
   .hero-actions > :is(a,button) {width:100%;justify-content:center;text-align:center}
   .page-display {font-size:clamp(1.875rem,8.7vw,2.75rem);line-height:1.1;overflow-wrap:anywhere}

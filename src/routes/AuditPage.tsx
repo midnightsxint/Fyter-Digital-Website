@@ -104,6 +104,7 @@ export function AuditPage() {
           ) : (
             <form
               onSubmit={handleSubmit}
+              onChange={delivery.invalidateDraft}
               noValidate
               className="rounded-lg border border-[var(--hairline)] bg-[var(--paper)] p-6 md:p-8 space-y-5"
             >

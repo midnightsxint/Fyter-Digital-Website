@@ -41,7 +41,7 @@ export function Breadcrumbs({
     <nav aria-label="Breadcrumb" className="mb-6 no-print">
       <ol
         className={`flex flex-wrap items-center gap-2 text-sm ${
-          isDark ? 'text-[#bdd0e8]' : 'text-[var(--secondary)]'
+          isDark ? 'hero-crumbs' : 'text-[var(--secondary)]'
         }`}
       >
         {items.map((item, idx) => {

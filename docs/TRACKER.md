@@ -62,3 +62,6 @@ Each numbered entry corresponds to a branch commit. Use git log --stat for the e
 
 ### VII-A · Intake reliability
 Ledger, handler, server, private CLI, notices processor, status client and regression scripts. Typecheck, 57 application tests, six procurement tests, sanitized task validation, build and built-server restart checks passed. Triggered storage errors and interrupted exports stay private. Host permissions, scheduler and real delivery still require separate acceptance.
+
+### VII-B · Buyer paths and proof
+Home, navigation, procurement, privacy, inquiry pages and shared schema now expose demos sooner, keep drafts current, retain local solicitation time and transfer historical records under the original identity. Browser checks caught stale cross-division drafts and light-theme breadcrumb contrast, then passed after fixes. Seven widths, 29 routes, 80 resources, 58 baseline scans and six interactive scans. No physical-device or legal signoff.

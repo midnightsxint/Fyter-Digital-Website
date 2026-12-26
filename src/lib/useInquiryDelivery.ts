@@ -253,6 +253,13 @@ export function useInquiryDelivery() {
     summaryRef,
     submit,
     resetAttempt,
+    invalidateDraft: () => {
+      if (phase === 'draft_reviewed') {
+        setDraftSummary(null);
+        setPhase('idle');
+        setStatusMessage('');
+      }
+    },
     clearErrors: () => setErrors({}),
   };
 }

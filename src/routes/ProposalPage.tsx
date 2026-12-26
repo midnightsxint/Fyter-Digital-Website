@@ -54,7 +54,7 @@ export function ProposalPage() {
   useEffect(() => {
     const nextDiv = parseDivision(params.get('division'));
     setDivision(nextDiv);
-    setSelectedService(parseService(params.get('service')));
+    setSelectedService(parseService(params.get('service') || (nextDiv==='government'?'municipal-websites':nextDiv==='enterprise'?'multi-location':null)));
     setSelectedTier(nextDiv === 'government' ? undefined : parseTier(params.get('tier')));
   }, [params]);
 
@@ -86,15 +86,23 @@ export function ProposalPage() {
     rfpReference: '',
     solicitationUrl: '',
     deadline: '',
+    deadlineTime:'',
     deadlineTimezone: '',
     additionalInfo: '',
     websiteTrap: '',
   });
 
   const delivery = useInquiryDelivery();
+  useEffect(()=>{
+    for(const key of Object.keys(delivery.errors)){
+      const details=document.getElementById('field-'+key)?.closest('details');
+      if(details) details.open=true;
+    }
+  },[delivery.errors]);
 
   const handleDivisionChange = (next: Division) => {
     setDivision(next);
+    if(next!==division) setSelectedService(next==='government'?'municipal-websites': next==='enterprise'?'multi-location':'website-design');
     if (next !== division) {
       setSelectedTier(undefined);
     }
@@ -118,6 +126,7 @@ export function ProposalPage() {
         rfpReference: government.rfpReference,
         solicitationUrl: government.solicitationUrl,
         deadline: government.deadline,
+        deadlineTime:government.deadlineTime,
         deadlineTimezone: government.deadlineTimezone,
         additionalInfo: government.additionalInfo,
         sourceRoute: '/proposal' as const,
@@ -131,7 +140,7 @@ export function ProposalPage() {
         Scope: government.scope,
         'RFP reference': government.rfpReference || undefined,
         Deadline: government.deadline
-          ? `${government.deadline} ${government.deadlineTimezone}`.trim()
+          ? [government.deadline,government.deadlineTime,government.deadlineTimezone].filter(Boolean).join(' ')
           : undefined,
       });
       return;
@@ -252,12 +261,13 @@ export function ProposalPage() {
           ) : (
             <form
               onSubmit={handleSubmit}
+              onChange={delivery.invalidateDraft}
               noValidate
               className="rounded-lg border border-[var(--hairline)] bg-[var(--paper)] p-6 md:p-8 space-y-8"
             >
               <p className="text-sm text-[var(--secondary)]">
                 Required fields are marked <span className="font-semibold text-[var(--text)]">*</span>. All
-                other fields are optional. Do not include passwords, payment data or confidential records.
+                other fields are optional unless indicated. Do not include passwords, payment data or confidential records.
               </p>
 
               {/* Organization type selector */}
@@ -311,7 +321,7 @@ export function ProposalPage() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => setSelectedTier(undefined)}
+                    onClick={() => { setSelectedTier(undefined); delivery.invalidateDraft(); }}
                     className="min-h-[44px] text-sm font-medium text-[var(--primary)] underline cursor-pointer"
                   >
                     Clear option
@@ -472,6 +482,8 @@ export function ProposalPage() {
                     <FieldError id="err-scope" message={delivery.errors.scope} />
                   </div>
 
+                  <details className="proposal-extras space-y-5">
+                    <summary className="cursor-pointer min-h-11 font-semibold py-2">Staff and solicitation details (optional)</summary>
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                       <label
@@ -577,10 +589,29 @@ export function ProposalPage() {
                     </div>
                     <div>
                       <label
+                        htmlFor="field-deadlineTime"
+                        className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                      >
+                        Local submission time (optional)
+                      </label>
+                      <input
+                        id="field-deadlineTime"
+                        aria-invalid={Boolean(delivery.errors.deadlineTime)}
+                        aria-describedby={delivery.errors.deadlineTime ? 'err-deadlineTime' : undefined}
+                        type="time"
+                        value={government.deadlineTime}
+                        onChange={(e) => setGovernment((p) => ({ ...p, deadlineTime: e.target.value }))}
+
+                        className="form-control"
+                      />
+                      <FieldError id="err-deadlineTime" message={delivery.errors.deadlineTime} />
+                    </div>
+                    <div>
+                      <label
                         htmlFor="field-deadlineTimezone"
                         className="block text-sm font-semibold text-[var(--text)] mb-1.5"
                       >
-                        Deadline time zone (optional)
+                        Time zone (required with time)
                       </label>
                       <input
                         id="field-deadlineTimezone"
@@ -616,6 +647,7 @@ export function ProposalPage() {
                     />
                     <FieldError id="err-additionalInfo" message={delivery.errors.additionalInfo} />
                   </div>
+                  </details>
                 </div>
               ) : (
                 <div className="space-y-5">
@@ -726,6 +758,8 @@ export function ProposalPage() {
                     <FieldError id="err-objectives" message={delivery.errors.objectives} />
                   </div>
 
+                  <details className="proposal-extras space-y-5">
+                    <summary className="cursor-pointer min-h-11 font-semibold py-2">Website, timeline and budget (optional)</summary>
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                       <label
@@ -868,6 +902,7 @@ export function ProposalPage() {
                     />
                     <FieldError id="err-notes" message={delivery.errors.notes} />
                   </div>
+                  </details>
                 </div>
               )}
 

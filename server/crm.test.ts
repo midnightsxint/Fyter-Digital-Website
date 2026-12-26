@@ -36,6 +36,7 @@ const government = {
   organization: 'Alder Crossing',
   deadline: '2027-03-01',
   deadlineTimezone: 'US Eastern',
+  deadlineTime: '13:00',
   rfpReference: 'EXERCISE',
 };
 const shared = {
@@ -102,7 +103,13 @@ test('webhook rejects tampering, stale timestamps, mismatched identities, unknow
       'X-FYTER-Request-Id': id,
       'X-FYTER-Schema-Version': SCHEMA_VERSION,
     });
-    return receiveSigned(tamper ? Buffer.concat([raw, Buffer.from(' ')]) : raw, headers, secret, config, inbox);
+    return receiveSigned(
+      tamper ? Buffer.concat([raw, Buffer.from(' ')]) : raw,
+      headers,
+      secret,
+      config,
+      inbox,
+    );
   };
   assert.equal(readIntakeConfigFromEnv({ ...env, FYTER_WEBHOOK_SIGNING_KEY: 'bad' }).enabled, false);
   await assert.rejects(receive(envelope, Date.now(), true));
@@ -120,6 +127,14 @@ test('webhook rejects tampering, stale timestamps, mismatched identities, unknow
 });
 test('delivery requires CRM read-back and separate staff outcome, inquiry cannot become an award', async () => {
   const plan = crmPlan(envelope, '2027-02-10');
+  assert.equal(plan.opportunity.solicitation.time, '13:00');
+  for (const patch of [
+    { deadlineTime: '24:00' },
+    { deadlineTime: '09:60' },
+    { deadline: '' },
+    { deadlineTimezone: '' },
+  ])
+    assert.equal(inquiryPayloadSchema.safeParse({ ...government, ...patch }).success, false);
   assert.equal(plan.opportunity.solicitation.deadline, '2027-03-01');
   assert.equal(plan.opportunity.internalFollowUp, '2027-02-10');
   assert.equal(plan.contact.marketingOptIn, false);
@@ -200,7 +215,31 @@ test('signed receipt survives receiver process restarts, preserves review and re
     );
   };
   try {
-    for (let i = 0; i < 3; i++) assert.equal((await transmit(envelope)).crmSyncStatus, 'queued');
+    const { Ledger } = await import('./ledger');
+    const { exportRecord } = await import('./operations');
+    const { readFileSync } = await import('node:fs');
+    const local = new Ledger(join(dir, 'local.sqlite'));
+    const history = join(dir, 'approved.json');
+    try {
+      local.store(
+        inquiryPayloadSchema.parse(government),
+        envelope,
+        Date.now(),
+        {
+          status: 'accepted',
+          requestId: envelope.requestId,
+          capture: 'first-party',
+          crmSyncStatus: 'unconfirmed',
+        },
+        false,
+      );
+      exportRecord(local, envelope.requestId, 'fixture', process.cwd(), history);
+    } finally {
+      local.close();
+    }
+    const transfer = JSON.parse(readFileSync(history, 'utf8'));
+    assert.deepEqual(transfer, JSON.parse(JSON.stringify(envelope)));
+    for (let i = 0; i < 3; i++) assert.equal((await transmit(transfer)).crmSyncStatus, 'queued');
     await assert.rejects(
       transmit({ ...envelope, fields: { ...envelope.fields, scope: 'Another synthetic scope' } }),
       /conflict/,

@@ -159,8 +159,9 @@ export function buildIntakeEnvelope(
     if (payload.solicitationUrl) fields.solicitationUrl = payload.solicitationUrl;
     if (payload.deadline) {
       fields.deadline = payload.deadline;
+      if(payload.deadlineTime)fields.deadlineTime=payload.deadlineTime;
       solicitationDeadline = payload.deadlineTimezone
-        ? `${payload.deadline} (${payload.deadlineTimezone})`
+        ? `${payload.deadline}${payload.deadlineTime?" "+payload.deadlineTime:""} (${payload.deadlineTimezone})`
         : payload.deadline;
     }
     if (payload.deadlineTimezone) fields.deadlineTimezone = payload.deadlineTimezone;

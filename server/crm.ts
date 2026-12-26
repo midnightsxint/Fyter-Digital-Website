@@ -58,6 +58,7 @@ export function crmPlan(envelope: IntakeEnvelope, followUp: string | null = null
         reference: fields.rfpReference ?? null,
         url: fields.solicitationUrl ?? null,
         deadline: fields.deadline ?? null,
+        ...(fields.deadlineTime ? {time:fields.deadlineTime}:{}),
         zone: fields.deadlineTimezone ?? null,
       },
       internalFollowUp: z.iso.date().nullable().parse(followUp),

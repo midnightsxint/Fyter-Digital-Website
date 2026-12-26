@@ -69,7 +69,9 @@ export function PrivacyPage() {
             <h2 className="text-xl font-bold text-[var(--text)]">Retention &amp; requests</h2>
             <p className="text-[var(--secondary)] leading-relaxed">
               When intake is enabled, authorized operators can review a request in our private queue.
-              First-party requests remain there until handled and removed under the approved retention schedule.
+              We flag overdue requests for review. We remove closed requests on a retention schedule unless a legal or contractual hold applies.
+              We verify identity before acting on privacy requests. Copies in restricted exports and backups have separate deletion schedules.
+              To limit repeated submissions, we temporarily store a code derived from the network address.
               When an external receiver is used, the recovery copy is removed after verified delivery.
               A staff alert may include a request reference. It does not include form contents.
               We keep a temporary duplicate-prevention record. Your browser history entry may hold a random

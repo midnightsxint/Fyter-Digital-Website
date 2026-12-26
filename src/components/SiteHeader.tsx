@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, Grid3X3, Menu, Palette, X } from 'lucide-react';
+import { ChevronDown, Menu, Palette, X } from 'lucide-react';
 import { COMPANY } from '../config/company';
 import { HEADER_NAV } from '../config/routes';
 import { Link, useRouter } from '../lib/router';
@@ -10,7 +10,7 @@ type MenuKey = 'solutions' | 'services' | 'government' | 'theme' | null;
 
 export function SiteHeader() {
   const { location } = useRouter();
-  const { specView, toggleSpecView, themeMode, setThemeMode, playToggle, triggerHaptic } = useSensory();
+  const { themeMode, setThemeMode, playToggle, triggerHaptic } = useSensory();
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
@@ -332,7 +332,7 @@ export function SiteHeader() {
           </Link>
         </nav>
 
-        {/* Zone 3: Optional direct phone + Appearance popover + Spec View toggle + Primary CTA + Mobile toggle */}
+        {/* Zone 3: Optional direct phone + Appearance popover + Primary CTA + Mobile toggle */}
         <div className="flex items-center gap-2 shrink-0">
           {COMPANY.phone && (
             <a
@@ -408,25 +408,6 @@ export function SiteHeader() {
               </div>
             )}
           </div>
-
-          <button
-            type="button"
-            aria-pressed={specView}
-            title="Toggle Architectural Spec View (Shift + B)"
-            onClick={() => {
-              toggleSpecView();
-              playToggle(0);
-              triggerHaptic('select');
-            }}
-            className={`hidden min-[1400px]:inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-2.5 text-xs font-mono uppercase tracking-[0.04em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              specView
-                ? 'border-[#38bdf8] bg-[#0ea5e9]/20 text-[#bae6fd]'
-                : 'border-[#274268] bg-[#08172b]/80 text-[#b7cde8] hover:border-[#60a5fa] hover:text-white'
-            }`}
-          >
-            <Grid3X3 size={14} aria-hidden="true" />
-            <span>Spec View</span>
-          </button>
 
           <Link to="/proposal" className="hidden lg:inline-flex btn-on-dark whitespace-nowrap shrink-0 text-sm px-4 py-2">
             Request a Proposal

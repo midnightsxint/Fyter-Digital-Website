@@ -19,27 +19,13 @@ export const ALLOWED_SERVICE_SLUGS = [
   'general-scope',
 ] as const;
 
-export const ALLOWED_COMMERCIAL_TIERS = [
-  'essential',
-  'growth',
-  'advanced',
-  'enterprise',
-] as const;
+export const ALLOWED_COMMERCIAL_TIERS = ['essential', 'growth', 'advanced', 'enterprise'] as const;
 
-export const ALLOWED_CONTACT_INTENTS = [
-  'inquiry',
-  'consultation',
-  'procurement',
-  'capability',
-] as const;
+export const ALLOWED_CONTACT_INTENTS = ['inquiry', 'consultation', 'procurement', 'capability'] as const;
 
 export const ALLOWED_DIVISIONS = ['commercial', 'government', 'enterprise'] as const;
 
-export const ALLOWED_SOURCE_ROUTES = [
-  '/proposal',
-  '/contact',
-  '/audit',
-] as const;
+export const ALLOWED_SOURCE_ROUTES = ['/proposal', '/contact', '/audit'] as const;
 
 function trimString(value: unknown): unknown {
   return typeof value === 'string' ? value.trim() : value;
@@ -96,21 +82,14 @@ const requiredPublicUrl = z.preprocess(
     .refine(isSafeHttpUrl, 'Enter a full http:// or https:// website address without login credentials.'),
 );
 
-const optionalPublicUrl = z.preprocess(
-  (v) => {
-    if (v === undefined || v === null) return undefined;
-    if (typeof v === 'string') {
-      const trimmed = v.trim();
-      return trimmed === '' ? undefined : trimmed;
-    }
-    return v;
-  },
-  z
-    .string()
-    .max(500, 'Please keep the URL under 500 characters.')
-    .refine(isSafeHttpUrl, 'Enter a full http:// or https:// website address without login credentials.')
-    .optional(),
-);
+const optionalPublicUrl = z.preprocess((v) => {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v === 'string') {
+    const trimmed = v.trim();
+    return trimmed === '' ? undefined : trimmed;
+  }
+  return v;
+}, z.string().max(500, 'Please keep the URL under 500 characters.').refine(isSafeHttpUrl, 'Enter a full http:// or https:// website address without login credentials.').optional());
 
 const emailField = z.preprocess(
   (v) => (typeof v === 'string' ? v.trim().toLowerCase() : v),
@@ -231,6 +210,13 @@ export const governmentProposalSchema = z
     rfpReference: optionalTrimmed(120),
     solicitationUrl: optionalPublicUrl,
     deadline: optionalDateField,
+    deadlineTime: z.preprocess(
+      (v) => (v === '' ? undefined : v),
+      z
+        .string()
+        .regex(/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/, 'Enter a valid local time.')
+        .optional(),
+    ),
     deadlineTimezone: optionalTrimmed(60),
     additionalInfo: optionalTrimmed(1500),
     sourceRoute: sourceRouteField,
@@ -238,7 +224,23 @@ export const governmentProposalSchema = z
     idempotencyKey: idempotencyKeyField,
     websiteTrap: honeypotField,
   })
-  .strict();
+  .strict()
+  .superRefine((value, ctx) => {
+    if (value.deadlineTime) {
+      if (!value.deadline)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['deadline'],
+          message: 'Include the deadline date for this time.',
+        });
+      if (!value.deadlineTimezone)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['deadlineTimezone'],
+          message: 'Include the time zone stated by the agency.',
+        });
+    }
+  });
 
 export const contactInquirySchema = z
   .object({
@@ -258,7 +260,8 @@ export const contactInquirySchema = z
   })
   .strict()
   .superRefine((data, ctx) => {
-    const isPublicInquiry = data.intent === 'procurement' || data.intent === 'capability' || data.division === 'government';
+    const isPublicInquiry =
+      data.intent === 'procurement' || data.intent === 'capability' || data.division === 'government';
     if (isPublicInquiry && (!data.organization || data.organization.length < 1)) {
       ctx.addIssue({
         code: 'custom',

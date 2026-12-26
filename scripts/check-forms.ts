@@ -60,6 +60,8 @@ try {
       .first();
     await button.click();
     await page.locator('#error-summary-heading').waitFor();
+    if (path === '/proposal?division=government')
+      await page.locator('details.proposal-extras summary').click();
     for (const [key, value] of Object.entries({
       name: 'Sample Person',
       email: 'sample@example.org',
@@ -69,6 +71,7 @@ try {
       scope: 'Review sample project scope',
       rfpReference: 'SYNTHETIC-10',
       deadline: '2027-05-01',
+      deadlineTime: '13:00',
       deadlineTimezone: 'America/New_York',
       objectives: 'Review project objectives',
       publicUrl: 'https://example.org',
@@ -87,7 +90,7 @@ try {
     assert.equal(row.routingTarget, expected);
     if (path === '/proposal?division=government') {
       const packet = JSON.stringify(row);
-      for (const field of ['SYNTHETIC-10', '2027-05-01', 'America/New_York'])
+      for (const field of ['SYNTHETIC-10', '2027-05-01', '13:00', 'America/New_York'])
         assert.ok(packet.includes(field));
     }
     assert.equal(row.campaignCode, 'work');

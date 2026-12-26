@@ -161,16 +161,20 @@ export function HomePage() {
                 </span>
               </h1>
               <p className="cover-lead">
-                We engineer websites and digital infrastructure for businesses, local governments and
-                multi-location teams across the country.
+                We engineer websites and digital infrastructure for businesses, governments and multi-location teams nationwide.
               </p>
               <div className="cover-actions">
                 <Link to="/proposal">
                   Request a Proposal <ArrowRight size={18} aria-hidden="true" />
                 </Link>
-                <Link to="/work">Explore Our Work</Link>
+                <Link to="/#try-the-work">Explore demos</Link>
               </div>
             </div>
+            <Link className="scene-demo" to={PUBLISHED_PROJECTS[scene].demoPath}>
+              <img src={'/work/'+d.capture+'.webp'} width={120} height={75} alt="" />
+              <span><small>Try the demo</small>{d.proof}</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
             <div className="scene-controls" role="group" aria-label="Featured division">
               <Link to={d.path} aria-live="polite">
                 <span>0{scene + 1} / 03</span> {d.name} <ArrowRight size={16} aria-hidden="true" />
@@ -379,7 +383,7 @@ export function HomePage() {
                   </button>
                 </div>
               </div>
-              <div className="lg:col-span-5">
+              <div className="hidden md:block lg:col-span-5">
                 <figure className="overflow-hidden rounded-xl border border-[#2b4d7c] bg-[#040d1a]">
                   <img
                     src={SITE_MEDIA.deviceShowcase.src}

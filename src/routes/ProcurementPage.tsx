@@ -27,8 +27,8 @@ export function ProcurementPage() {
           breadcrumbs={meta?.breadcrumb ?? []}
           figure="Procurement"
           label="Agency evaluation guide"
-          title="Evaluate a municipal website project."
-          description={`${COMPANY.legalName} is a ${COMPANY.locationFull} website engineering firm founded by ${COMPANY.founder}. We scope municipal redesign, migration, staff publishing tools, hosting and ongoing support around the agency’s requirements.`}
+          title="Municipal website evaluation."
+          description={`${COMPANY.legalName} scopes redesign, migration, staff publishing, hosting and support around your agency’s requirements. Explore our fictional municipal pilot and local test results.`}
           media={SITE_MEDIA.municipalCivic}
           actions={
             <>
@@ -43,7 +43,7 @@ export function ProcurementPage() {
                   className="btn-on-dark gap-2 cursor-pointer"
                 >
                   <Download size={16} aria-hidden="true" />
-                  <span>Read capability statement · HTML &amp; PDF</span>
+                  <span>Capability statement · HTML &amp; PDF</span>
                 </a>
               ) : (
                 <Link to="/contact?division=government&intent=capability" className="btn-on-dark">
@@ -51,9 +51,14 @@ export function ProcurementPage() {
                 </Link>
               )}
               <Link to="/contact?division=government&intent=procurement" className="btn-ghost-dark">
-                Request a presentation or discuss an RFP
+                Request a presentation
               </Link>
-              <button type="button" onClick={handlePrint} className="btn-ghost-dark gap-2">
+              <nav className="agency-jumps" aria-label="Evaluation shortcuts">
+                <Link to="/government/procurement#evidence">Pilot evidence</Link>
+                <Link to="/government/procurement#implementation">Implementation</Link>
+                <Link to="/proposal?division=government&service=municipal-websites">RFP inquiry</Link>
+              </nav>
+              <button type="button" onClick={handlePrint} className="inline-link-dark gap-2 inline-flex items-center min-h-11">
                 <Printer size={16} aria-hidden="true" />
                 <span>Print this overview</span>
               </button>

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {isIP} from 'node:net';
 import { createInquiryHandler, isApprovedProductionOrigin, isIndexingEnabled } from './server/handler';
 import { findRoute, normalizePathname } from './src/config/routes';
 
@@ -82,7 +83,9 @@ async function startServer() {
   const app = express();
   const httpServer = http.createServer(app);
   app.disable('x-powered-by');
-  app.set('trust proxy', process.env.FYTER_TRUST_PROXY === '1' ? 1 : false);
+  const proxy=process.env.FYTER_TRUST_PROXY==='1';
+  if(proxy && process.env.FYTER_LOOPBACK!=='true')throw Error('Invalid release setting for ingress');
+  app.set('trust proxy',proxy?'loopback':false);
   if (process.env.FYTER_INTAKE_ENABLED === 'true') {
     if(!isProd)throw Error('Intake requires the validated server build');
     requireDurableIntake(process.env, ROOT_DIR);
@@ -90,6 +93,12 @@ async function startServer() {
   }
   app.use((req, res, next) => {
     applySecurityHeaders(req, res, Boolean(findRoute(req.path)?.indexable));
+    if(process.env.FYTER_INTAKE_ENABLED==='true' && req.method==='POST'){
+      const forwarded=Object.keys(req.headers).filter(k=>k==='forwarded'||k.startsWith('x-forwarded-'));
+      if(proxy ? (forwarded.some(k=>!['x-forwarded-for','x-forwarded-proto'].includes(k)) ||
+          req.get('x-forwarded-proto')!=='https' || !isIP(req.get('x-forwarded-for')||''))
+          :forwarded.length>0){res.status(403).json({error:'Invalid ingress.'});return;}
+    }
     next();
   });
 

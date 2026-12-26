@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { createHash } from 'node:crypto';
-import { writeFileSync, copyFileSync, constants } from 'node:fs';
+import { exportRecord, processNotices, summary } from '../server/operations';
+import { copyFileSync, constants, lstatSync } from 'node:fs';
 import { dispatchNotice } from '../server/notices';
 import { closeSync, openSync, readFileSync, readdirSync, renameSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,8 +36,22 @@ try {
   if (action === 'init') console.log('Initialized private ledger');
   else if (action === 'restore')
     console.log('Restored into new private file. Check outstanding work before switching.');
-  else if (action === 'list') console.table(ledger.outstanding());
-  else if (action === 'backup' || action === 'monitor') {
+  else if (action === 'list') {
+    check(operator);
+    ledger.audit('queue', 'list', operator!);
+    console.table(ledger.outstanding());
+    console.table(ledger.exceptions());
+    console.table(ledger.exports());
+  } else if (action === 'worker') {
+    check(
+      env.FYTER_NOTIFY_QUEUE === 'true' &&
+        env.FYTER_MAIL_APPROVED === 'true' &&
+        env.FYTER_OPERATORS_APPROVED === 'true',
+    );
+    const results = await processNotices(ledger, env);
+    console.log(JSON.stringify(results));
+    if (ledger.exceptions().length) process.exitCode = 1;
+  } else if (action === 'backup' || action === 'monitor') {
     const dir = env.FYTER_BACKUP_DIR;
     if (!dir) throw Error('Set a private backup directory');
     const target = privatePath(join(dir, 'fyter-' + Date.now() + '.sqlite'), root, true);
@@ -63,42 +78,66 @@ try {
           const age = now - statSync(privatePath(join(dir, f), root)).mtimeMs;
           return age >= 0 && age <= 26 * 3600000;
         });
-      const rows = ledger.outstanding(now);
-      const escalations = rows.filter((row) => row.urgency === 'escalate').length;
-      const reviews = rows.filter((row) => row.urgency === 'review').length;
-      const notifications = rows.filter(
-        (row) =>
-          ['uncertain', 'failed', 'sending'].includes(String(row.notification)) ||
-          row.acknowledgment === 'failed',
-      ).length;
-      console.log(
-        JSON.stringify({
-          event: 'fyter.ledger.health',
-          open: rows.length,
-          reviews,
-          escalations,
-          notifications,
-          freshBackup: fresh,
-        }),
-      );
-      if (!fresh || escalations || reviews || notifications) process.exitCode = 1;
+      const report = summary(ledger, fresh, now);
+      console.log(JSON.stringify(report));
+      if (report.status !== 'ready') process.exitCode = 1;
     }
   } else if (action === 'expire') console.log(ledger.purge());
   else if (!operator || !id) throw Error('Operator and request ID required');
-  else if (['review', 'export', 'close', 'notify', 'notice-recover'].includes(action)) {
+  else if (['hold', 'release', 'correct', 'erase', 'access', 'dispose'].includes(action)) {
+    const ticket = process.argv[5];
+    check(
+      env.FYTER_OPERATORS_APPROVED === 'true' &&
+        env.FYTER_RETENTION_APPROVED === 'true' &&
+        approval === '--verified' &&
+        /^PR-[0-9]{5,15}$/.test(ticket),
+    );
+    if (action === 'access') {
+      check(process.stdout.isTTY);
+      ledger.audit(id, 'access:' + ticket, operator);
+      console.log(
+        JSON.stringify(ledger.localAction(id, operator, 'access')).replace(
+          /[\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,
+          '',
+        ),
+      );
+    } else if (action === 'dispose') {
+      check(env.FYTER_EXPORT_PATH);
+      const dest = env.FYTER_EXPORT_PATH!;
+      check(
+        !lstatSync(dest, { throwIfNoEntry: false }) &&
+          !lstatSync(dest + '.' + process.argv[6] + '.part', { throwIfNoEntry: false }),
+      );
+      ledger.transfer(id, process.argv[6], operator, 'disposed');
+      ledger.audit(id, 'disposition:' + ticket, operator);
+    } else
+      ledger.privacy(
+        id,
+        operator,
+        action,
+        ticket,
+        action === 'correct' ? JSON.parse(readFileSync(0, 'utf8')) : undefined,
+      );
+  } else if (
+    ['review', 'export', 'close', 'notify', 'notice-recover', 'notice-accepted', 'notice-abandon'].includes(
+      action,
+    )
+  ) {
     check(env.FYTER_OPERATORS_APPROVED === 'true' && env.FYTER_RETENTION_APPROVED === 'true');
     if (action === 'review' && approval === '--private') {
       check(process.stdout.isTTY);
       const record = ledger.localAction(id, operator, 'review');
       console.log(JSON.stringify(record, null, 2).replace(/[\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, ''));
     } else if (action === 'export' && approval === '--approved') {
-      const destination = privatePath(env.FYTER_EXPORT_PATH, root, true);
-      const record = ledger.localAction(id, operator, 'export');
-      writeFileSync(destination, JSON.stringify(record), { flag: 'wx', mode: 0o600 });
-      console.log('One private envelope exported');
+      const token = exportRecord(ledger, id, operator, root, env.FYTER_EXPORT_PATH);
+      console.log('One private envelope exported', token);
     } else if (action === 'close' && approval === '--handled') ledger.localAction(id, operator, 'close');
     else if (action === 'notice-recover' && approval === '--verified-absent')
       check(ledger.recoverNotice(id, operator));
+    else if (action === 'notice-accepted' && approval === '--verified')
+      ledger.acknowledge(id, operator, 'accepted');
+    else if (action === 'notice-abandon' && approval === '--handled')
+      ledger.acknowledge(id, operator, 'abandoned');
     else if (action === 'notify' && approval === '--approved') {
       const result = await dispatchNotice(ledger, id, operator, env);
       console.log('Notice status', result);
@@ -128,7 +167,12 @@ try {
     }
   } else throw Error('Unknown or unauthorized action');
 } catch {
-  console.error(JSON.stringify({ event: 'fyter.ledger.operation_failed' }));
+  console.error(
+    JSON.stringify({
+      event: 'fyter.ledger.operation_failed',
+      ...(action === 'monitor' ? { status: 'unavailable', fault: 'storage_or_backup' } : {}),
+    }),
+  );
   process.exitCode = 1;
 } finally {
   ledger?.close();

@@ -1,4 +1,5 @@
 import { strict as assert } from 'node:assert';
+import { request } from 'node:http';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
@@ -79,24 +80,44 @@ async function stop() {
   }
 }
 const base = 'http://127.0.0.1:' + port + '/api/inquiries';
-const post = () =>
-  fetch(base, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Origin: 'https://staging.example' },
-    body: JSON.stringify({
-      kind: 'audit',
-      sourceRoute: '/audit',
-      publicUrl: 'https://example.org',
-      name: 'Synthetic Test',
-      email: 'test@example.org',
-      idempotencyKey: 'attempt_abc_123456',
-    }),
+const post = (headers = {}, patch = {}) =>
+  new Promise((resolve, reject) => {
+    const req = request(
+      base,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://staging.example',
+          Host: 'staging.example',
+          ...headers,
+        },
+      },
+      (res) => {
+        let data = '';
+        res.on('data', (chunk) => (data += chunk));
+        res.on('end', () => resolve(new Response(data, { status: res.statusCode })));
+      },
+    );
+    req.on('error', reject);
+    req.end(
+      JSON.stringify({
+        kind: 'audit',
+        sourceRoute: '/audit',
+        publicUrl: 'https://example.org',
+        name: 'Synthetic Test',
+        email: 'test@example.org',
+        idempotencyKey: 'attempt_abc_123456',
+        ...patch,
+      }),
+    );
   });
 try {
   execFileSync(process.execPath, ['--import', 'tsx', 'scripts/reconcile.ts', 'init'], { env });
   for (const invalid of [
     { PORT: '0bad' },
     { FYTER_TRUST_PROXY: '2' },
+    { FYTER_TRUST_PROXY: '1', FYTER_LOOPBACK: 'false' },
     { FYTER_MAIL_TOKEN: 'fixture' },
     { FYTER_INTAKE_ENABLED: 'yes' },
   ]) {
@@ -113,7 +134,7 @@ try {
     );
   }
   await start();
-  assert.deepEqual(await (await fetch(base + '/status')).json(), { configured: true });
+  assert.deepEqual(await (await fetch(base + '/status')).json(), { configured: true, ready: true });
   const initial = await post();
   assert.equal(initial.status, 201);
   const receipt = await initial.json();
@@ -157,6 +178,7 @@ try {
   delete env.FYTER_INTAKE_ENDPOINT_URL;
   Object.assign(env, {
     FYTER_INTAKE_MODE: 'first-party',
+    FYTER_RATE_LIMIT_MAX: '4',
     FYTER_OPERATORS_APPROVED: 'true',
     FYTER_LEDGER_PATH: join(dir, 'private.sqlite'),
     FYTER_EXPORT_PATH: join(dir, 'private.json'),
@@ -164,6 +186,13 @@ try {
   operate(['init']);
   const dispatchCount = output.split('OUTBOUND ').length;
   await start();
+  for (const h of [
+    { Host: 'other.example' },
+    { Origin: 'https://other.example' },
+    { 'X-Forwarded-For': '192.0.2.1' },
+  ])
+    assert.equal((await post(h)).status, 403);
+  assert.equal((await post({}, { name: '' })).status, 422);
   const stored = await post();
   assert.equal(stored.status, 201);
   const saved = await stored.json();
@@ -174,6 +203,16 @@ try {
   const duplicate = await post();
   assert.equal(duplicate.status, 200);
   assert.deepEqual(await duplicate.json(), saved);
+  assert.equal((await post({}, { name: 'Changed Name' })).status, 409);
+  assert.equal((await post()).status, 429);
+  await stop();
+  env.FYTER_TRUST_PROXY = '1';
+  await start();
+  const forwarded = { 'X-Forwarded-Proto': 'https', 'X-Forwarded-For': '127.0.0.1' };
+  assert.equal((await post()).status, 403);
+  assert.equal((await post({ ...forwarded, 'X-Forwarded-For': '192.0.2.1, 192.0.2.2' })).status, 403);
+  assert.equal((await post(forwarded)).status, 429);
+  assert.equal((await post({ ...forwarded, 'X-Forwarded-For': '192.0.2.1' })).status, 200);
   for (const url of [
     base,
     base + '/' + saved.requestId,

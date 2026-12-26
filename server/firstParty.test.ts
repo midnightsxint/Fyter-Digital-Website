@@ -68,7 +68,7 @@ function fixture(t: import('node:test').TestContext) {
       env: { ...env, ...changes, DOTENV_CONFIG_PATH: join(dir, 'nothing') },
       encoding: 'utf8',
     });
-  return { db, env, send, sql, cli, file, dir };
+  return { db, env, send, sql, cli, file, dir, h };
 }
 const mail = {
   FYTER_MAIL_APPROVED: 'true',
@@ -225,4 +225,136 @@ test('private hosted payment boundary defaults off and binds a specific written 
   );
   assert.equal(stripeProposalLink('growth', 'test-1', { ...grant, approvalReference: '' }), null);
   assert.equal(stripeProposalLink('growth', 'test-1', grant), grant.hostedUrl);
+});
+
+import { processNotices, summary, exportRecord } from './operations';
+import { renameSync, symlinkSync, writeSync, existsSync, readdirSync } from 'node:fs';
+
+test('storage probe fails closed on locks, write denial, moved ledger and invalid initialization', async (t) => {
+  const { db, sql, h, send, file, env, dir } = fixture(t);
+  sql.exec('BEGIN IMMEDIATE');
+  assert.deepEqual(h.handleStatus().body, { configured: true, ready: false });
+  assert.equal((await send()).status, 503);
+  sql.exec('ROLLBACK');
+  sql.exec("CREATE TRIGGER no_write BEFORE UPDATE ON intake_control BEGIN SELECT RAISE(ABORT,'disk');END;");
+  assert.equal(h.handleStatus().body.ready, false);
+  sql.exec('DROP TRIGGER no_write');
+  assert.equal(h.handleStatus().body.ready, true);
+  assert.throws(() => new Ledger(dir));
+  assert.throws(() =>
+    requireDurableIntake({ ...env, FYTER_LEDGER_PATH: join(dir, 'absent', 'db') }, process.cwd()),
+  );
+  renameSync(file, file + '.old');
+  assert.equal(h.handleStatus().body.ready, false);
+  assert.equal((await send()).status, 503);
+  assert.equal(db.outstanding().length, 0);
+});
+
+test('scheduler detects aged work, stale notice, verified absence and retry timing without disclosing contacts', async (t) => {
+  const { db, send, file } = fixture(t);
+  const id = String((await send()).body.requestId);
+  const now = Date.now();
+  db.localAction(id, 'sam', 'review');
+  assert.equal(db.outstanding()[0].assigned, 'sam');
+  assert.equal(db.outstanding()[0].route, 'desk');
+  db.claimNotice(id, 'worker', now);
+  const restarted = new Ledger(file, retentionPolicy({}));
+  t.after(() => restarted.close());
+  const later = now + 31 * 86400000;
+  let attempts = 0;
+  const gateway: typeof fetch = async (_, options) => {
+    attempts++;
+    assert.doesNotMatch(String(options?.body), /Sample|sample@|Synthetic data/);
+    return new Response(null, {
+      status: attempts === 1 ? 429 : 202,
+      headers: { 'Idempotency-Key': id + ':staff', 'Retry-After': '600' },
+    });
+  };
+  await processNotices(restarted, mail, gateway, () => later);
+  const report = summary(db, true, later);
+  assert.equal(report.uncertain, 1);
+  assert.equal(report.privacy, 1);
+  assert.equal(report.escalations, 1);
+  assert.equal(report.status, 'degraded');
+  assert.doesNotMatch(JSON.stringify(report), /sample|fyter_|desk|sam/i);
+  assert.equal(attempts, 0);
+  assert.equal(db.recoverNotice(id, 'operator', later), 1);
+  assert.equal((await processNotices(db, mail, gateway, () => later)).retry, 1);
+  await processNotices(db, mail, gateway, () => later + 599999);
+  assert.equal(attempts, 1);
+  assert.equal((await processNotices(restarted, mail, gateway, () => later + 600000)).accepted, 1);
+  await processNotices(db, mail, gateway, () => later + 610000);
+  assert.equal(attempts, 2);
+});
+
+test('permanent gateway rejection is escalated until independently handled', async (t) => {
+  const { db, send } = fixture(t);
+  const id = String((await send()).body.requestId);
+  const result = await processNotices(
+    db,
+    mail,
+    async () => new Response(null, { status: 403, headers: { 'Idempotency-Key': id + ':staff' } }),
+  );
+  assert.equal(result.failed, 1);
+  assert.equal(summary(db, true).notifications, 1);
+  assert.equal(db.recoverNotice(id, 'worker'), 0);
+  db.acknowledge(id, 'operator', 'abandoned');
+  assert.equal(summary(db, true).notifications, 0);
+});
+
+test('private custody records interrupted and failed writes, holds block correction and erasure, tombstones block replay', async (t) => {
+  const { db, send, dir, sql, file } = fixture(t);
+  const id = String((await send()).body.requestId);
+  const dest = join(dir, 'receipt.json'),
+    ticket = 'PR-12000';
+  const actor = 'steward';
+  const root = process.cwd();
+  const bad = join(dir, 'symlink');
+  symlinkSync(file, bad);
+  assert.throws(() => exportRecord(db, id, actor, root, bad));
+  assert.throws(() =>
+    exportRecord(db, id, actor, root, dest, (fd) => {
+      writeSync(fd, 'partial');
+      throw Error('full');
+    }),
+  );
+  assert.equal(existsSync(dest), false);
+  assert.ok(!readdirSync(dir).some((f) => f.endsWith('.part')));
+  const events = () =>
+    sql
+      .prepare('SELECT event FROM intake_actions WHERE id=? ORDER BY rowid')
+      .all(id)
+      .map((r) => String(r.event).split(':')[0]);
+  assert.deepEqual(events().slice(-3), ['export_requested', 'export_attempted', 'export_failed']);
+  db.localAction(id, actor, 'export', Date.now(), 'interrupted');
+  assert.equal(summary(db, true).interrupted, 1);
+  db.transfer(id, 'interrupted', actor, 'disposed');
+  db.privacy(id, actor, 'hold', ticket);
+  assert.throws(() => db.privacy(id, actor, 'erase', ticket));
+  const patch = { name: 'Fixture', email: 'updated@example.org' };
+  assert.throws(() => db.privacy(id, actor, 'correct', ticket, patch));
+  db.privacy(id, actor, 'release', ticket);
+  db.privacy(id, actor, 'correct', ticket, patch);
+  const token = exportRecord(db, id, actor, root, dest);
+  assert.equal(events().at(-1), 'export_completed');
+  assert.equal(JSON.parse(readFileSync(dest, 'utf8')).crmMappingHint.email, patch.email);
+  assert.throws(() => db.privacy(id, actor, 'erase', ticket));
+  rmSync(dest);
+  db.transfer(id, token, actor, 'disposed');
+  assert.throws(() => db.privacy(id, actor, 'erase', 'unapproved'));
+  db.privacy(id, actor, 'erase', ticket);
+  assert.equal(db.outstanding().length, 0);
+  assert.equal((await send()).status, 409);
+  assert.equal(sql.prepare('SELECT envelope FROM leads WHERE id=?').get(id)?.envelope, null);
+});
+
+test('scheduled expiry respects held resolved records', async (t) => {
+  const { db, send } = fixture(t);
+  const id = String((await send()).body.requestId);
+  db.localAction(id, 'actor', 'review');
+  db.localAction(id, 'actor', 'close');
+  db.privacy(id, 'actor', 'hold', 'PR-99999');
+  assert.equal(db.purge(Date.now() + 400 * 86400000).expired, 0);
+  db.privacy(id, 'actor', 'release', 'PR-99999');
+  assert.equal(db.purge(Date.now() + 400 * 86400000).expired, 1);
 });

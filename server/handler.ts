@@ -81,8 +81,6 @@ export function createInquiryHandler(options?: {
   const maxPerWindow = Number.isFinite(rateMax) && rateMax > 0 ? rateMax : 8;
   const windowMs = Number.isFinite(rateWindowMs) && rateWindowMs >= 1000 ? rateWindowMs : 600000;
 
-  // Note: For multi-instance production deployments, replace with a shared edge/Redis rate limiter.
-  const rateBuckets = new Map<string, number[]>();
   const local = config.mode === 'first-party';
   if (
     local &&
@@ -95,14 +93,18 @@ export function createInquiryHandler(options?: {
     : null;
   ledger?.check();
 
-  let nextPrune = 0;
-  const pruneCaches = (now: number) => {
-    if (now < nextPrune) return;
-    nextPrune = now + Math.min(windowMs, 60000);
-    for (const [ip, hits] of rateBuckets.entries()) {
-      const fresh = hits.filter((ts) => now - ts < windowMs);
-      if (fresh.length === 0) rateBuckets.delete(ip);
-      else rateBuckets.set(ip, fresh);
+  let nextProbe = 0;
+  const ready = () => {
+    if (!ledger) return false;
+    try {
+      ledger.verifyFile();
+      if (Date.now() >= nextProbe) {
+        ledger.probe();
+        nextProbe = Date.now() + 2000;
+      }
+      return true;
+    } catch {
+      return false;
     }
   };
 
@@ -113,7 +115,8 @@ export function createInquiryHandler(options?: {
       'X-Robots-Tag': 'noindex, nofollow, noarchive',
     },
     body: {
-      configured: isIntakeConfigured(config),
+      configured: Boolean(ledger),
+      ...(ledger ? { ready: ready() } : {}),
     },
   });
 
@@ -144,7 +147,10 @@ export function createInquiryHandler(options?: {
     const allowed = [isApprovedProductionOrigin(env.FYTER_PUBLIC_ORIGIN), ...extraAllowedOrigins];
     if (
       !isSameOriginRequest(req.headers, extraAllowedOrigins) ||
-      (env.NODE_ENV === 'production' && (!origin?.startsWith('https://') || !allowed.includes(origin)))
+      (env.NODE_ENV === 'production' &&
+        (!origin?.startsWith('https://') ||
+          !allowed.includes(origin) ||
+          new URL(origin).host !== getHeader(req.headers, 'host')?.toLowerCase()))
     ) {
       return {
         status: 403,
@@ -154,19 +160,13 @@ export function createInquiryHandler(options?: {
     }
 
     const now = Date.now();
-    pruneCaches(now);
-
-    const ipKey = req.clientIp || 'unknown';
-    const hits = (rateBuckets.get(ipKey) ?? []).filter((ts) => now - ts < windowMs);
-    if (hits.length >= maxPerWindow || (!hits.length && rateBuckets.size >= 50000)) {
-      return {
-        status: 429,
-        headers: baseHeaders,
-        body: { error: 'Please wait before trying again.' },
-      };
+    try {
+      if (ledger && !ledger.admit(req.clientIp || 'unknown', now, windowMs, maxPerWindow))
+        return { status: 429, headers: baseHeaders, body: { error: 'Please wait before trying again.' } };
+    } catch {
+      nextProbe = 0;
+      return { status: 503, headers: baseHeaders, body: { error: 'Online intake is unavailable.' } };
     }
-    hits.push(now);
-    rateBuckets.set(ipKey, hits);
 
     const parsed = inquiryPayloadSchema.safeParse(req.body);
     if (!parsed.success) {

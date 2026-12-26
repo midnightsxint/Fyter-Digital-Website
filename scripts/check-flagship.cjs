@@ -68,7 +68,7 @@ const base = 'http://127.0.0.1:3001';
     let finish;
     const pending = new Promise((r) => (finish = r));
     await p.route(base + '/api/inquiries**', async (route) => {
-      if (route.request().method() === 'GET') return route.fulfill({ json: { configured: true } });
+      if (route.request().method() === 'GET') return route.fulfill({ json: { configured: true, ready:true } });
       sends++;
       await pending;
       return route.fulfill({

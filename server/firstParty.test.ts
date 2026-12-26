@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, chmodSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, chmodSync, readFileSync, closeSync, openSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -32,8 +32,9 @@ function fixture(t: import('node:test').TestContext) {
     FYTER_OPERATOR_ID: 'operator',
     FYTER_EXPORT_PATH: join(dir, 'data.json'),
   };
+  // Mirror reconcile init before pinning the identity, independent of the runner's umask.
+  closeSync(openSync(file,'wx',0o600));
   const db = new Ledger(file, retentionPolicy(env));
-  chmodSync(file, 0o600);
   requireDurableIntake(env, process.cwd());
   const h = createInquiryHandler({
     env,
@@ -98,6 +99,7 @@ test('first-party origin, operator approval, storage and duplicate barriers', as
   assert.equal(db.outstanding().length, 1);
   assert.doesNotMatch(JSON.stringify(a.body), /sample@|desk|message/);
   chmodSync(file, 0o644);
+  assert.equal((await send()).status,503);
   assert.throws(() => requireDurableIntake(env, process.cwd()));
 });
 test('transactional first-party storage failure, unsafe close and retention rollback', async (t) => {

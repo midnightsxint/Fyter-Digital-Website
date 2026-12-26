@@ -16,16 +16,27 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm exec --yes --package=bun@1.5.0 -- bun install --frozen-lockfile
       - run: npm run lint && npm test && npm run build
+      - name: Verify review and single-host packages
+        run: |
+          git rev-parse HEAD
+          node scripts/package-preview.mjs "$RUNNER_TEMP/FYTER-review"
+          node "$RUNNER_TEMP/FYTER-review/preview.mjs" --verify
+          node scripts/package-preview.mjs "$RUNNER_TEMP/FYTER-host" --host
+          (cd "$RUNNER_TEMP/FYTER-host" && sha256sum --check --quiet SHA256SUMS)
       - run: node_modules/.bin/tsx scripts/sample-inbox.ts
       - run: node --test scripts/procurement.test.mjs
       - run: node --test pilot/pilot.test.mjs
       - run: node pilot/exercise.mjs
       - run: bash deployment/recovery.sh
+      - run: python3 -I deployment/flagship/check.py
+      - run: sudo systemd-analyze verify deployment/flagship/*.service deployment/flagship/*.timer
+      - run: sudo visudo -cf deployment/flagship/sudoers
       - run: node scripts/handoff.mjs
       - run: node scripts/intelligence.mjs
       - run: npm exec --yes --package=bun@1.5.0 -- bun audit --production
@@ -45,6 +56,7 @@ jobs:
           npm run check:forms
           npm run check:ui
           node scripts/check-flagship.cjs
+          node scripts/check-buyers.cjs
           node scripts/check-municipal.cjs
           node scripts/check-pilot.mjs chromium firefox webkit
           node scripts/check-access.mjs

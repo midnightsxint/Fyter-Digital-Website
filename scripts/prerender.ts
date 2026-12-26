@@ -1,4 +1,5 @@
 import { COMPANY } from '../src/config/company';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,11 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 
 function escapeHtmlAttr(value: string): string {
-  return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
 }
 
 function buildHeadTags(route: RouteMeta, productionOrigin: string | null, indexingAllowed: boolean): string {
@@ -49,7 +54,10 @@ function applyTemplate(
 ): string {
   let html = template
     .replace(/<meta name="twitter:(title|description)"[^>]*>/g, '')
-    .replaceAll('content="/og-fyter-digital.png"', `content="${COMPANY.productionOrigin}/og-fyter-digital.png"`);
+    .replaceAll(
+      'content="/og-fyter-digital.png"',
+      `content="${COMPANY.productionOrigin}/og-fyter-digital.png"`,
+    );
   // Replace title, description, robots, and placeholders cleanly
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtmlAttr(route.title)}</title>`);
   html = html.replace(
@@ -79,7 +87,19 @@ function main() {
   }
   const indexingAllowed = isIndexingEnabled(process.env);
 
-  fs.writeFileSync(path.join(DIST_DIR, 'build-info.json'), JSON.stringify({ productionOrigin, indexingAllowed }));
+  let revision = process.env.FYTER_BUILD_REVISION || 'local';
+  if (fs.existsSync(path.join(ROOT_DIR, '.git'))) {
+    revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    if (
+      execFileSync('git', ['status', '--porcelain', '--untracked-files=normal'], { encoding: 'utf8' }).trim()
+    )
+      revision = 'local';
+  }
+  if (revision !== 'local' && !/^[0-9a-f]{40}$/.test(revision)) throw Error('Invalid build revision');
+  fs.writeFileSync(
+    path.join(DIST_DIR, 'build-info.json'),
+    JSON.stringify({ productionOrigin, indexingAllowed, revision }),
+  );
   let prerenderCount = 0;
 
   for (const route of ROUTES) {
@@ -99,7 +119,13 @@ function main() {
   }
 
   // Genuine 404 static output
-  const notFoundHtml = applyTemplate(template, NOT_FOUND_META, renderRouteHtml('/__not_found__'), null, false);
+  const notFoundHtml = applyTemplate(
+    template,
+    NOT_FOUND_META,
+    renderRouteHtml('/__not_found__'),
+    null,
+    false,
+  );
   fs.writeFileSync(path.join(DIST_DIR, '404.html'), notFoundHtml, 'utf-8');
 
   // Sitemap & robots strictly gated by verified HTTPS origin + launch flag

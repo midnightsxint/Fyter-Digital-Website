@@ -90,6 +90,8 @@ try {
       });
       try {
         return await h.handlePost({
+          // Five synthetic visitors. Their individual retries keep the same network identity.
+          clientIp: '192.0.2.' + (input.findIndex(([key]) => key === route) + 1),
           method: 'POST',
           path: '/api/inquiries',
           headers: { 'content-type': 'application/json', host: 'localhost', origin: 'http://localhost' },

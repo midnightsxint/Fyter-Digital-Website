@@ -4,6 +4,7 @@ import { resolve, join, relative } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+const host = process.argv[3] === '--host';
 const output = resolve(process.argv[2] || '.');
 assert.ok(
   relative(process.cwd(), output).replaceAll('\\', '/').startsWith('../'),
@@ -11,21 +12,41 @@ assert.ok(
 );
 assert.equal(JSON.parse(readFileSync('dist/build-info.json')).indexingAllowed, false);
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+assert.equal(
+  JSON.parse(readFileSync('dist/build-info.json')).revision,
+  revision,
+  'Rebuild from a clean checkout',
+);
+assert.equal(
+  execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim(),
+  '',
+  'Use a clean checkout',
+);
 mkdirSync(output, { mode: 0o700 });
 cpSync('dist', join(output, 'dist'), { recursive: true });
-cpSync('preview', output, { recursive: true });
-for (const file of ['START-HERE.html', 'Launch-Windows.cmd']) {
-  const target = join(output, file);
-  const data = readFileSync(target, 'utf8').replace('@REVISION@', revision);
-  writeFileSync(target, file.endsWith('cmd') ? data.replace(/\r?\n/g, '\r\n') : data);
+if (host) {
+  cpSync('deployment/flagship', join(output, 'deployment/flagship'), { recursive: true });
+  cpSync('scripts/monitor.mjs', join(output, 'monitor.mjs'));
+} else {
+  cpSync('preview', output, { recursive: true });
+  for (const file of ['START-HERE.html', 'Launch-Windows.cmd']) {
+    const target = join(output, file);
+    const data = readFileSync(target, 'utf8').replace('@REVISION@', revision);
+    writeFileSync(target, file.endsWith('cmd') ? data.replace(/\r?\n/g, '\r\n') : data);
+  }
 }
 writeFileSync(
   join(output, 'package.json'),
-  JSON.stringify({ name: 'fyter-private-preview', type: 'module', private: true, engines: { node: '>=24' } }),
+  JSON.stringify({
+    name: host ? 'fyter-single-host' : 'fyter-private-preview',
+    type: 'module',
+    private: true,
+    engines: { node: '>=24' },
+  }),
 );
 for (const [input, dest] of [
   ['server.ts', 'dist/server.js'],
-  ['scripts/sample-inbox.ts', 'sample.mjs'],
+  host ? ['scripts/reconcile.ts', 'reconcile.js'] : ['scripts/sample-inbox.ts', 'sample.mjs'],
 ]) {
   await build({
     entryPoints: [input],

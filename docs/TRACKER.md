@@ -65,3 +65,6 @@ Ledger, handler, server, private CLI, notices processor, status client and regre
 
 ### VII-B · Buyer paths and proof
 Home, navigation, procurement, privacy, inquiry pages and shared schema now expose demos sooner, keep drafts current, retain local solicitation time and transfer historical records under the original identity. Browser checks caught stale cross-division drafts and light-theme breadcrumb contrast, then passed after fixes. Seven widths, 29 routes, 80 resources, 58 baseline scans and six interactive scans. No physical-device or legal signoff.
+
+### VII-C · Release and operators
+Separate hashed preview and host builds, clean revision and disabled review guards, operator wrapper, systemd service and timers, monitor, worker and expanded quality workflow. Python policy tests, user-scope unit parser, scheduler CLI exercise, 11 pilot groups, full migration exercise and local encrypted pilot recovery passed. System manager verification requires a writable runtime and is delegated to hosted CI. A shared synthetic address hit the new durable throttle. Five distinct sample visitors now preserve their own retry addresses and the five-route drill passes. No host installation or live provider.

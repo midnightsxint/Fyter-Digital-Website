@@ -116,6 +116,7 @@ try {
   execFileSync(process.execPath, ['--import', 'tsx', 'scripts/reconcile.ts', 'init'], { env });
   for (const invalid of [
     { PORT: '0bad' },
+    { FYTER_EXPECT_REVISION: 'invalid' },
     { FYTER_TRUST_PROXY: '2' },
     { FYTER_TRUST_PROXY: '1', FYTER_LOOPBACK: 'false' },
     { FYTER_MAIL_TOKEN: 'fixture' },
@@ -130,7 +131,9 @@ try {
         }),
       (e) =>
         e.status === 1 &&
-        /Invalid listener|Invalid release setting|Mail credentials/.test(e.stderr.toString()),
+        /Invalid listener|Invalid release setting|Mail credentials|Unexpected build revision/.test(
+          e.stderr.toString(),
+        ),
     );
   }
   await start();
@@ -198,6 +201,19 @@ try {
   const saved = await stored.json();
   assert.equal(saved.capture, 'first-party');
   assert.equal(saved.crmSyncStatus, 'unconfirmed');
+  // Host scheduler actions against the actual first-party ledger.
+  assert.match(operate(['backup']), /Verified snapshot/);
+  const status = JSON.parse(operate(['monitor']));
+  assert.equal(status.status, 'ready');
+  assert.equal(status.open, 1);
+  assert.doesNotMatch(JSON.stringify(status), /example.org|Synthetic Test|fyter_/);
+  assert.match(operate(['list']), /audit-fixture/);
+  assert.match(operate(['expire']), /expired: 0/);
+  assert.throws(
+    () => operate(['worker']),
+    (e) => e instanceof Error && e.message.includes('operation_failed'),
+  );
+
   await stop();
   await start();
   const duplicate = await post();

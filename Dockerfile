@@ -1,5 +1,6 @@
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
+ARG FYTER_BUILD_REVISION
 ARG FYTER_PUBLIC_ORIGIN
 ARG FYTER_ALLOW_INDEXING=false
 # BuildKit binds the allowlisted source read-only. Keep dependencies and caches out of intermediate layers.

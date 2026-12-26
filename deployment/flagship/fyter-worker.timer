@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule FYTER private worker
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=1min
+AccuracySec=10s
+Unit=fyter-jobs@worker.service
+
+[Install]
+WantedBy=timers.target

@@ -1,12 +1,12 @@
 # Private review and production deployment
 
-For the current release use the [Phase VI activation sequence](PHASE_VI.md#activation) and the single versioned [.env.example](../.env.example). Operator-only settings belong in a separate security context. The relay checklist below applies only if selecting external delivery. First-party mode can run independently after host, privacy, retention, operator and delivery verification.
+For the current release use the [Phase VII release decision](PHASE_VII.md) and the single versioned [.env.example](../.env.example). Operator-only settings belong in a separate security context. The relay checklist below applies only if selecting external delivery. First-party mode can run independently after host, privacy, retention, operator and delivery verification.
 
 **Release decision — hold.** The review build uses Express, no indexing and no intake. Keep draft [PR #1](https://github.com/midnightsxint/Fyter-Digital-Website/pull/1) open. Only the founder can authorize spending, real delivery, public hosting, indexing and DNS changes. No provider has been provisioned.
 
 ## Review without a hosting account
 
-Use the private FYTER-Phase-II-Staging.zip on a desktop with Node.js 24. Extract the entire folder, enter FYTER-staging in a terminal, run `node preview.mjs` and visit http://127.0.0.1:3001/ on that computer. Stop with Ctrl+C. No download of packages or secrets is required. Use sample data. The optional player can contact YouTube, and mail and phone links can launch contact apps. Never publish the ZIP or serve dist directly.
+Use the private FYTER-Website.zip on a desktop with Node.js 24. Extract the entire folder, enter FYTER-Website in a terminal, run `node preview.mjs` and visit http://127.0.0.1:3001/ on that computer. Stop with Ctrl+C. No download of packages or secrets is required. Use sample data. The optional player can contact YouTube, and mail and phone links can launch contact apps. Never publish the ZIP or serve dist directly.
 
 For a source build use a clean clone with read access to the private GitHub repository, Node 24, npm and registry access. Run from the repository root without a .env file. Check the commit against the review record before building.
 
@@ -23,7 +23,7 @@ NODE_ENV=production FYTER_LOOPBACK=true PORT=3001 npm start
 
 From another terminal in the checkout use `npm run check:http` and `node scripts/monitor.mjs --local`. Confirm the status endpoint returns `{"configured":false}`, robots disallows /, HTML has noindex, the sitemap returns 404 and all three forms allow local review only. See [test report](TEST_REPORT.md). Stop other servers on this port before switching previews.
 
-For a personal Codex Cloud preview the environment owner can add HTTP port 3001 in Edit Environment → HTTP Previews, then apply the environment to this chat. Restart the production-mode server without FYTER_LOOPBACK on that port and verify the authenticated preview and access denial when signed out. Use only the private URL assigned by the platform. No HTTP portal was present at review time. A runtime restart may require restarting the service. Noindex is a search preference, never access control.
+For a personal Codex Cloud preview the environment owner can add HTTP port 3001 in Edit Environment → HTTP Previews, then apply the environment to this chat. Start the production build using `/usr/bin/python3 -IS /run/codex/preview.py start 3001 node scripts/private-review.mjs --protected-portal` from a clean checkout and verify the authenticated preview and access denial when signed out. Use only the private URL assigned by the platform. No HTTP portal was present at review time. A runtime restart may require restarting the service. Noindex is a search preference, never access control.
 
 ## Infrastructure decision
 
@@ -40,7 +40,7 @@ Estimates are USD planning allowances, not quotes. Assume one small US region, l
 
 ## Private Cloud Run preview after approval
 
-Requires an authorized billing-enabled Google Cloud project, gcloud CLI with Docker, an approved region, Cloud Run and Artifact Registry APIs, an existing **private** Docker repository and a dedicated runtime service account with no project data access. Have an administrator grant the publisher repository writer, Run deployment/IAM rights and Service Account User on that identity. Give named reviewers Run Invoker only. Use a new service with no inherited public access or disabled invoker check. A local build avoids sending a source archive or .env to a remote builder.
+Requires an authorized billing-enabled Google Cloud project, gcloud CLI with Docker, an approved region, Cloud Run and Artifact Registry APIs, an existing **private** Docker repository and a dedicated runtime service account with no project data access. Have an administrator grant the publisher repository writer, Run deployment/IAM rights and Service Account User on that identity. Require supported Cloud Run IAP, its API and service identity, approved OAuth consent and a founder identity permitted by the organization. Review inherited IAM. Only the IAP service agent may invoke the service. Grant the founder IAP access on this resource alone. Use a new service with no inherited public access or disabled invoker check. A local build avoids sending a source archive or .env to a remote builder.
 
 Set PROJECT, REGION, REPOSITORY, RUNTIME_EMAIL and REVIEWER_EMAIL to approved values in a private shell. Run the following only after cost and upload approval, from the reviewed clean checkout. The Dockerfile uses frozen dependencies, tests and a non-root runtime.
 
@@ -51,23 +51,25 @@ gcloud auth login
 gcloud auth configure-docker "$REGION-docker.pkg.dev"
 IMAGE="$REGION-docker.pkg.dev/$PROJECT/$REPOSITORY/fyter"
 TAG="$(git rev-parse HEAD)"
-docker build --platform linux/amd64 --build-arg FYTER_ALLOW_INDEXING=false -t "$IMAGE:$TAG" .
+test -z "$(git status --porcelain)"
+docker build --platform linux/amd64 --build-arg FYTER_BUILD_REVISION="$TAG" --build-arg FYTER_ALLOW_INDEXING=false -t "$IMAGE:$TAG" .
 docker push "$IMAGE:$TAG"
 DIGEST="$(gcloud artifacts docker images describe "$IMAGE:$TAG" --project="$PROJECT" --format='value(image_summary.digest)')"
 test -n "$DIGEST"
 gcloud run deploy fyter-review --image="$IMAGE@$DIGEST" --project="$PROJECT" \
   --region="$REGION" --service-account="$RUNTIME_EMAIL" --port=3000 \
-  --no-allow-unauthenticated --min-instances=0 --max-instances=1 \
-  --set-env-vars=NODE_ENV=production,FYTER_INTAKE_ENABLED=false,FYTER_ALLOW_INDEXING=false,FYTER_TRUST_PROXY=0
+  --iap --no-allow-unauthenticated --min-instances=0 --max-instances=1 \
+  --set-env-vars=NODE_ENV=production,FYTER_EXPECT_REVISION="$TAG",FYTER_INTAKE_ENABLED=false,FYTER_ALLOW_INDEXING=false,FYTER_TRUST_PROXY=0
+NUMBER="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"
 gcloud run services add-iam-policy-binding fyter-review --project="$PROJECT" --region="$REGION" \
-  --member="user:$REVIEWER_EMAIL" --role=roles/run.invoker
+  --member="serviceAccount:service-$NUMBER@gcp-sa-iap.iam.gserviceaccount.com" --role=roles/run.invoker
+gcloud iap web add-iam-policy-binding --project="$PROJECT" --resource-type=cloud-run --service=fyter-review --region="$REGION" --member="user:$REVIEWER_EMAIL" --role=roles/iap.httpsResourceAccessor
 gcloud run services get-iam-policy fyter-review --project="$PROJECT" --region="$REGION"
 URL="$(gcloud run services describe fyter-review --project="$PROJECT" --region="$REGION" --format='value(status.url)')"
 curl -sS -o /dev/null -w '%{http_code}\n' "$URL/"
-gcloud run services proxy fyter-review --project="$PROJECT" --region="$REGION" --port=3001
 ```
 
-Require anonymous denial (401 or 403), no public IAM members and a working identity check. Reviewers sign in with gcloud and run the final proxy command with the project and region set. Visit the loopback address above. Verify HTTP checks with the proxy and use browser developer tools to check noindex and form status. Shut down the proxy after use. Keep this preview entirely independent of the public domain. A network with functioning registry DNS is required for the Docker build. Never bypass TLS verification. The deployment commands have not been run against a real account.
+Check the [current IAP prerequisites](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run) in the chosen account before authorizing any action. No cloud commands have been executed. Test signed-out access without following redirects on the root, a deep link and an asset. Require sign-in redirect or denial, no site bytes and denial for another signed-in account. Open the assigned HTTPS URL directly in Safari as the named reviewer. Check `/review-revision` for the full revision and disabled indexing, `/api/inquiries/status` for disabled capture, noindex headers and a 404 sitemap. Revoke the IAP grant and retire the service after review.
 
 ## Single-host rollout checklist
 

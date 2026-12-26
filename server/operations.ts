@@ -61,7 +61,7 @@ export async function processNotices(
       if (result === 'accepted' || result === 'failed' || result === 'retry' || result === 'uncertain')
         counts[result]++;
     } catch (e) {
-      if (db.notice(id)?.status === 'queued' || db.notice(id)?.status === 'retry') throw e;
+      if (!(e instanceof Error && e.message === 'No eligible notice')) throw e;
       counts.skipped++;
     }
   }

@@ -48,7 +48,11 @@ try {
         env.FYTER_MAIL_APPROVED === 'true' &&
         env.FYTER_OPERATORS_APPROVED === 'true',
     );
-    const results = await processNotices(ledger, env);
+    const credential = env.CREDENTIALS_DIRECTORY;
+    const mail = credential
+      ? { ...env, FYTER_MAIL_TOKEN: readFileSync(join(credential, 'mail-token'), 'utf8').trim() }
+      : env;
+    const results = await processNotices(ledger, mail);
     console.log(JSON.stringify(results));
     if (ledger.exceptions().length) process.exitCode = 1;
   } else if (action === 'backup' || action === 'monitor') {
@@ -76,7 +80,7 @@ try {
         .filter((f) => /^fyter-\d{13}\.sqlite$/.test(f))
         .some((f) => {
           const age = now - statSync(privatePath(join(dir, f), root)).mtimeMs;
-          return age >= 0 && age <= 26 * 3600000;
+          return age >= 0 && age <= 8 * 3600000;
         });
       const report = summary(ledger, fresh, now);
       console.log(JSON.stringify(report));

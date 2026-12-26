@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {isIP} from 'node:net';
+import { isIP } from 'node:net';
 import { createInquiryHandler, isApprovedProductionOrigin, isIndexingEnabled } from './server/handler';
 import { findRoute, normalizePathname } from './src/config/routes';
 
@@ -22,8 +22,8 @@ const PORT = Number.parseInt(process.env.PORT ?? '3000', 10);
 
 function applySecurityHeaders(req: Request, res: Response, isIndexableRoute: boolean) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options','SAMEORIGIN');
-  res.setHeader('Cross-Origin-Resource-Policy','same-origin');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
 
@@ -61,17 +61,25 @@ function applySecurityHeaders(req: Request, res: Response, isIndexableRoute: boo
 }
 
 async function startServer() {
+  let revision: string | undefined;
   if (isProd) {
     for (const [key, choices] of Object.entries({
-      FYTER_TRUST_PROXY:['0','1'], FYTER_ALLOW_INDEXING:['true','false'],
-      FYTER_INTAKE_ENABLED:['true','false'], FYTER_LOOPBACK:['true','false']
+      FYTER_TRUST_PROXY: ['0', '1'],
+      FYTER_ALLOW_INDEXING: ['true', 'false'],
+      FYTER_INTAKE_ENABLED: ['true', 'false'],
+      FYTER_LOOPBACK: ['true', 'false'],
     })) {
-      const value=process.env[key];
-      if(value!==undefined && !choices.includes(value)) throw Error('Invalid release setting '+key);
+      const value = process.env[key];
+      if (value !== undefined && !choices.includes(value)) throw Error('Invalid release setting ' + key);
     }
-    if(!/^\d{1,5}$/.test(process.env.PORT??'3000')||PORT<1||PORT>65535) throw Error('Invalid listener port');
-    if(process.env.FYTER_MAIL_TOKEN || process.env.FYTER_MAIL_APPROVED==='true') throw Error('Mail credentials belong to the private worker');
+    if (!/^\d{1,5}$/.test(process.env.PORT ?? '3000') || PORT < 1 || PORT > 65535)
+      throw Error('Invalid listener port');
+    if (process.env.FYTER_MAIL_TOKEN || process.env.FYTER_MAIL_APPROVED === 'true')
+      throw Error('Mail credentials belong to the private worker');
     const built = JSON.parse(fs.readFileSync(path.join(DIST_DIR, 'build-info.json'), 'utf8'));
+    if (/^[0-9a-f]{40}$/.test(built.revision)) revision = built.revision;
+    if (process.env.FYTER_EXPECT_REVISION && revision !== process.env.FYTER_EXPECT_REVISION)
+      throw Error('Unexpected build revision');
     if (
       built.indexingAllowed !== isIndexingEnabled(process.env) ||
       (built.indexingAllowed &&
@@ -83,21 +91,31 @@ async function startServer() {
   const app = express();
   const httpServer = http.createServer(app);
   app.disable('x-powered-by');
-  const proxy=process.env.FYTER_TRUST_PROXY==='1';
-  if(proxy && process.env.FYTER_LOOPBACK!=='true')throw Error('Invalid release setting for ingress');
-  app.set('trust proxy',proxy?'loopback':false);
+  const proxy = process.env.FYTER_TRUST_PROXY === '1';
+  if (proxy && process.env.FYTER_LOOPBACK !== 'true') throw Error('Invalid release setting for ingress');
+  app.set('trust proxy', proxy ? 'loopback' : false);
   if (process.env.FYTER_INTAKE_ENABLED === 'true') {
-    if(!isProd)throw Error('Intake requires the validated server build');
+    if (!isProd) throw Error('Intake requires the validated server build');
     requireDurableIntake(process.env, ROOT_DIR);
     process.umask(0o077);
   }
   app.use((req, res, next) => {
+    if (revision) res.setHeader('X-FYTER-Revision', revision);
     applySecurityHeaders(req, res, Boolean(findRoute(req.path)?.indexable));
-    if(process.env.FYTER_INTAKE_ENABLED==='true' && req.method==='POST'){
-      const forwarded=Object.keys(req.headers).filter(k=>k==='forwarded'||k.startsWith('x-forwarded-'));
-      if(proxy ? (forwarded.some(k=>!['x-forwarded-for','x-forwarded-proto'].includes(k)) ||
-          req.get('x-forwarded-proto')!=='https' || !isIP(req.get('x-forwarded-for')||''))
-          :forwarded.length>0){res.status(403).json({error:'Invalid ingress.'});return;}
+    if (process.env.FYTER_INTAKE_ENABLED === 'true' && req.method === 'POST') {
+      const forwarded = Object.keys(req.headers).filter(
+        (k) => k === 'forwarded' || k.startsWith('x-forwarded-'),
+      );
+      if (
+        proxy
+          ? forwarded.some((k) => !['x-forwarded-for', 'x-forwarded-proto'].includes(k)) ||
+            req.get('x-forwarded-proto') !== 'https' ||
+            !isIP(req.get('x-forwarded-for') || '')
+          : forwarded.length > 0
+      ) {
+        res.status(403).json({ error: 'Invalid ingress.' });
+        return;
+      }
     }
     next();
   });
@@ -124,18 +142,28 @@ async function startServer() {
   );
 
   // Handle malformed JSON errors without leaking stack traces or bodies
-  app.use((err: Error & { status?: number; type?: string }, _req: Request, res: Response, next: NextFunction) => {
-    if (err.type === 'entity.too.large') {
-      res.status(413).json({ error: 'Request payload is too large.' });
-      return;
-    }
-    if (err.status === 400 && err.type === 'entity.parse.failed') {
-      res.status(400).json({ error: 'Invalid JSON request.' });
-      return;
-    }
-    res.status(err.status === 415 ? 415 : 400).json({ error: 'Unsupported request.' });
-  });
+  app.use(
+    (err: Error & { status?: number; type?: string }, _req: Request, res: Response, next: NextFunction) => {
+      if (err.type === 'entity.too.large') {
+        res.status(413).json({ error: 'Request payload is too large.' });
+        return;
+      }
+      if (err.status === 400 && err.type === 'entity.parse.failed') {
+        res.status(400).json({ error: 'Invalid JSON request.' });
+        return;
+      }
+      res.status(err.status === 415 ? 415 : 400).json({ error: 'Unsupported request.' });
+    },
+  );
 
+  if (revision && !isIndexingEnabled() && !inquiryHandler.isConfigured()) {
+    app.get('/review-revision', (_req, res) => {
+      res
+        .set('Cache-Control', 'no-store')
+        .type('text/plain')
+        .send('FYTER Digital private review\n' + revision + '\nIntake and indexing disabled');
+    });
+  }
   app.get('/api/inquiries/status', (req, res) => {
     applySecurityHeaders(req, res, false);
     const out = inquiryHandler.handleStatus();
@@ -167,7 +195,9 @@ async function startServer() {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     const origin = isApprovedProductionOrigin(process.env.FYTER_PUBLIC_ORIGIN);
     if (isIndexingEnabled(process.env) && origin) {
-      res.send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /demo/\nSitemap: ${origin}/sitemap.xml\n`);
+      res.send(
+        `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /demo/\nSitemap: ${origin}/sitemap.xml\n`,
+      );
       return;
     }
     res.send('User-agent: *\nDisallow: /\n');
@@ -299,7 +329,7 @@ async function startServer() {
   }
 
   app.use((_error: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    console.error(JSON.stringify({event:'fyter.server.error'}));
+    console.error(JSON.stringify({ event: 'fyter.server.error' }));
     if (!res.headersSent) res.status(500).send('Internal server error');
     else res.end();
   });

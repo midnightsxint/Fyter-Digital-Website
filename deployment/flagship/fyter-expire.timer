@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule FYTER private expire
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=1h
+AccuracySec=10s
+Unit=fyter-jobs@expire.service
+
+[Install]
+WantedBy=timers.target

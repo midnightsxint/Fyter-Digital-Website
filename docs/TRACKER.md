@@ -74,3 +74,6 @@ Run 51969733325 failed three tests because the fixture changed its permissions a
 
 ### VII-E · Deployment and interoperability
 Host templates, guide and packaged synthetic check, hold enforcement on export and relay, public Brotli, route preload, security tests, source register, measured route captures and handoff. Packaged monitor and notification exercise passed. Typecheck, 57 app and six procurement tests, 11 pilot groups, isolated indexing, forms, restart, three public encodings and sanitized checks passed. The preceding 48af1f4 hosted run 51969900892 passed. Recheck the final SHA before use. No live system, bid or private mobile endpoint.
+
+### VII-F · Founder handoff
+[Phase VII](PHASE_VII.md) consolidates acceptance groups, measured interface changes, commercial and activation decisions. Verify the exact attached release SHA and hosted workflow on PR 1. Gate K requires a protected HTTP preview. Production and both bids remain on hold.

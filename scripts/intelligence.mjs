@@ -90,10 +90,10 @@ if (process.argv[2]) {
       {
         version: "fyter.handoff/1",
         authority: "Advisory only. Human review required.",
-        sources: ["SRC-BRIEF", "SRC-IV", "SRC-V","SRC-VI"],
+        sources: ["SRC-BRIEF", "SRC-IV", "SRC-V","SRC-VI","SRC-VII"],
         source: {
-          id: "SRC-VI",
-          description: "Founding team directive, Phase VI",
+          id: "SRC-VII",
+          description: "Founding team directive, Phase VII",
         },
         tasks: requirements.map(({ id, division, status }) => ({
           id,
@@ -149,6 +149,7 @@ assert.deepEqual(
   "Cost or dated gate drift",
 );
 assert.deepEqual(weights(scores), weights(json("scores-phase5.json")));
+assert.deepEqual(weights(scores), weights(json("scores-phase6.json")));
 assert.equal(scores.length, 4);
 for (const score of scores) {
   assert.equal(

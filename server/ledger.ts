@@ -201,6 +201,8 @@ export class Ledger {
         AND state IN ('stored','reviewed','resolved') AND json_extract(receipt,'$.capture')='first-party'`,
         )
         .get(id);
+      if(action==='export' && this.db.prepare("SELECT id FROM holds WHERE id=?").get(id))
+        throw Error('Resolve hold before exporting');
       if (!row || (action === 'close' && row.state !== 'reviewed')) throw Error('Local action refused');
       if (action === 'review' && row.state === 'stored')
         this.db
@@ -448,7 +450,7 @@ export class Ledger {
     const row = this.db
       .prepare(
         `UPDATE leads SET state='pending',reason='retry',updated=?,operator=?
-      WHERE id=? AND state='failed' AND envelope IS NOT NULL RETURNING envelope`,
+      WHERE id=? AND id NOT IN (SELECT id FROM holds) AND state='failed' AND envelope IS NOT NULL RETURNING envelope`,
       )
       .get(now, reference.parse(operator), id);
     return row ? (JSON.parse(String(row.envelope)) as IntakeEnvelope) : null;
@@ -461,7 +463,7 @@ export class Ledger {
       .prepare(
         `UPDATE leads SET state='delivered',updated=?,reason=NULL,envelope=NULL,
         receipt=?,evidence=?,operator=?
-      WHERE id=? AND (state IN ('accepted','awaiting_reconciliation','failed') OR
+      WHERE id=? AND id NOT IN (SELECT id FROM holds) AND (state IN ('accepted','awaiting_reconciliation','failed') OR
         (state='delivered' AND json_extract(evidence,'$.providerReference')=?
           AND json_extract(evidence,'$.crmRecordId')=? AND json_extract(evidence,'$.opportunityId')=?))`,
       )

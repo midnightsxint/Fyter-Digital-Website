@@ -115,6 +115,9 @@ test('ambiguous dispatch reconciled by operator replays verified ID across conne
   assert.equal(second.status, 409);
   const ledger = new Ledger(file, retentionPolicy(env));
   ledger.purge(now + 400 * day);
+  ledger.privacy(String(first.body.requestId),'steward','hold','PR-11111');
+  assert.equal(ledger.delivered(String(first.body.requestId), 'operator', proof),0);
+  ledger.privacy(String(first.body.requestId),'steward','release','PR-11111');
   assert.equal(ledger.delivered(String(first.body.requestId), 'operator', proof), 1);
   ledger.close();
   const replay = await handler().handlePost(request);

@@ -100,13 +100,32 @@ function main() {
     path.join(DIST_DIR, 'build-info.json'),
     JSON.stringify({ productionOrigin, indexingAllowed, revision }),
   );
+  // Start just the route's own lazy modules alongside the entry script.
+  const chunks = fs
+    .readdirSync(path.join(DIST_DIR, 'assets'))
+    .filter((name) => /^[\w-]+-[\w-]{8}\.js$/.test(name));
   let prerenderCount = 0;
 
   for (const route of ROUTES) {
     // Demo routes are lazy-loaded client applications and explicitly noindex;
     // still emit a route shell with noindex metadata so deep-link refresh works cleanly.
     const appHtml = route.isDemo ? '' : renderRouteHtml(route.path);
-    const outHtml = applyTemplate(template, route, appHtml, productionOrigin, indexingAllowed);
+    const names = ['/proposal', '/audit', '/contact'].includes(route.path)
+      ? ['Inquiries', 'services', 'schemas']
+      : route.path === '/' || route.isDemo
+        ? []
+        : ['Interior', 'services'];
+    const preload = chunks
+      .filter((file) => names.includes(file.slice(0, -12)))
+      .map((file) => `<link rel="modulepreload" crossorigin href="/assets/${file}">`)
+      .join('');
+    const outHtml = applyTemplate(
+      template.replace('</head>', preload + '</head>'),
+      route,
+      appHtml,
+      productionOrigin,
+      indexingAllowed,
+    );
 
     const outPath =
       route.path === '/'

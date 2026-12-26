@@ -74,7 +74,11 @@ for (const path of ['/', '/government/procurement', bundle, stylesheet]) {
   assert.equal(identity.headers.get('content-encoding'), null);
   assert.match(compressed.headers.get('vary') ?? '', /Accept-Encoding/i);
   assert.equal(compressed.headers.get('content-type')?.split(';')[0], identity.headers.get('content-type')?.split(';')[0]);
-  assert.deepEqual(await compressed.arrayBuffer(), await identity.arrayBuffer());
+  const raw=await identity.arrayBuffer();
+  assert.deepEqual(await compressed.arrayBuffer(),raw);
+  const br=await fetch(base+path,{headers:{'accept-encoding':'br'}});
+  assert.equal(br.headers.get('content-encoding'),'br');
+  assert.deepEqual(await br.arrayBuffer(),raw);
 }
 assert.equal((await fetch(base + '/api/inquiries/status')).headers.get('content-encoding'), null);
-console.log('Gzip, identity equivalence and API separation passed');
+console.log('Brotli, gzip, identity equivalence and API separation passed');

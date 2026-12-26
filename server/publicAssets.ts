@@ -1,28 +1,37 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import type { RequestHandler } from 'express';
 import { ROUTES } from '../src/config/routes';
 
 // Only static public documents and hashed bundles. Never compress private or user-specific responses.
 // Prepare once during startup so requests do not block the event loop on compression.
 export function compressedPublicAssets(dist: string): RequestHandler {
-  const files = new Map<string, { type: string; bytes: Buffer }>();
+  const encode = (path: string, type: string) => {
+    const data = readFileSync(path);
+    return {
+      type,
+      gzip: gzipSync(data),
+      br: brotliCompressSync(data, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }),
+    };
+  };
+  const files = new Map<string, ReturnType<typeof encode>>();
   for (const { path } of ROUTES) {
-    files.set(path, { type: 'html', bytes: gzipSync(readFileSync(join(dist, path, 'index.html'))) });
+    files.set(path, encode(join(dist, path, 'index.html'), 'html'));
   }
   for (const name of readdirSync(join(dist, 'assets'))) {
     const match = /^[\w-]+-[\w-]{8}\.(css|js)$/.exec(name);
     if (match) {
-      files.set('/assets/' + name, { type: match[1], bytes: gzipSync(readFileSync(join(dist, 'assets', name))) });
+      files.set('/assets/' + name, encode(join(dist, 'assets', name), match[1]));
     }
   }
   return (req, res, next) => {
     const asset = files.get(req.path);
-    if (!asset || !['GET','HEAD'].includes(req.method)) return next();
+    if (!asset || !['GET', 'HEAD'].includes(req.method)) return next();
     res.vary('Accept-Encoding');
-    if (req.headers.range || req.acceptsEncodings('gzip', 'identity') !== 'gzip') return next();
+    const coding = req.acceptsEncodings('br', 'gzip', 'identity');
+    if (req.headers.range || (coding !== 'br' && coding !== 'gzip')) return next();
     res.set('Cache-Control', asset.type === 'html' ? 'no-cache' : 'public, max-age=31536000, immutable');
-    res.type(asset.type).set('Content-Encoding', 'gzip').send(asset.bytes);
+    res.type(asset.type).set('Content-Encoding', coding).send(asset[coding]);
   };
 }

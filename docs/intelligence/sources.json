@@ -259,5 +259,11 @@
     "retrieved": "2026-12-25",
     "status": "supplied",
     "provenance": "Phase VI founder directive. Engineering results measured separately. No external research assumed."
+  },
+  {
+    "id": "SRC-VII",
+    "retrieved": "2026-12-26",
+    "status": "supplied",
+    "provenance": "Phase VII directive and independent assessment supplied by founder. Host and reviewer evidence remains separate."
   }
 ]

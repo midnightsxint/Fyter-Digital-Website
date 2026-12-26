@@ -154,6 +154,7 @@ try {
       env,
       input,
       encoding: 'utf8',
+      stdio: 'pipe',
     });
   const evidence = {
     crmRecordId: 'fixture-contact',

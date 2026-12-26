@@ -8,43 +8,43 @@
         "criterion": "Functionality and reliability",
         "earned": 19,
         "maximum": 20,
-        "evidence": "EV-VI-SITE and EV-VI-INBOX · Production build, error paths, CLI restore and restart passed. D −1 for unwitnessed hosted rollback and recovery."
+        "evidence": "EV-VII-DUTY · Replay, durable limits, lifecycle, restart and storage faults. D −1 for target-host recovery and rollback."
       },
       {
         "criterion": "Design, responsiveness and usability",
         "earned": 14,
         "maximum": 15,
-        "evidence": "EV-VI-SITE · Three sizes in two themes plus seven-width reflow and interactive keyboard review. C −1 for independent buyer and physical device tests."
+        "evidence": "EV-VII-BUYERS · Five paths, earlier evidence and shorter mobile forms. C −1 for physical device and independent buyer acceptance."
       },
       {
         "criterion": "Performance",
         "earned": 14,
         "maximum": 15,
-        "evidence": "Local Lighthouse 96 mobile and 100 desktop with zero CLS. D −1 for field LCP, INP and CLS on the chosen host."
+        "evidence": "Production-mode lab 93 mobile and 100 desktop, zero layout shift. D −1 for field LCP, INP and CLS."
       },
       {
         "criterion": "Accessibility",
         "earned": 14,
         "maximum": 15,
-        "evidence": "EV-VI-SITE · 58 clean route and theme scans, keyboard tasks, described errors, captioned media and tagged PDF. C −1 for qualified screen reader and document review."
+        "evidence": "EV-VII-BUYERS · 58 route and six interaction scans, keyboard, captions and print. C −1 for qualified assistive technology and document review."
       },
       {
         "criterion": "Security and privacy",
         "earned": 14,
         "maximum": 15,
-        "evidence": "EV-VI-INBOX · Negative authorization, origin, retention and storage tests, isolated alerts and startup controls. D −1 for production ingress, access, encryption and monitoring proof."
+        "evidence": "EV-VII-PRIVACY · Fail-closed writes, attributed custody, holds and ingress checks. D −1 for live enforcement, monitored TLS, vault and revocation."
       },
       {
         "criterion": "Conversion and verified delivery",
         "earned": 7,
         "maximum": 10,
-        "evidence": "EV-VI-INBOX · Four proposal pathways, five stored routes, duplicate protection, private review and simulated notification. B −1 for approved operators, contact and retention. D −2 for witnessed real delivery and follow-through."
+        "evidence": "EV-VII-DUTY · Stored receipts, scheduled escalation and five routes. B −1 for contacts, operators and retention. D −2 for actual delivery and human response."
       },
       {
         "criterion": "SEO and content credibility",
         "earned": 9,
         "maximum": 10,
-        "evidence": "EV-VI-SITE · Four classified cases, original evidence, 29 distinct titles and descriptions, isolated 27-entry sitemap. D −1 for public crawl and Search Console verification."
+        "evidence": "29 route checks, isolated sitemap and four classified studies. D −1 for live crawl and Search Console."
       }
     ]
   },
@@ -161,13 +161,13 @@
   {
     "name": "Operational systems",
     "target": 95,
-    "total": 65,
+    "total": 68,
     "items": [
       {
         "criterion": "CRM and data interoperability",
-        "earned": 14,
+        "earned": 16,
         "maximum": 20,
-        "evidence": "EV-QUEUE · Durable local replay and review across process exits. Partner receipts unverified."
+        "evidence": "EV-VII-DUTY · Private export to restarted synthetic receiver, replay suppression and scheduler outcome. No live destination."
       },
       {
         "criterion": "Procurement workflow",
@@ -201,9 +201,9 @@
       },
       {
         "criterion": "Security and governance",
-        "earned": 7,
+        "earned": 8,
         "maximum": 10,
-        "evidence": "EV-ROLES and EV-RECOVERY · Tested local separation and recovery. No organizational assurance."
+        "evidence": "EV-VII-PRIVACY · Role and custody tests plus hold and escalation rehearsal. No live access evidence."
       },
       {
         "criterion": "Renewal operations",

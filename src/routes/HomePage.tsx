@@ -171,7 +171,7 @@ export function HomePage() {
               </div>
             </div>
             <Link className="scene-demo" to={PUBLISHED_PROJECTS[scene].demoPath}>
-              <img src={'/work/'+d.capture+'.webp'} width={120} height={75} alt="" />
+              <img fetchPriority="low" src={'/work/'+d.capture+'.webp'} width={120} height={75} alt="" />
               <span><small>Try the demo</small>{d.proof}</span>
               <ArrowRight size={18} aria-hidden="true" />
             </Link>

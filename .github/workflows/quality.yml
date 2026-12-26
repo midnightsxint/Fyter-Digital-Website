@@ -29,6 +29,7 @@ jobs:
           node "$RUNNER_TEMP/FYTER-review/preview.mjs" --verify
           node scripts/package-preview.mjs "$RUNNER_TEMP/FYTER-host" --host
           (cd "$RUNNER_TEMP/FYTER-host" && sha256sum --check --quiet SHA256SUMS)
+          node scripts/check-host.mjs "$RUNNER_TEMP/FYTER-host"
       - run: node_modules/.bin/tsx scripts/sample-inbox.ts
       - run: node --test scripts/procurement.test.mjs
       - run: node --test pilot/pilot.test.mjs

@@ -1,5 +1,7 @@
 # Intake operator runbook
 
+Use the [restricted single-host commands and scheduled jobs](../deployment/flagship/README.md) for Phase VII. Legacy direct CLI examples below are for isolated maintenance by an authorized administrator. The current six-hour snapshot timer has an eight-hour freshness gate.
+
 ## Before activation
 
 Authorize named, MFA-protected operator accounts and a backup duty officer. Restrict the host, volumes, service identity and backup vault. Use audited elevation to run the fixed CLI as the service user. Bind FYTER_OPERATOR_ID to the authenticated operator in the administrator-controlled runner, restrict command arguments and prevent arbitrary shell access. This string is an attribution label, never a password. The actual security boundary is access to the private host and database. There is no public resolution API. If the host cannot enforce those controls, leave intake disabled.

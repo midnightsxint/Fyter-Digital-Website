@@ -332,6 +332,7 @@ test('private custody records interrupted and failed writes, holds block correct
   assert.equal(summary(db, true).interrupted, 1);
   db.transfer(id, 'interrupted', actor, 'disposed');
   db.privacy(id, actor, 'hold', ticket);
+  assert.throws(()=>exportRecord(db,id,actor,root,dest));
   assert.throws(() => db.privacy(id, actor, 'erase', ticket));
   const patch = { name: 'Fixture', email: 'updated@example.org' };
   assert.throws(() => db.privacy(id, actor, 'correct', ticket, patch));

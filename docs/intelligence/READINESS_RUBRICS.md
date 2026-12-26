@@ -1,22 +1,22 @@
-# Phase VI · independent readiness assessments
+# Phase VII · independent readiness assessments
 
-December 25, 2026 UTC. Internal engineering judgments only. [Phase III](scores-phase3.json) and [Phase IV](scores-phase4.json) fix criteria, maxima and targets. Computed totals in [scores.json](scores.json) reconcile to [evidence](EVIDENCE_REGISTER.md). No outside auditor, production validation or award prediction is implied.
+December 26, 2026 UTC. Internal engineering judgments only. [Phase III](scores-phase3.json) and [Phase IV](scores-phase4.json) fix criteria, maxima and targets. Computed totals in [scores.json](scores.json) reconcile to [evidence](EVIDENCE_REGISTER.md). No outside auditor, production validation or award prediction is implied.
 
 Planned means a design. Implemented means code or material exists. Demonstrated requires an observed exercise. Tested requires repeatable checks in the specified environment. Independently verified requires a separate reviewer. Production verified requires observed results on an authorized live system. Hosted CI uses synthetic data.
 
-[Phase V checkpoint](scores-phase5.json) preserves the preceding assessment. Phase VI applies the original weights with no point-gain cap. B denotes business approval, C independent human acceptance and D live operational evidence. No points are withheld for a future partner connection or a known fixable defect. Other divisions retain their Phase V values.
+[Phase V](scores-phase5.json) and [Phase VI](scores-phase6.json) preserve the baselines. The independent 87 was supplied as an aggregate. No category split was implied. The revised evidence supports 91 with the same weights and no cap. Phase VII corrected queue, export, operator, status, stale draft and contrast defects. B requires business authorization, C human verification and D real operations. The remaining corporate deductions require those actions. No mandatory CRM dependency. Procurement and delivery retain prior values. Operations adds two points for the tested cross-system transfer and one for access and custody controls.
 
-## A · Corporate website · 82 → 91/100 · target 97
+## A · Corporate website · 91 → 91/100 · target 97
 
 | Criterion | Earned | Available | Evidence and limits |
 |---|---:|---:|---|
-| Functionality and reliability | 19 | 20 | EV-VI-SITE and EV-VI-INBOX · Production build, error paths, CLI restore and restart passed. D −1 for unwitnessed hosted rollback and recovery. |
-| Design, responsiveness and usability | 14 | 15 | EV-VI-SITE · Three sizes in two themes plus seven-width reflow and interactive keyboard review. C −1 for independent buyer and physical device tests. |
-| Performance | 14 | 15 | Local Lighthouse 96 mobile and 100 desktop with zero CLS. D −1 for field LCP, INP and CLS on the chosen host. |
-| Accessibility | 14 | 15 | EV-VI-SITE · 58 clean route and theme scans, keyboard tasks, described errors, captioned media and tagged PDF. C −1 for qualified screen reader and document review. |
-| Security and privacy | 14 | 15 | EV-VI-INBOX · Negative authorization, origin, retention and storage tests, isolated alerts and startup controls. D −1 for production ingress, access, encryption and monitoring proof. |
-| Conversion and verified delivery | 7 | 10 | EV-VI-INBOX · Four proposal pathways, five stored routes, duplicate protection, private review and simulated notification. B −1 for approved operators, contact and retention. D −2 for witnessed real delivery and follow-through. |
-| SEO and content credibility | 9 | 10 | EV-VI-SITE · Four classified cases, original evidence, 29 distinct titles and descriptions, isolated 27-entry sitemap. D −1 for public crawl and Search Console verification. |
+| Functionality and reliability | 19 | 20 | EV-VII-DUTY · Replay, durable limits, lifecycle, restart and storage faults. D −1 for target-host recovery and rollback. |
+| Design, responsiveness and usability | 14 | 15 | EV-VII-BUYERS · Five paths, earlier evidence and shorter mobile forms. C −1 for physical device and independent buyer acceptance. |
+| Performance | 14 | 15 | Production-mode lab 93 mobile and 100 desktop, zero layout shift. D −1 for field LCP, INP and CLS. |
+| Accessibility | 14 | 15 | EV-VII-BUYERS · 58 route and six interaction scans, keyboard, captions and print. C −1 for qualified assistive technology and document review. |
+| Security and privacy | 14 | 15 | EV-VII-PRIVACY · Fail-closed writes, attributed custody, holds and ingress checks. D −1 for live enforcement, monitored TLS, vault and revocation. |
+| Conversion and verified delivery | 7 | 10 | EV-VII-DUTY · Stored receipts, scheduled escalation and five routes. B −1 for contacts, operators and retention. D −2 for actual delivery and human response. |
+| SEO and content credibility | 9 | 10 | 29 route checks, isolated sitemap and four classified studies. D −1 for live crawl and Search Console. |
 | **Total** | **91** | **100** | Internal review only |
 
 ## B · Government procurement · 55 → 55/100 · target 95
@@ -47,18 +47,18 @@ Planned means a design. Implemented means code or material exists. Demonstrated 
 | Training and ongoing support | 6 | 10 | EV-TRAIN · Actual recorded task, checklist and support procedure. No staffed service. |
 | **Total** | **65** | **100** | Internal review only |
 
-## D · Operational systems · 65 → 65/100 · target 95
+## D · Operational systems · 65 → 68/100 · target 95
 
 | Criterion | Earned | Available | Evidence and limits |
 |---|---:|---:|---|
-| CRM and data interoperability | 14 | 20 | EV-QUEUE · Durable local replay and review across process exits. Partner receipts unverified. |
+| CRM and data interoperability | 16 | 20 | EV-VII-DUTY · Private export to restarted synthetic receiver, replay suppression and scheduler outcome. No live destination. |
 | Procurement workflow | 12 | 15 | EV-V-DN, EV-V-OX and EV-V-COST · Duplicate reference and staff allocation gates tested. Official files incomplete. |
 | Sales and financial reporting | 6 | 15 | EV-V-COST · Tested separate annual floors, scenario model and empty input hold. No confirmed costs or revenue reporting. |
 | Delivery management | 10 | 15 | EV-TRANSFER and EV-TRAIN · Rehearsed transfer and operating drill. No client delivery. |
 | Knowledge management | 8 | 10 | EV-SOURCES · Expanded provenance. Official retrieval blocked. |
 | Agent coordination | 6 | 10 | EV-HANDOFF · Scoped transfer contract only. No inter-system round trip. |
-| Security and governance | 7 | 10 | EV-ROLES and EV-RECOVERY · Tested local separation and recovery. No organizational assurance. |
+| Security and governance | 8 | 10 | EV-VII-PRIVACY · Role and custody tests plus hold and escalation rehearsal. No live access evidence. |
 | Renewal operations | 2 | 5 | Obligation and notice fields. No active renewal schedule or tested reminders. |
-| **Total** | **65** | **100** | Internal review only |
+| **Total** | **68** | **100** | Internal review only |
 
 Original acquisition and delivery gates remain binding. Agency terms govern. Missing mandatory proof, personnel, references, critical vulnerabilities, failed acceptance, unverified live lead delivery or absent operational evidence block the relevant decision at any score. Founder authority remains necessary for pricing, contracting, submission and activation.

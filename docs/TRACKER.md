@@ -71,3 +71,6 @@ Separate hashed preview and host builds, clean revision and disabled review guar
 
 ### VII-D · Hosted regression
 Run 51969733325 failed three tests because the fixture changed its permissions after opening SQLite under the hosted umask. Create the file as 0600 first, matching CLI initialization. Added denial after a subsequent permission change. All 57 passed under umask 022 locally.
+
+### VII-E · Deployment and interoperability
+Host templates, guide and packaged synthetic check, hold enforcement on export and relay, public Brotli, route preload, security tests, source register, measured route captures and handoff. Packaged monitor and notification exercise passed. Typecheck, 57 app and six procurement tests, 11 pilot groups, isolated indexing, forms, restart, three public encodings and sanitized checks passed. The preceding 48af1f4 hosted run 51969900892 passed. Recheck the final SHA before use. No live system, bid or private mobile endpoint.

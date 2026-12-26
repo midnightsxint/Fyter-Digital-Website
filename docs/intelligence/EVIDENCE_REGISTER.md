@@ -90,3 +90,10 @@ Internal evidence. Test scope is synthetic unless stated otherwise. Human owners
 - REQ-VI-SITE / EV-VI-SITE · Evaluate all flagship routes and themes. Run npm run check:site and node scripts/check-flagship.cjs.
 - REQ-VI-INBOX / EV-VI-INBOX · Recover inquiries without a mandatory provider. Run npm test, node scripts/check-restart.mjs and the sample inbox.
 - REQ-VI-REVIEW / EV-VI-REVIEW · Give the founder a portable local build. Verify manifest after extraction, start and check status.
+
+## Phase VII · 2026-12-26
+
+- REQ-VII-DUTY · [EV-VII-DUTY](../../scripts/check-host.mjs) · Monitor private intake, review exceptions and retry safely · tested · Approve duty roster and witness escalation
+- REQ-VII-PRIVACY · [EV-VII-PRIVACY](../../server/firstParty.test.ts) · Keep attributed exports, lifecycle decisions and revocation private · tested · Witness named access on encrypted host
+- REQ-VII-BUYERS · [EV-VII-BUYERS](../../scripts/check-buyers.cjs) · Complete five buyer tasks through validated drafts · tested · Witness device and screen reader acceptance
+- REQ-VII-REVIEW · [EV-VII-REVIEW](../DEPLOYMENT.md) · Verify private HTTPS access on iPhone · blocked · Enable a protected HTTP preview port for this chat

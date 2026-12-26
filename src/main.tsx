@@ -4,7 +4,7 @@ import App, { isInquiry } from './App.tsx';
 import './index.css';
 
 const container = document.getElementById('root')!;
-const hasSsrContent = container.firstElementChild !== null && !container.innerHTML.includes('<!--ssr-html-->');
+const hasSsrContent = container.firstElementChild !== null;
 
 if (hasSsrContent) {
   const path = normalizePathname(window.location.pathname);

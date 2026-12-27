@@ -1,10 +1,9 @@
 import { rememberInterface } from '../lib/preferences';
 import { useDialog } from '../lib/useDialog';
-import React, { useEffect, useId, useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Check, Copy, Download, ListChecks, X } from 'lucide-react';
 import { COMPANY } from '../config/company';
 
-const OPEN_EVENT = 'fyter:open-seo-checklist';
 const STORAGE_KEY = 'fyter_seo_checklist_v1';
 
 const CHECKLIST_GROUPS = [
@@ -53,12 +52,6 @@ const CHECKLIST_GROUPS = [
   },
 ] as const;
 
-export function triggerSeoChecklist() {
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(OPEN_EVENT));
-  }
-}
-
 function buildChecklistText(): string {
   const lines = [
     `${COMPANY.legalName} — Small Business Website & Local SEO Checklist`,
@@ -74,38 +67,18 @@ function buildChecklistText(): string {
   return lines.join('\n');
 }
 
-export function SeoChecklistModal() {
-  const [open, setOpen] = useState(false);
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
+export default function SeoChecklistModal({ close }: { close: () => void }) {
+  const [checked, setChecked] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = rememberInterface() && window.localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
   const [copied, setCopied] = useState(false);
   const headingId = useId();
-  const dialogRef = useDialog(open);
-
-  useEffect(() => {
-    const onOpen = () => {
-      try {
-        const raw = rememberInterface() && window.localStorage.getItem(STORAGE_KEY);
-        setChecked(raw ? JSON.parse(raw) : {});
-      } catch {
-        // Ignore storage errors
-      }
-      setCopied(false);
-      setOpen(true);
-    };
-    window.addEventListener(OPEN_EVENT, onOpen);
-    return () => window.removeEventListener(OPEN_EVENT, onOpen);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
-
-  if (!open) return null;
+  const dialogRef = useDialog(true);
 
   const toggle = (key: string) => {
     setChecked((prev) => {
@@ -149,7 +122,7 @@ export function SeoChecklistModal() {
       className="fixed inset-0 z-[95] flex items-center justify-center bg-[#020611]/80 p-3 sm:p-6 backdrop-blur-sm no-print"
       role="presentation"
       onClick={(e) => {
-        if (e.target === e.currentTarget) setOpen(false);
+        if (e.target === e.currentTarget) close();
       }}
     >
       <div
@@ -173,7 +146,7 @@ export function SeoChecklistModal() {
           </div>
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={() => close()}
             aria-label="Close checklist"
             className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--hairline)] text-[var(--secondary)] hover:bg-[var(--wash)] cursor-pointer"
           >

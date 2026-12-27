@@ -2,7 +2,7 @@ import { COMPANY } from '../config/company';
 import React, { useState } from 'react';
 import { ListChecks } from 'lucide-react';
 import { DarkPageHero, DarkSectionRule, FigureCaption, SectionRule } from '../components/EditorialPrimitives';
-import { triggerSeoChecklist } from '../components/SeoChecklistModal';
+import { triggerSeoChecklist } from '../components/BuyerDialogs';
 import { SITE_MEDIA } from '../config/media';
 import { findRoute } from '../config/routes';
 import { Link } from '../lib/router';

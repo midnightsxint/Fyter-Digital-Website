@@ -2,7 +2,7 @@ import { EvidenceCenter } from '../components/EvidenceCenter';
 import { DirectContact } from '../components/DirectContact';
 import React from 'react';
 import { Download, Printer } from 'lucide-react';
-import { triggerCapabilityStatement } from '../components/CapabilityStatementModal';
+import { triggerCapabilityStatement } from '../components/BuyerDialogs';
 import { DarkPageHero, FigureCaption, SectionRule } from '../components/EditorialPrimitives';
 import { COMPANY } from '../config/company';
 import { SITE_MEDIA } from '../config/media';

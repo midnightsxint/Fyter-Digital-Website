@@ -1,47 +1,18 @@
 import { useDialog } from '../lib/useDialog';
 import { Statement } from './Statement';
-import React, { useEffect, useId, useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Check, Download, ExternalLink, FileText, Printer, X } from 'lucide-react';
 import { COMPANY } from '../config/company';
-
-const OPEN_EVENT = 'fyter:open-capability-statement';
-
-export function triggerCapabilityStatement() {
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(OPEN_EVENT));
-  }
-}
 
 /**
  * In-page 1-Page Municipal Capability Statement viewer modal.
  * Guarantees instant readable access even inside sandboxed preview iframes or
  * mobile WebViews that suppress direct <a download> PDF saves.
  */
-export function CapabilityStatementModal() {
-  const [open, setOpen] = useState(false);
+export default function CapabilityStatementModal({ close }: { close: () => void }) {
   const [downloadState, setDownloadState] = useState<'idle' | 'downloading' | 'done' | 'error'>('idle');
   const headingId = useId();
-  const dialogRef = useDialog(open);
-
-  useEffect(() => {
-    const onOpen = () => {
-      setDownloadState('idle');
-      setOpen(true);
-    };
-    window.addEventListener(OPEN_EVENT, onOpen);
-    return () => window.removeEventListener(OPEN_EVENT, onOpen);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
-
-  if (!open) return null;
+  const dialogRef = useDialog(true);
 
   const pdfUrl = COMPANY.capabilityPdfUrl ?? '/fyter-digital-capability-statement.pdf';
 
@@ -70,7 +41,7 @@ export function CapabilityStatementModal() {
       className="fixed inset-0 z-[95] flex items-center justify-center bg-[#020611]/80 p-3 sm:p-6 backdrop-blur-sm print:static print:bg-white print:p-0"
       role="presentation"
       onClick={(e) => {
-        if (e.target === e.currentTarget) setOpen(false);
+        if (e.target === e.currentTarget) close();
       }}
     >
       <div
@@ -129,7 +100,7 @@ export function CapabilityStatementModal() {
             </button>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => close()}
               aria-label="Close capability statement"
               className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#365a8d] text-[#cbd7e8] hover:border-white hover:text-white cursor-pointer"
             >

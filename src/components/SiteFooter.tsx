@@ -6,7 +6,7 @@ import { FOOTER_GROUPS } from '../config/routes';
 import { Link } from '../lib/router';
 import { useSensory } from '../sensory/SensoryEngine';
 import { THEME_MODES } from '../sensory/sensoryCore';
-import { triggerCapabilityStatement } from './CapabilityStatementModal';
+import { triggerCapabilityStatement } from './BuyerDialogs';
 import { triggerCookiePreferences } from './CookiePreferences';
 import { triggerFyterUnveilReplay } from './FyterUnveil';
 

@@ -1,8 +1,6 @@
 import React, { Suspense, lazy, useState } from 'react';
-import { CapabilityStatementModal } from './components/CapabilityStatementModal';
-import { CommandPalette } from './components/CommandPalette';
+import { BuyerDialogs } from './components/BuyerDialogs';
 import { CookiePreferences } from './components/CookiePreferences';
-import { SeoChecklistModal } from './components/SeoChecklistModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FyterUnveil, type UnveilPhase } from './components/FyterUnveil';
 import { useSensory } from './sensory/SensoryEngine';
@@ -125,11 +123,9 @@ export function App({ initialPath, Forms, Interior }: { initialPath?: string } &
             <RouteSwitch Forms={Forms} Interior={Interior} />
             <SpecViewOverlay />
             <TabOrderXRay />
-            <CommandPalette />
+            <BuyerDialogs />
             <OptionalDossier />
             <CookiePreferences />
-            <CapabilityStatementModal />
-            <SeoChecklistModal />
             <div className="no-print studio-dock relative z-40 flex flex-wrap items-end justify-center gap-2.5 p-4 bg-[var(--obsidian)]">
               <StudioControlsDock />
               <SoundtrackPlayer />

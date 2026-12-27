@@ -10,7 +10,12 @@ export default defineConfig(() => {
       rolldownOptions: {
         output: {
           codeSplitting: {
-            groups: [{ name: 'react-runtime', test: /node_modules[\\/](react-dom|react|scheduler)[\\/]/ }],
+            // These two small helpers are used by every route and the on-demand dialogs.
+            // Share the existing preloaded runtime request instead of two more startup fetches.
+            groups: [{
+              name: 'shared-runtime',
+              test: /node_modules[\\/](react-dom|react|scheduler)[\\/]|src[\\/](config[\\/]company|lib[\\/]preferences)\.ts$/,
+            }],
           },
         },
       },

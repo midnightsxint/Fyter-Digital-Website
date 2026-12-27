@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 const cwd = resolve(process.argv[2]);
@@ -72,3 +73,24 @@ try {
 } finally {
   rmSync(d, { recursive: true, force: true });
 }
+
+const {evaluate}=await import(pathToFileURL(join(cwd,'deployment/flagship/watchdog.mjs')));
+const at=Date.now();
+const state={
+  owners:['practice','relief'],
+  heartbeat:{at,event:'fyter.ledger.health',status:'ready',freshBackup:true},
+  vault:{at,encrypted:true,digestVerified:true,restoreAt:at,restoreWitnessed:true},
+};
+assert.equal(evaluate(state,at).action,'healthy');
+assert.deepEqual(evaluate({...state,vault:null},at).faults,['vault','restore']);
+state.incident={id:'test-case',opened:at+660000};
+assert.equal(evaluate(state,at+660000).action,'page_primary');
+state.acknowledgment={operator:'practice',id:'unrelated',at:at+670000};
+assert.equal(evaluate(state,at+680000).action,'page_primary');
+state.acknowledgment.id='test-case';
+assert.equal(evaluate(state,at+680000).action,'acknowledged');
+assert.equal(evaluate(state,at+1300000).action,'page_backup');
+state.acknowledgment={id:'test-case',operator:'relief',at:at+1300000};
+assert.equal(evaluate(state,at+1300000).action,'acknowledged');
+assert.throws(()=>evaluate({...state,owners:['practice','practice']},at));
+console.log('Independent synthetic heartbeat, vault exception, incident-bound acknowledgment and backup escalation passed.');

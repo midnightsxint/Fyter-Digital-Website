@@ -83,3 +83,6 @@ Phase VII dc0658c matched origin and draft 1. Reproduced two failing fixtures be
 
 ### VIII-B · Founder review
 Reviewed production rendering across 29 routes, 320, 430, 820, 844 landscape and 1440 CSS px in two themes. No horizontal overflow in 290 samples. The optional spec dialog left both initial focus and Tab outside. src/App.tsx, HomePage, SensoryWidgets and check-flagship now defer optional tools, contain focus and restore the trigger. Reproduced before and passed after, including package and receipt journeys. Entry JS fell from 206.18 to 190.94 kB. Cloud still advertises SSH only. Owner must add protected HTTP preview 3001 before Safari and VoiceOver acceptance.
+
+### VIII-C · Private operations
+Deployment package and scripts/check-host.mjs cover the primary/backup duty model, external heartbeat decisions, vault and restore evidence, operator transitions and optional approved pruning. Packaged monitor and worker exercises, two-owner simulation, missing credential, user-manager systemd verification and operator policy checks passed. Independent alert transport, installed services, verification of both contact channels and named coverage remain blocked.

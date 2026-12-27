@@ -98,3 +98,6 @@ server/release.ts, server.ts, inquiry hook, banner, three routes, monitor and re
 
 ### VIII-F · Candidate evidence and handoff
 See [Phase VIII](PHASE_VIII.md), [fixed assessments](intelligence/READINESS_RUBRICS.md) and evidence register. One-use read-back challenges prevent previous absence evidence authorizing a subsequent attempt. Real snapshot restore now verifies the rehearsal record. 64 app tests, seven procurement and two commercial checks passed. 29 routes, 80 resources, 58 clean route/theme and seven interaction scans, five actual synthetic queue journeys, pilot and protected exchange checks passed. Scores 91/55/65/75. Signed-in phone preview, owner acceptance and production authorization blocked. Recheck exact SHA in the workflow and release receipt before any approval.
+
+### VIII-F · Extraction correction
+Initial re-extraction of 9a92595 passed integrity and host replay but showed stale Phase VII labels. preview/preview.mjs and START-HERE now show the immutable revision, cross-check it at startup, refuse an indexed package and explain iPhone access. Rebuild both packages, verify extracted hashes, launch and inspect the final PR workflow.

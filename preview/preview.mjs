@@ -27,6 +27,10 @@ try {
 } catch {
   fail('A file is missing or changed. Extract the entire original ZIP to a new folder and try again.');
 }
+const build = JSON.parse(readFileSync(join(dir,'dist','build-info.json'),'utf8'));
+if (build.indexingAllowed!==false || !/^[a-f0-9]{40}$/.test(build.revision) ||
+    !readFileSync(join(dir,'START-HERE.html'),'utf8').includes('Git revision '+build.revision))
+  fail('The guide and private build do not match. Extract a fresh copy.');
 if (args.includes('--verify')) {
   console.log('All packaged files verified.');
   process.exit(0);
@@ -34,6 +38,8 @@ if (args.includes('--verify')) {
 // Pass no inherited intake, provider, indexing, Node preload or dotenv configuration.
 const env = {
   NODE_ENV: 'production',
+  FYTER_EXPECT_REVISION: build.revision,
+  FYTER_RELEASE_MODE: 'review',
   PORT: '3001',
   FYTER_LOOPBACK: 'true',
   FYTER_ALLOW_INDEXING: 'false',
@@ -43,7 +49,7 @@ const env = {
 };
 for (const key of ['PATH', 'SystemRoot', 'TEMP', 'TMP', 'TMPDIR', 'WINDIR'])
   if (process.env[key]) env[key] = process.env[key];
-console.log('FYTER Digital LLC   /   Phase VII   /   Fictional data only');
+console.log('FYTER Digital LLC   /   '+build.revision+'   /   Fictional data only');
 if (!sample) console.log('Draft forms only. Keep this window open. Press Ctrl+C to stop.');
 const child = spawn(process.execPath, [sample ? 'sample.mjs' : 'dist/server.js'], {
   cwd: dir,

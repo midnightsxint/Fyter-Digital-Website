@@ -34,3 +34,7 @@ Alder Crossing now rehearses restricted training PDF release, configured synthet
 ## Phase VII operating boundary
 
 Only an authorized operator may release a retained envelope. Keep correction, hold and erasure decisions in the restricted case register. Automated monitors report counts. Accept no alert as delivery proof. The website supports local-only durable intake or a separately authorized relay. Treat a stored reference, staff alert, confirmed delivery and CRM read-back as separate facts. Use synthetic fixtures only for interoperability. Never attach a ledger, operator export or notification credentials to this package. Four public studies describe an original commercial example, a fictional town, an enterprise concept and the internal website. They confer no customer, award or staffing evidence. Keep the existing human gates for pricing, publishing, communications and submissions.
+
+## Phase VIII comparison
+
+Use interface.json to compare ownership and versions before proposing work. Keep a single original ID, separate correction and deletion operations, one notification owner and independent read-back. A drill never counts toward booked revenue. A task with missing evidence stays blocked. No CRM, worksheet or public release writes are authorized by this exchange.

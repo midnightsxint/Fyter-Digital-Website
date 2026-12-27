@@ -11,7 +11,10 @@ export function releaseMode(env: NodeJS.ProcessEnv, revision?: string) {
     blocked();
   if (
     mode !== 'operations' &&
-    (env.FYTER_NOTIFY_QUEUE === 'true' || env.FYTER_INTAKE_ENDPOINT_URL || env.FYTER_WEBHOOK_SIGNING_KEY)
+    (env.FYTER_NOTIFY_QUEUE === 'true' ||
+      env.FYTER_INTAKE_ENDPOINT_URL ||
+      env.FYTER_INTAKE_AUTH_TOKEN ||
+      env.FYTER_WEBHOOK_SIGNING_KEY)
   )
     blocked();
   if (mode === 'review') {

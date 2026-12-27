@@ -1,6 +1,6 @@
 # Intake operator runbook
 
-Use the [restricted single-host commands and scheduled jobs](../deployment/flagship/README.md) for Phase VII. Legacy direct CLI examples below are for isolated maintenance by an authorized administrator. The current six-hour snapshot timer has an eight-hour freshness gate.
+Use the [restricted single-host commands and scheduled jobs](../deployment/flagship/README.md) for Phase VIII. These supersede earlier unversioned closure instructions. Use the current [release profiles](../deployment/flagship/README.md#release-profiles). Legacy direct CLI examples below are for isolated maintenance by an authorized administrator. The current six-hour snapshot timer has an eight-hour freshness gate.
 
 ## Before activation
 

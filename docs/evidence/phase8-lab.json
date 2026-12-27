@@ -1,0 +1,177 @@
+{
+  "method": "scripts/bench.sh on loopback, same Chromium. Baseline and base2 before the split. New1 and new2 after the split. Shared host load varies. Review noindex intentional.",
+  "runs": {
+    "baseline": {
+      "mobile": {
+        "version": "13.9.1",
+        "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "mode": "mobile",
+        "scores": {
+          "performance": 0.72,
+          "accessibility": 1,
+          "seo": 0.69
+        },
+        "metrics": {
+          "largest-contentful-paint": 2162.9660000000003,
+          "cumulative-layout-shift": 0,
+          "total-blocking-time": 1679.8136,
+          "first-contentful-paint": 1065.1864
+        },
+        "issues": [
+          "mainthread-work-breakdown",
+          "is-crawlable",
+          "network-dependency-tree-insight"
+        ]
+      },
+      "desktop": {
+        "version": "13.9.1",
+        "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "mode": "desktop",
+        "scores": {
+          "performance": 1,
+          "accessibility": 1,
+          "seo": 0.69
+        },
+        "metrics": {
+          "largest-contentful-paint": 596.5131,
+          "cumulative-layout-shift": 0,
+          "total-blocking-time": 42.243449999999996,
+          "first-contentful-paint": 296.5131
+        },
+        "issues": [
+          "is-crawlable",
+          "network-dependency-tree-insight"
+        ]
+      }
+    },
+    "base2": {
+      "mobile": {
+        "version": "13.9.1",
+        "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "mode": "mobile",
+        "scores": {
+          "performance": 0.83,
+          "accessibility": 1,
+          "seo": 0.69
+        },
+        "metrics": {
+          "largest-contentful-paint": 1746.3631,
+          "cumulative-layout-shift": 0,
+          "total-blocking-time": 688,
+          "first-contentful-paint": 1055.68155
+        },
+        "issues": [
+          "mainthread-work-breakdown",
+          "is-crawlable",
+          "network-dependency-tree-insight"
+        ]
+      },
+      "desktop": {
+        "version": "13.9.1",
+        "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "mode": "desktop",
+        "scores": {
+          "performance": 1,
+          "accessibility": 1,
+          "seo": 0.69
+        },
+        "metrics": {
+          "largest-contentful-paint": 568.7079000000001,
+          "cumulative-layout-shift": 0,
+          "total-blocking-time": 54.5,
+          "first-contentful-paint": 281.35395
+        },
+        "issues": [
+          "is-crawlable",
+          "network-dependency-tree-insight"
+        ]
+      }
+    },
+    "new1": {
+      "mobile": {
+        "version": "13.9.1",
+        "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "mode": "mobile",
+        "scores": {
+          "performance": 0.81,
+          "accessibility": 1,
+          "seo": 0.69
+        },
+        "metrics": {
+          "largest-contentful-paint": 1738.6669000000002,
+          "cumulative-layout-shift": 0,
+          "total-blocking-time": 755.0000000000002,
+          "first-contentful-paint": 969.83345
+        },
+        "issues": [
+          "mainthread-work-breakdown",
+          "is-crawlable",
+          "network-dependency-tree-insight"
+        ]
+      },
+      "desktop": {
+        "version": "13.9.1",
+        "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "mode": "desktop",
+        "scores": {
+          "performance": 1,
+          "accessibility": 1,
+          "seo": 0.69
+        },
+        "metrics": {
+          "largest-contentful-paint": 597.0989,
+          "cumulative-layout-shift": 0,
+          "total-blocking-time": 20.5,
+          "first-contentful-paint": 297.09889999999996
+        },
+        "issues": [
+          "is-crawlable",
+          "network-dependency-tree-insight"
+        ]
+      }
+    },
+    "new2": {
+      "mobile": {
+        "version": "13.9.1",
+        "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "mode": "mobile",
+        "scores": {
+          "performance": 0.89,
+          "accessibility": 1,
+          "seo": 0.69
+        },
+        "metrics": {
+          "largest-contentful-paint": 2010.5766249999997,
+          "cumulative-layout-shift": 0,
+          "total-blocking-time": 413.9999999999999,
+          "first-contentful-paint": 1019.83065
+        },
+        "issues": [
+          "mainthread-work-breakdown",
+          "is-crawlable",
+          "network-dependency-tree-insight"
+        ]
+      },
+      "desktop": {
+        "version": "13.9.1",
+        "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "mode": "desktop",
+        "scores": {
+          "performance": 1,
+          "accessibility": 1,
+          "seo": 0.69
+        },
+        "metrics": {
+          "largest-contentful-paint": 564.903,
+          "cumulative-layout-shift": 0,
+          "total-blocking-time": 18.5,
+          "first-contentful-paint": 281.4515
+        },
+        "issues": [
+          "is-crawlable",
+          "network-dependency-tree-insight"
+        ]
+      }
+    }
+  }
+}

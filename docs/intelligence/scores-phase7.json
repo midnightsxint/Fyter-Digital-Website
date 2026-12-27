@@ -1,0 +1,216 @@
+[
+  {
+    "name": "Corporate website",
+    "target": 97,
+    "total": 91,
+    "items": [
+      {
+        "criterion": "Functionality and reliability",
+        "earned": 19,
+        "maximum": 20,
+        "evidence": "EV-VII-DUTY · Replay, durable limits, lifecycle, restart and storage faults. D −1 for target-host recovery and rollback."
+      },
+      {
+        "criterion": "Design, responsiveness and usability",
+        "earned": 14,
+        "maximum": 15,
+        "evidence": "EV-VII-BUYERS · Five paths, earlier evidence and shorter mobile forms. C −1 for physical device and independent buyer acceptance."
+      },
+      {
+        "criterion": "Performance",
+        "earned": 14,
+        "maximum": 15,
+        "evidence": "Production-mode lab 93 mobile and 100 desktop, zero layout shift. D −1 for field LCP, INP and CLS."
+      },
+      {
+        "criterion": "Accessibility",
+        "earned": 14,
+        "maximum": 15,
+        "evidence": "EV-VII-BUYERS · 58 route and six interaction scans, keyboard, captions and print. C −1 for qualified assistive technology and document review."
+      },
+      {
+        "criterion": "Security and privacy",
+        "earned": 14,
+        "maximum": 15,
+        "evidence": "EV-VII-PRIVACY · Fail-closed writes, attributed custody, holds and ingress checks. D −1 for live enforcement, monitored TLS, vault and revocation."
+      },
+      {
+        "criterion": "Conversion and verified delivery",
+        "earned": 7,
+        "maximum": 10,
+        "evidence": "EV-VII-DUTY · Stored receipts, scheduled escalation and five routes. B −1 for contacts, operators and retention. D −2 for actual delivery and human response."
+      },
+      {
+        "criterion": "SEO and content credibility",
+        "earned": 9,
+        "maximum": 10,
+        "evidence": "29 route checks, isolated sitemap and four classified studies. D −1 for live crawl and Search Console."
+      }
+    ]
+  },
+  {
+    "name": "Government procurement",
+    "target": 95,
+    "total": 55,
+    "items": [
+      {
+        "criterion": "Mandatory eligibility",
+        "earned": 0,
+        "maximum": 15,
+        "evidence": "EV-MATRIX and EV-WEIGHTS · No verified mandatory eligibility or complete solicitation."
+      },
+      {
+        "criterion": "Relevant experience and references",
+        "earned": 0,
+        "maximum": 15,
+        "evidence": "No approved municipal references or awards."
+      },
+      {
+        "criterion": "Technical solution",
+        "earned": 13,
+        "maximum": 15,
+        "evidence": "EV-V-FORM and EV-V-PDF · Restricted publishing, service routing and status demonstrated. No general uploads or agency integration."
+      },
+      {
+        "criterion": "Accessibility methodology",
+        "earned": 10,
+        "maximum": 15,
+        "evidence": "EV-MANUAL-IV · Qualified worksheet and automated scans only. Contract-specific review pending."
+      },
+      {
+        "criterion": "Security and continuity",
+        "earned": 7,
+        "maximum": 10,
+        "evidence": "EV-ROLES, EV-RECOVERY · Local permissions and recovery exercised. Hosting commitments unresolved."
+      },
+      {
+        "criterion": "Implementation methodology",
+        "earned": 9,
+        "maximum": 10,
+        "evidence": "EV-V-SCALE · Two measured migration and recovery rehearsals support the gated delivery method. No client acceptance."
+      },
+      {
+        "criterion": "Demonstration",
+        "earned": 9,
+        "maximum": 10,
+        "evidence": "EV-V-DEMO · Recorded workflow, cross-browser core and teach-back script. Independent review open."
+      },
+      {
+        "criterion": "Pricing",
+        "earned": 3,
+        "maximum": 5,
+        "evidence": "Private sensitivity tests pass. Inventory, rates and capacity unverified."
+      },
+      {
+        "criterion": "Training and support",
+        "earned": 4,
+        "maximum": 5,
+        "evidence": "EV-TRAIN · Recorded walkthrough and operating drill. No staff signoff or contracted support."
+      }
+    ]
+  },
+  {
+    "name": "Government delivery",
+    "target": 95,
+    "total": 65,
+    "items": [
+      {
+        "criterion": "Reusable platform capability",
+        "earned": 14,
+        "maximum": 20,
+        "evidence": "EV-V-PDF and EV-V-FORM · Controlled files and department queues. Supported production CMS remains a proposal."
+      },
+      {
+        "criterion": "Migration and integration",
+        "earned": 11,
+        "maximum": 15,
+        "evidence": "EV-V-SCALE · 240 and 2,400 synthetic records reconciled. No customer inventory or live system."
+      },
+      {
+        "criterion": "Accessibility verification",
+        "earned": 10,
+        "maximum": 15,
+        "evidence": "EV-V-AT · Extended automation, HTML and worksheet. Human AT and document review still required."
+      },
+      {
+        "criterion": "Security and reliability",
+        "earned": 11,
+        "maximum": 15,
+        "evidence": "EV-V-TLS and EV-V-AUTH · Encrypted recovery, TLS and revocation verified locally. No external operations or federation."
+      },
+      {
+        "criterion": "Testing and acceptance",
+        "earned": 13,
+        "maximum": 15,
+        "evidence": "EV-V-QA · Eleven pilot groups, 49 pilot scan executions and actual file release checks. Independent acceptance open."
+      },
+      {
+        "criterion": "Staffing and implementation capacity",
+        "earned": 0,
+        "maximum": 10,
+        "evidence": "No verified staffing plan or committed backup capacity."
+      },
+      {
+        "criterion": "Training and ongoing support",
+        "earned": 6,
+        "maximum": 10,
+        "evidence": "EV-TRAIN · Actual recorded task, checklist and support procedure. No staffed service."
+      }
+    ]
+  },
+  {
+    "name": "Operational systems",
+    "target": 95,
+    "total": 68,
+    "items": [
+      {
+        "criterion": "CRM and data interoperability",
+        "earned": 16,
+        "maximum": 20,
+        "evidence": "EV-VII-DUTY · Private export to restarted synthetic receiver, replay suppression and scheduler outcome. No live destination."
+      },
+      {
+        "criterion": "Procurement workflow",
+        "earned": 12,
+        "maximum": 15,
+        "evidence": "EV-V-DN, EV-V-OX and EV-V-COST · Duplicate reference and staff allocation gates tested. Official files incomplete."
+      },
+      {
+        "criterion": "Sales and financial reporting",
+        "earned": 6,
+        "maximum": 15,
+        "evidence": "EV-V-COST · Tested separate annual floors, scenario model and empty input hold. No confirmed costs or revenue reporting."
+      },
+      {
+        "criterion": "Delivery management",
+        "earned": 10,
+        "maximum": 15,
+        "evidence": "EV-TRANSFER and EV-TRAIN · Rehearsed transfer and operating drill. No client delivery."
+      },
+      {
+        "criterion": "Knowledge management",
+        "earned": 8,
+        "maximum": 10,
+        "evidence": "EV-SOURCES · Expanded provenance. Official retrieval blocked."
+      },
+      {
+        "criterion": "Agent coordination",
+        "earned": 6,
+        "maximum": 10,
+        "evidence": "EV-HANDOFF · Scoped transfer contract only. No inter-system round trip."
+      },
+      {
+        "criterion": "Security and governance",
+        "earned": 8,
+        "maximum": 10,
+        "evidence": "EV-VII-PRIVACY · Role and custody tests plus hold and escalation rehearsal. No live access evidence."
+      },
+      {
+        "criterion": "Renewal operations",
+        "earned": 2,
+        "maximum": 5,
+        "evidence": "Obligation and notice fields. No active renewal schedule or tested reminders."
+      }
+    ]
+  }
+]

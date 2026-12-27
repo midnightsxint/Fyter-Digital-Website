@@ -95,3 +95,6 @@ Private scripts/commercial.mjs and its tests reuse the cost model and map verifi
 
 ### VIII-F · Release separation
 server/release.ts, server.ts, inquiry hook, banner, three routes, monitor and restart/index checks enforce separate review, information and operations configurations. Host wrapper and ledger now retain inspectable closure history and clean disposed legacy orphan records. 63 application tests passed. Disposable SEO build passed 29 routes and 27 sitemap entries including direct-only phone presentation, POST refusal and mismatched setting rejection. Rebuild from this clean commit for the end-to-end and archive checks.
+
+### VIII-F · Candidate evidence and handoff
+See [Phase VIII](PHASE_VIII.md), [fixed assessments](intelligence/READINESS_RUBRICS.md) and evidence register. One-use read-back challenges prevent previous absence evidence authorizing a subsequent attempt. Real snapshot restore now verifies the rehearsal record. 64 app tests, seven procurement and two commercial checks passed. 29 routes, 80 resources, 58 clean route/theme and seven interaction scans, five actual synthetic queue journeys, pilot and protected exchange checks passed. Scores 91/55/65/75. Signed-in phone preview, owner acceptance and production authorization blocked. Recheck exact SHA in the workflow and release receipt before any approval.

@@ -49,3 +49,5 @@ SRC-VI · Founder-supplied independent flagship directive received 2026-12-25 UT
 ## Phase VII · 2026-12-26
 
 SRC-VII is the founder-supplied execution directive and the 87/100 independent assessment. The authorized checks of the [Del Norte PDF](https://www.delnortecolorado.com/wp-content/uploads/2026/11/Website-Request-for-Proposals-ACC.pdf) and [Oxford portal](https://www.oxfordmsbids.com/projects/21382/details/2026-031-municipal-website-design-hosting-maintenance-services-rfp) ended in HTTP 403. The dates December 28, 2026 and January 6, 2027 at 1 p.m. Central respectively are supplied. Current status, addenda and extensions are unverified. Keep both decisions on hold pending complete official records, eligibility and founder review.
+
+**SRC-VIII · 2026-12-27 UTC.** Founder engineering directive and external scores are supplied. Internal read-only inspection confirmed the Ultimate Revenue War Room tab and header names. No financial results inferred. Both URLs recorded in solicitations.json returned proxy CONNECT 403 on the original and authorized retry. Current status, agency files and changes remain unknown.

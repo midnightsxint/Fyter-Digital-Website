@@ -184,14 +184,17 @@ test('operator export, no redirected private display, restore digest and origina
   assert.equal(cli(['export', id, '--approved']).status, 0);
   assert.equal(JSON.parse(readFileSync(env.FYTER_EXPORT_PATH, 'utf8')).requestId, id);
   assert.notEqual(cli(['export', id, '--approved']).status, 0);
-  const backup = join(dir, 'copy.sqlite');
-  await db.snapshot(backup);
-  chmodSync(backup, 0o600);
+  const created=Date.now();
+  const backup = join(dir, 'fyter-'+created+'.sqlite');
+  const expected=await snapshot(db,env,process.cwd(),created);
+  assert.equal(expected,createHash('sha256').update(readFileSync(backup)).digest('hex'));
   const restored = join(dir, 'new.sqlite');
   const run = (digest: string) =>
     cli(['restore', backup, '--offline'], { FYTER_LEDGER_PATH: restored, FYTER_RESTORE_SHA256: digest });
   assert.notEqual(run('wrong').status, 0);
-  assert.equal(run(createHash('sha256').update(readFileSync(backup)).digest('hex')).status, 0);
+  assert.equal(run(expected).status, 0);
+  assert.equal(JSON.parse(readFileSync(restored+'.rehearsal.json','utf8')).source,expected);
+  assert.ok(backupHealth({...env,FYTER_LEDGER_PATH:restored},process.cwd()).recoveredAt);
   const h = createInquiryHandler({ env: { ...env, FYTER_LEDGER_PATH: restored } });
   const result = await h.handlePost({
     method: 'POST',
@@ -495,7 +498,12 @@ test('signed correction and erasure survive receiver restart and never create an
   };
   const ack = (receipt: object, secret = ackKey) => {
     const raw = Buffer.from(
-      JSON.stringify({ schema: 'fyter.change-receipt/1', result: 'applied', ...receipt }),
+      JSON.stringify({
+        schema: 'fyter.change-receipt/1',
+        result: 'applied',
+        challenge: db.changes()[0].challenge,
+        ...receipt,
+      }),
     );
     db.confirmChange(raw, new Headers(signWebhook(raw, secret)), ackKey, 'steward');
   };
@@ -545,4 +553,48 @@ test('legacy orphan dispositions expire only after review, old corrections stay 
   db.purge(Date.now() + 61 * 86400000);
   assert.equal(sql.prepare("SELECT id FROM custody WHERE id='lost'").get(), undefined);
   assert.throws(() => db.history('lost', 'chief'));
+});
+
+test('expiry during uncertain transfer strips content and reconciles erasure without a revision gap', async (t) => {
+  const { db, sql, send } = fixture(t),
+    id = String((await send()).body.requestId);
+  const original = db.localAction(id, 'steward', 'access');
+  const destination = 'sandbox',
+    actor = 'steward';
+  db.bindImport(id, actor, destination, createHash('sha256').update(JSON.stringify(original)).digest('hex'));
+  db.privacy(id, actor, 'correct', 'PR-19009', { name: 'Tester', email: 'changed@example.org' });
+  const update = db.claimChange(id, destination, actor);
+  const op = JSON.parse(update.toString());
+  const response = () =>
+    Buffer.from(
+      JSON.stringify({
+        schema: 'fyter.change-receipt/1',
+        challenge: db.changes()[0].challenge,
+        requestId: id,
+        destination,
+        operationId: op.operationId,
+        revision: 1,
+        digest: createHash('sha256').update(update).digest('hex'),
+        result: 'verified_absent',
+      }),
+    );
+  const key = randomBytes(32).toString('hex');
+  const confirm = (input: Buffer) =>
+    db.confirmChange(input, new Headers(signWebhook(input, key)), key, actor);
+  const prior = response();
+  confirm(prior);
+  assert.deepEqual(db.claimChange(id, destination, actor), update);
+  db.localAction(id, 'sam', 'review');
+  db.transition(id, 'sam', 1, 'follow', 'contacted', Date.now() + 60000);
+  db.transition(id, 'sam', 2, 'close', 'contacted');
+  db.purge(Date.now() + 31 * 86400000);
+  assert.equal(sql.prepare('SELECT envelope FROM leads WHERE id=?').get(id)?.envelope, null);
+  assert.equal(db.changes()[0].status, 'deletion_review');
+  assert.throws(() => confirm(prior));
+  confirm(response());
+  const erase = JSON.parse(db.claimChange(id, destination, actor).toString());
+  assert.equal(erase.action, 'erase');
+  assert.equal(erase.revision, 1);
+  assert.notEqual(erase.operationId, op.operationId);
+  assert.equal(erase.patch, undefined);
 });

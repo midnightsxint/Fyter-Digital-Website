@@ -1,0 +1,20 @@
+{
+  "version": "fyter.boundaries/1",
+  "inquirySchema": "2026-12-01",
+  "exchange": "fyter.handoff/1",
+  "crmProjection": "fyter.crm/1",
+  "amendment": "fyter.change/1",
+  "receipt": "fyter.change-receipt/1",
+  "routes": ["general", "commercial", "government", "enterprise", "audit"],
+  "records": [
+    {"key":"requestId","source":"FYTER ledger","partner":"deduplicate original and map exactly once"},
+    {"key":"operationId","source":"FYTER privacy decision","partner":"apply ordered changes and return signed read-back"},
+    {"key":"requestId:staff","source":"one approved sender","partner":"suppress historical notifications"},
+    {"key":"opportunityId","source":"approved sales system","partner":"map stable request identity to the authoritative opportunity"},
+    {"key":"contractId","source":"human executed instrument","partner":"never infer revenue from acceptance, forecasts or collections"},
+    {"key":"taskId + revision","source":"human-reviewed exchange","partner":"compare base revision before transfer"}
+  ],
+  "conflicts": "Stop on changed body, stale revision, destination mismatch or duplicate responsibility. Reconcile with the named owner.",
+  "comparison": ["supported versions","owner per action","idempotency lifetime","test tenant","receipt authentication","read-back and error codes","privacy deletion and restore journal","evidence references","human approval"],
+  "authority": "Synthetic review only"
+}

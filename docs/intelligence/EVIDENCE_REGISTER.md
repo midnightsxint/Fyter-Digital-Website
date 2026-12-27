@@ -97,3 +97,16 @@ Internal evidence. Test scope is synthetic unless stated otherwise. Human owners
 - REQ-VII-PRIVACY · [EV-VII-PRIVACY](../../server/firstParty.test.ts) · Keep attributed exports, lifecycle decisions and revocation private · tested · Witness named access on encrypted host
 - REQ-VII-BUYERS · [EV-VII-BUYERS](../../scripts/check-buyers.cjs) · Complete five buyer tasks through validated drafts · tested · Witness device and screen reader acceptance
 - REQ-VII-REVIEW · [EV-VII-REVIEW](../DEPLOYMENT.md) · Verify private HTTPS access on iPhone · blocked · Enable a protected HTTP preview port for this chat
+
+## Phase VIII · 2026-12-27 UTC
+
+- REQ-VIII-PRIVACY · EV-VIII-PRIVACY · [Retain custody and replay protection until disposition](../../server/firstParty.test.ts) · tested
+- REQ-VIII-BACKUP · EV-VIII-BACKUP · [Verify published snapshots and recovery evidence](../../server/backups.ts) · tested
+- REQ-VIII-OWNER · EV-VIII-OWNER · [Serialize duty and acknowledgment](../../deployment/flagship/README.md) · tested
+- REQ-VIII-CHANGE · EV-VIII-CHANGE · [Reconcile signed versioned updates and deletion](../../server/amendment.ts) · tested
+- REQ-VIII-BROWSER · EV-VIII-BROWSER · [Rehearse five synthetic browser-to-closure workflows](../../scripts/check-lifecycle.ts) · tested
+- REQ-VIII-ALERT · EV-VIII-ALERT · [Detect missed heartbeats and escalate](../../deployment/flagship/watchdog.mjs) · tested
+- REQ-VIII-COST · EV-VIII-COST · [Reconcile costs, capacity and signed versus collected amounts](../../scripts/commercial.test.mjs) · tested
+- REQ-VIII-BID · EV-VIII-BID · [Maintain mandatory evidence holds](../../scripts/qualification.mjs) · blocked
+- REQ-VIII-PROFILE · EV-VIII-PROFILE · [Separate review, informational and operational serving](../../server/release.ts) · tested
+- REQ-VIII-SAFARI · EV-VIII-SAFARI · [Authenticated founder acceptance](../DEPLOYMENT.md) · blocked

@@ -265,5 +265,11 @@
     "retrieved": "2026-12-26",
     "status": "supplied",
     "provenance": "Phase VII directive and independent assessment supplied by founder. Host and reviewer evidence remains separate."
+  },
+  {
+    "id": "SRC-VIII",
+    "retrieved": "2026-12-27",
+    "status": "supplied",
+    "provenance": "Founder directive and independent Phase VII assessment. Workbook header mapping inspected separately, no live rows transferred. Both official procurement URLs blocked by the network proxy on this date."
   }
 ]

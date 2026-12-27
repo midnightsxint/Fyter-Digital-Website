@@ -85,6 +85,7 @@ export class Ledger {
       CREATE TABLE IF NOT EXISTS hits(bucket TEXT, expires INTEGER);
       CREATE INDEX IF NOT EXISTS hit_key ON hits(bucket);
       CREATE INDEX IF NOT EXISTS hit_expiry ON hits(expires);
+      CREATE TABLE IF NOT EXISTS challenges(id TEXT PRIMARY KEY,challenge TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS downstream(id TEXT PRIMARY KEY,destination TEXT,revision INTEGER,operation TEXT,action TEXT,status TEXT,digest TEXT);
       CREATE TABLE IF NOT EXISTS amendments(id TEXT PRIMARY KEY,version INTEGER);
       INSERT OR IGNORE INTO amendments SELECT id,count(*) FROM intake_actions
@@ -400,6 +401,7 @@ export class Ledger {
       this.db
         .prepare("UPDATE downstream SET status='uncertain',digest=? WHERE id=?")
         .run(changeDigest(raw), id);
+      this.db.prepare('INSERT OR REPLACE INTO challenges VALUES(?,?)').run(id, randomUUID());
       this.audit(id, 'claimed:' + row.operation, actor);
       return raw;
     });
@@ -407,9 +409,10 @@ export class Ledger {
 
   confirmChange(raw: Buffer, headers: Headers, readbackKey: string, actor: string) {
     verifyWebhook(raw, headers, readbackKey);
-    const { requestId, destination, operationId, revision, digest, result } = z
+    const { requestId, destination, operationId, revision, digest, result, challenge } = z
       .strictObject({
         schema: z.literal('fyter.change-receipt/1'),
+        challenge: z.uuid(),
         requestId: reference,
         destination: reference,
         operationId: z.uuid(),
@@ -426,7 +429,12 @@ export class Ledger {
         AND digest=? AND status IN ('uncertain','deletion_review')`,
         )
         .get(requestId, destination, operationId, revision, digest);
-      if (!row) throw Error('Invalid change evidence');
+      if (
+        !row ||
+        !this.db.prepare('DELETE FROM challenges WHERE id=? AND challenge=?').run(requestId, challenge)
+          .changes
+      )
+        throw Error('Invalid change evidence');
       const deleting = row.status === 'deletion_review';
       this.db
         .prepare('UPDATE downstream SET status=?,revision=revision-? WHERE id=?')
@@ -438,7 +446,9 @@ export class Ledger {
 
   changes() {
     return this.db
-      .prepare("SELECT id,destination,revision,operation,action,status FROM downstream WHERE status!='acked'")
+      .prepare(
+        "SELECT id,destination,revision,operation,action,status,challenge FROM downstream LEFT JOIN challenges USING(id) WHERE status!='acked'",
+      )
       .all();
   }
 
@@ -713,7 +723,7 @@ export class Ledger {
       const disposable = `state='expired' AND updated<=? AND id NOT IN (SELECT id FROM holds)
         AND id NOT IN (SELECT id FROM downstream WHERE status!='acked') AND id NOT IN (SELECT id FROM custody WHERE status IN ('completed','attempted'))`;
       const cutoff = now - this.policy.tombstoneDays * day;
-      for (const table of ['intake_actions', 'duty', 'custody', 'downstream', 'amendments'])
+      for (const table of ['intake_actions', 'duty', 'custody', 'downstream', 'amendments', 'challenges'])
         this.db
           .prepare(`DELETE FROM ${table} WHERE id IN (SELECT id FROM leads WHERE ${disposable})`)
           .run(cutoff);

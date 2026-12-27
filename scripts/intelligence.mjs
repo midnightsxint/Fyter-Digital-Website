@@ -77,6 +77,7 @@ if (process.argv[2]) {
   for (const name of [
     "AGENT_OPERATING_CONTEXT.md",
     "CRM_INTEGRATION_CONTRACT.md",
+    "interface.json",
     "handoff.schema.json",
     "example-handoff.json",
     "example-inquiry.json",
@@ -85,15 +86,16 @@ if (process.argv[2]) {
   for (const name of ["inquirySchema.ts","campaign.ts"]) {
     files[name] = readFileSync(join("src","shared",name),"utf8");
   }
+  for (const name of ["webhook.ts","amendment.ts"]) files[name]=readFileSync(join("server",name),"utf8");
   files["context.json"] =
     JSON.stringify(
       {
         version: "fyter.handoff/1",
         authority: "Advisory only. Human review required.",
-        sources: ["SRC-BRIEF", "SRC-IV", "SRC-V","SRC-VI","SRC-VII"],
+        sources: ["SRC-BRIEF", "SRC-IV", "SRC-V","SRC-VI","SRC-VII","SRC-VIII"],
         source: {
-          id: "SRC-VII",
-          description: "Founding team directive, Phase VII",
+          id: "SRC-VIII",
+          description: "Founding team directive, Phase VIII",
         },
         tasks: requirements.map(({ id, division, status }) => ({
           id,
@@ -150,6 +152,7 @@ assert.deepEqual(
 );
 assert.deepEqual(weights(scores), weights(json("scores-phase5.json")));
 assert.deepEqual(weights(scores), weights(json("scores-phase6.json")));
+assert.deepEqual(weights(scores), weights(json("scores-phase7.json")));
 assert.equal(scores.length, 4);
 for (const score of scores) {
   assert.equal(

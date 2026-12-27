@@ -52,7 +52,7 @@ assert.deepEqual(json("scenarios.json"), {
 });
 assert.equal(read("templates/schedule.csv").trim().split("\n").length, 18);
 const restricted =
-  /Smoke Shop Outlet|DannKlean|Baked With Love|Gadget Repair Greenville|FYTER_MAIL_TOKEN|FYTER_OPERATORS_APPROVED|OPP-(DEL-NORTE|OXFORD)|Del Norte|\bOxford\b|11,500|11500|FYTER-Staffing|directSetup|fixedAnnualFloor|PRICING_INTELLIGENCE|FYTER_WEBHOOK_SIGNING_KEY|targetMargin|committedCents|SRC-BRIEF|providerReference/i;
+  /startingPriceRisk|annualCommittedCents|SYNTHETIC-PRICE|Smoke Shop Outlet|DannKlean|Baked With Love|Gadget Repair Greenville|FYTER_MAIL_TOKEN|FYTER_OPERATORS_APPROVED|OPP-(DEL-NORTE|OXFORD)|Del Norte|\bOxford\b|11,500|11500|FYTER-Staffing|directSetup|fixedAnnualFloor|PRICING_INTELLIGENCE|FYTER_WEBHOOK_SIGNING_KEY|targetMargin|committedCents|SRC-BRIEF|providerReference/i;
 const publicFiles = readdirSync("dist", { recursive: true }).filter(
   (f) => /\.(html|js|css|xml|txt|json|svg)$/.test(f) && f !== "server.js",
 );

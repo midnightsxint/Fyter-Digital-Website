@@ -31,7 +31,7 @@ jobs:
           (cd "$RUNNER_TEMP/FYTER-host" && sha256sum --check --quiet SHA256SUMS)
           node scripts/check-host.mjs "$RUNNER_TEMP/FYTER-host"
       - run: node_modules/.bin/tsx scripts/sample-inbox.ts
-      - run: node --test scripts/procurement.test.mjs
+      - run: node --test scripts/procurement.test.mjs scripts/commercial.test.mjs
       - run: node --test pilot/pilot.test.mjs
       - run: node pilot/exercise.mjs
       - run: bash deployment/recovery.sh

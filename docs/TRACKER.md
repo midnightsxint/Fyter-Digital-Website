@@ -86,3 +86,6 @@ Reviewed production rendering across 29 routes, 320, 430, 820, 844 landscape and
 
 ### VIII-C · Private operations
 Deployment package and scripts/check-host.mjs cover the primary/backup duty model, external heartbeat decisions, vault and restore evidence, operator transitions and optional approved pruning. Packaged monitor and worker exercises, two-owner simulation, missing credential, user-manager systemd verification and operator policy checks passed. Independent alert transport, installed services, verification of both contact channels and named coverage remain blocked.
+
+### VIII-D · Commercial activation
+Private scripts/commercial.mjs and its tests reuse the cost model and map verified War Room header names only. Added synthetic scope input and five held candidates under intelligence/templates. Eight procurement and commercial tests passed including every stage through renewal, duplicate evidence rejection and signed versus collected totals. No sheet writes, pricing publication, signatures, payments or real revenue. Founder scope, cost and pricing signoff required.

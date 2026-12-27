@@ -33,7 +33,7 @@ function fixture(t: import('node:test').TestContext) {
     FYTER_EXPORT_PATH: join(dir, 'data.json'),
   };
   // Mirror reconcile init before pinning the identity, independent of the runner's umask.
-  closeSync(openSync(file,'wx',0o600));
+  closeSync(openSync(file, 'wx', 0o600));
   const db = new Ledger(file, retentionPolicy(env));
   requireDurableIntake(env, process.cwd());
   const h = createInquiryHandler({
@@ -99,7 +99,7 @@ test('first-party origin, operator approval, storage and duplicate barriers', as
   assert.equal(db.outstanding().length, 1);
   assert.doesNotMatch(JSON.stringify(a.body), /sample@|desk|message/);
   chmodSync(file, 0o644);
-  assert.equal((await send()).status,503);
+  assert.equal((await send()).status, 503);
   assert.throws(() => requireDurableIntake(env, process.cwd()));
 });
 test('transactional first-party storage failure, unsafe close and retention rollback', async (t) => {
@@ -111,7 +111,8 @@ test('transactional first-party storage failure, unsafe close and retention roll
   const id = String((await send()).body.requestId);
   assert.throws(() => db.localAction(id, 'reader', 'close'));
   db.localAction(id, 'reader', 'review');
-  db.localAction(id, 'reader', 'close');
+  db.transition(id, 'reader', 1, 'follow', 'contacted', Date.now() + 3600000);
+  db.transition(id, 'reader', 2, 'close', 'contacted');
   const later = Date.now() + 31 * 86400000;
   sql.exec("CREATE TRIGGER stop BEFORE DELETE ON staff_notices BEGIN SELECT RAISE(ABORT,'busy');END;");
   assert.throws(() => db.purge(later));
@@ -238,9 +239,12 @@ test('storage probe fails closed on locks, write denial, moved ledger and invali
   assert.deepEqual(h.handleStatus().body, { configured: true, ready: false });
   assert.equal((await send()).status, 503);
   sql.exec('ROLLBACK');
+  await new Promise((resolve) => setTimeout(resolve, 2100));
   sql.exec("CREATE TRIGGER no_write BEFORE UPDATE ON intake_control BEGIN SELECT RAISE(ABORT,'disk');END;");
   assert.equal(h.handleStatus().body.ready, false);
   sql.exec('DROP TRIGGER no_write');
+  assert.equal(h.handleStatus().body.ready, false);
+  await new Promise((resolve) => setTimeout(resolve, 2100));
   assert.equal(h.handleStatus().body.ready, true);
   assert.throws(() => new Ledger(dir));
   assert.throws(() =>
@@ -332,7 +336,7 @@ test('private custody records interrupted and failed writes, holds block correct
   assert.equal(summary(db, true).interrupted, 1);
   db.transfer(id, 'interrupted', actor, 'disposed');
   db.privacy(id, actor, 'hold', ticket);
-  assert.throws(()=>exportRecord(db,id,actor,root,dest));
+  assert.throws(() => exportRecord(db, id, actor, root, dest));
   assert.throws(() => db.privacy(id, actor, 'erase', ticket));
   const patch = { name: 'Fixture', email: 'updated@example.org' };
   assert.throws(() => db.privacy(id, actor, 'correct', ticket, patch));
@@ -355,9 +359,170 @@ test('scheduled expiry respects held resolved records', async (t) => {
   const { db, send } = fixture(t);
   const id = String((await send()).body.requestId);
   db.localAction(id, 'actor', 'review');
-  db.localAction(id, 'actor', 'close');
+  db.transition(id, 'actor', 1, 'follow', 'contacted', Date.now() + 3600000);
+  db.transition(id, 'actor', 2, 'close', 'contacted');
   db.privacy(id, 'actor', 'hold', 'PR-99999');
   assert.equal(db.purge(Date.now() + 400 * 86400000).expired, 0);
   db.privacy(id, 'actor', 'release', 'PR-99999');
   assert.equal(db.purge(Date.now() + 400 * 86400000).expired, 1);
+});
+
+test('expiry strips contact but keeps replay barrier and custody until verified disposal', async (t) => {
+  const { db, sql, send, dir } = fixture(t);
+  const id = String((await send()).body.requestId);
+  const dest = join(dir, 'export.json');
+  const token = exportRecord(db, id, 'custodian', process.cwd(), dest);
+  db.localAction(id, 'sam', 'review');
+  db.transition(id, 'sam', 1, 'follow', 'contacted', Date.now() + 3600000);
+  db.transition(id, 'sam', 2, 'close', 'contacted');
+  const at = (days: number) => Date.now() + days * 86400000;
+  assert.equal(db.purge(at(31)).expired, 1);
+  assert.equal(sql.prepare('SELECT envelope FROM leads WHERE id=?').get(id)?.envelope, null);
+  assert.equal(db.purge(at(92)).removed, 0);
+  assert.equal((await send()).status, 409);
+  rmSync(dest);
+  db.transfer(id, token, 'custodian', 'disposed');
+  assert.equal(db.purge(at(93)).removed, 1);
+  for (const table of ['leads', 'custody', 'intake_actions'])
+    assert.equal(sql.prepare('SELECT count(*) n FROM ' + table + ' WHERE id=?').get(id)?.n, 0);
+});
+
+import { writeFileSync } from 'node:fs';
+test('freshly corrupted snapshot fails monitoring even when timestamp is current', (t) => {
+  const { cli, dir } = fixture(t);
+  assert.equal(cli(['monitor']).status, 1);
+  assert.equal(cli(['backup']).status, 0);
+  assert.equal(cli(['monitor']).status, 0);
+  writeFileSync(
+    join(
+      dir,
+      readdirSync(dir).find((n) => /^fyter-\d+\.sqlite$/.test(n))!,
+    ),
+    'truncated',
+  );
+  assert.equal(cli(['monitor']).status, 1);
+});
+
+import { backupHealth, snapshot, prune } from './backups';
+test('verified backup generation, capacity, atomic marker, stale, pins and active holds', async (t) => {
+  const { db, dir, env, send } = fixture(t),
+    root = process.cwd(),
+    now = Date.now();
+  const policy = { ...env, FYTER_BACKUP_DAYS: '1', FYTER_PRUNE_APPROVED: 'true' };
+  const status = () => backupHealth(policy, root, now);
+  const id = String((await send()).body.requestId);
+  await assert.rejects(snapshot(db, { ...env, FYTER_RESERVE_MIB: '1048576' }, root, now), /reserve/);
+  const old = now - 172800000;
+  await snapshot(db, env, root, old);
+  assert.equal(status().status, 'stale');
+  const temp = join(dir, 'fyter-' + now + '.sqlite.part');
+  writeFileSync(temp, 'partial', { mode: 0o600 });
+  assert.equal(status().status, 'incomplete');
+  await assert.rejects(snapshot(db, env, root, now));
+  rmSync(temp);
+  await snapshot(db, env, root, now);
+  const pin = join(dir, 'fyter-' + old + '.sqlite.hold');
+  writeFileSync(pin, '');
+  assert.equal(prune(db, policy, root, now), 0);
+  rmSync(pin);
+  db.privacy(id, 'steward', 'hold', 'PR-12345');
+  assert.throws(() => prune(db, policy, root, now));
+  db.privacy(id, 'steward', 'release', 'PR-12345');
+  assert.throws(() => prune(db, env, root, now));
+  assert.equal(prune(db, policy, root, now), 1);
+  writeFileSync(join(dir, 'fyter-' + now + '.sqlite.json'), '{}');
+  assert.equal(status().ready, false);
+});
+
+test('serialized owner, acknowledgment, deadline, intervention, reassignment and reopening', async (t) => {
+  const { db, send, file, sql } = fixture(t),
+    id = String((await send()).body.requestId);
+  const other = new Ledger(file);
+  t.after(() => other.close());
+  const due = Date.now() + 60000;
+  db.transition(id, 'chief', 0, 'assign', 'sam', due);
+  assert.throws(() => other.transition(id, 'chief', 0, 'assign', 'ted', due));
+  assert.throws(() => other.localAction(id, 'ted', 'review'));
+  assert.throws(() => db.transition(id, 'sam', 1, 'close', 'contacted'));
+  db.localAction(id, 'sam', 'review');
+  assert.throws(() => db.transition(id, 'sam', 2, 'close', 'contacted'));
+  db.transition(id, 'sam', 2, 'follow', 'waiting', due);
+  assert.equal(summary(other, true, due + 1).overdue, 1);
+  assert.throws(() => db.transition(id, 'sam', 3, 'close', 'waiting'));
+  other.transition(id, 'chief', 3, 'assign', 'ted', due);
+  assert.throws(() => db.transition(id, 'sam', 3, 'follow', 'declined', due));
+  other.localAction(id, 'ted', 'review');
+  other.transition(id, 'ted', 5, 'follow', 'contacted', due);
+  assert.throws(() => db.transition(id, 'sam', 6, 'close', 'contacted'));
+  other.transition(id, 'ted', 6, 'close', 'contacted');
+  assert.equal(db.outstanding().length, 0);
+  db.transition(id, 'chief', 7, 'reopen', 'sam', due);
+  assert.equal(db.outstanding()[0].assigned, 'sam');
+  assert.equal(db.outstanding()[0].acknowledged, null);
+  assert.equal(sql.prepare('SELECT count(*) AS n FROM intake_actions WHERE id=?').get(id)?.n, 8);
+});
+
+import { crmPlan } from './crm';
+import { receiveChange } from './amendment';
+import { signWebhook } from './webhook';
+import { randomUUID, randomBytes } from 'node:crypto';
+test('signed correction and erasure survive receiver restart and never create another opportunity', async (t) => {
+  const { db, send, dir } = fixture(t),
+    id = String((await send()).body.requestId);
+  const envelope = db.localAction(id, 'steward', 'access');
+  const digest = createHash('sha256').update(JSON.stringify(envelope)).digest('hex');
+  const file = join(dir, 'receiver.sqlite'),
+    key = randomBytes(32).toString('hex'),
+    ackKey = randomBytes(32).toString('hex');
+  const receiver = spawnSync(process.execPath, ['scripts/receiver-fixture.mjs', file], {
+    input: JSON.stringify({ plan: crmPlan(envelope), digest }),
+    encoding: 'utf8',
+  });
+  assert.equal(JSON.parse(receiver.stdout).result, 'created');
+  const destination = 'partner-fixture';
+  db.bindImport(id, 'steward', destination, digest);
+  const patch = { name: 'Corrected', email: 'corrected@example.org' };
+  db.privacy(id, 'steward', 'correct', 'PR-19000', patch);
+  assert.throws(() => db.claimChange(id, 'wrong', 'steward'));
+  const body = db.claimChange(id, destination, 'steward');
+  const read = (raw: Buffer, dest = destination, secret = key) => {
+    const store = new DatabaseSync(file);
+    try {
+      return receiveChange(store, dest, key, raw, new Headers(signWebhook(raw, secret)));
+    } finally {
+      store.close();
+    }
+  };
+  const ack = (receipt: object, secret = ackKey) => {
+    const raw = Buffer.from(
+      JSON.stringify({ schema: 'fyter.change-receipt/1', result: 'applied', ...receipt }),
+    );
+    db.confirmChange(raw, new Headers(signWebhook(raw, secret)), ackKey, 'steward');
+  };
+  assert.throws(() => read(body, 'other'));
+  assert.throws(() => read(body, destination, ackKey));
+  const proof = read(body);
+  assert.throws(() => db.claimChange(id, destination, 'steward'));
+  assert.deepEqual(read(body), proof);
+  assert.throws(() =>
+    read(Buffer.from(JSON.stringify({ ...JSON.parse(body.toString()), operationId: randomUUID() }))),
+  );
+  assert.throws(() => ack(proof, key));
+  assert.throws(() => ack({ ...proof, revision: 7 }));
+  ack(proof);
+  assert.equal(db.changes().length, 0);
+  const check = new DatabaseSync(file);
+  t.after(() => check.close());
+  assert.equal(check.prepare('SELECT count(*) n FROM inbox').get()?.n, 1);
+  assert.equal(
+    check.prepare("SELECT json_extract(plan,'$.contact.email') email FROM inbox").get()?.email,
+    patch.email,
+  );
+  assert.equal(db.localAction(id, 'steward', 'export').schemaVersion, 'fyter.corrected-copy/1');
+  db.privacy(id, 'steward', 'erase', 'PR-19001');
+  const deletion = db.claimChange(id, destination, 'steward');
+  assert.equal(db.purge(Date.now() + 91 * 86400000).removed, 0);
+  ack(read(deletion));
+  assert.equal(check.prepare('SELECT plan FROM inbox').get()?.plan, null);
+  assert.equal(db.purge(Date.now() + 91 * 86400000).removed, 1);
 });

@@ -33,3 +33,9 @@ with TemporaryDirectory() as d:
     refuse(boundary['trusted'],Path(d)/'alias')
 assert run(['/usr/bin/python3','-I',here/'fyter-operator','list'],env={'FYTER_OPERATOR_ID':'trusted'}).returncode!=0
 print('Operator allowlist, revocation, forged identity denial, distinct privacy role and unsafe policy checks passed')
+assignment=['assign',request,'0','editor','1900000000000']
+refuse(allow,assignment,roles,1200,1200,user)
+refuse(allow,assignment,{user:['supervisor']},1200,1200,user)
+allow(assignment,{user:['supervisor'],'editor':['reviewer']},1200,1200,user)
+refuse(allow,['close',request,'--handled'],roles,1200,1200,user)
+allow(['follow',request,'2','contacted','1900000000000'],roles,1200,1200,user)

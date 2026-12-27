@@ -10,10 +10,10 @@ import syslog
 from pathlib import Path
 
 ACTIONS = {
-    'reviewer': {'list': '', 'review': '--private', 'close': '--handled'},
+    'reviewer': {'list': '', 'review': '--private', 'follow': '', 'close': ''},
     'custodian': {'export': '--approved', 'dispose': '--verified'},
     'privacy': dict.fromkeys(('access', 'correct', 'hold', 'release', 'erase'), '--verified'),
-    'supervisor': {'notice-recover': '--verified-absent', 'notice-accepted': '--verified',
+    'supervisor': {'assign': '', 'reopen': '', 'list': '', 'notice-recover': '--verified-absent', 'notice-accepted': '--verified',
                    'notice-abandon': '--handled'},
 }
 
@@ -37,6 +37,16 @@ def authorize(args, roles, uid, loginuid, username):
     check(any(cmd in ACTIONS[role] for role in roles.get(username, [])))
     if cmd == 'list':
         check(len(args) == 1)
+        return
+    if cmd in ('assign','reopen','follow','close'):
+        check(len(args)==(4 if cmd=='close' else 5))
+        check(re.fullmatch('fyter_[a-zA-Z0-9_-]{10,80}',args[1]) and re.fullmatch('[0-9]{1,10}',args[2]))
+        if cmd in ('assign','reopen'):
+            check('reviewer' in roles.get(args[3],[]))
+        else:
+            check(args[3] in ('waiting','contacted','declined','invalid','duplicate'))
+        if cmd!='close':
+            check(re.fullmatch('[0-9]{13}',args[4]))
         return
     flag = next(a[cmd] for a in ACTIONS.values() if cmd in a)
     case = cmd in ACTIONS['privacy'] or cmd == 'dispose'

@@ -94,15 +94,18 @@ export function createInquiryHandler(options?: {
   ledger?.check();
 
   let nextProbe = 0;
+  let probeOK = false;
   const ready = () => {
     if (!ledger) return false;
     try {
       ledger.verifyFile();
       if (Date.now() >= nextProbe) {
-        ledger.probe();
         nextProbe = Date.now() + 2000;
+        probeOK = false;
+        ledger.probe();
+        probeOK = true;
       }
-      return true;
+      return probeOK;
     } catch {
       return false;
     }

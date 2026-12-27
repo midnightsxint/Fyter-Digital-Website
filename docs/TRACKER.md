@@ -77,3 +77,6 @@ Host templates, guide and packaged synthetic check, hold enforcement on export a
 
 ### VII-F · Founder handoff
 [Phase VII](PHASE_VII.md) consolidates acceptance groups, measured interface changes, commercial and activation decisions. Verify the exact attached release SHA and hosted workflow on PR 1. Gate K requires a protected HTTP preview. Production and both bids remain on hold.
+
+### VIII-A · Inquiry assurance
+Phase VII dc0658c matched origin and draft 1. Reproduced two failing fixtures before repair. server/{ledger,operations,handler,backups,amendment,firstParty.test}.ts, scripts/{sample-inbox,reconcile,check-lifecycle}.ts, operator policy/tests and quality workflow updated. Node 24 typecheck, 62 tests, host policy, training drill and five rendered TLS loopback journeys passed. Bun audit found no production advisories. Signed corrections and receipts use synthetic receivers. Installed identity, vault, supervisor and mailbox remain external.

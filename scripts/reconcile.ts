@@ -1,9 +1,9 @@
 import 'dotenv/config';
-import { createHash } from 'node:crypto';
+import { digest, snapshot, prune, backupHealth } from '../server/backups';
 import { exportRecord, processNotices, summary } from '../server/operations';
 import { copyFileSync, constants, lstatSync } from 'node:fs';
 import { dispatchNotice } from '../server/notices';
-import { closeSync, openSync, readFileSync, readdirSync, renameSync, statSync } from 'node:fs';
+import { closeSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Ledger, evidenceSchema, retentionPolicy } from '../server/ledger';
 import { deliverToIntakeEndpoint, readIntakeConfigFromEnv } from '../server/intakeAdapter';
@@ -23,8 +23,7 @@ try {
     check(operator && approval === '--offline' && env.FYTER_RESTORE_SHA256);
     const source = privatePath(id, root);
     const target = privatePath(env.FYTER_LEDGER_PATH, root, true);
-    const verify = (file: string) =>
-      check(createHash('sha256').update(readFileSync(file)).digest('hex') === env.FYTER_RESTORE_SHA256);
+    const verify = (file: string) => check(digest(file) === env.FYTER_RESTORE_SHA256);
     verify(source);
     copyFileSync(source, target, constants.COPYFILE_EXCL);
     verify(target);
@@ -34,14 +33,20 @@ try {
   ledger = new Ledger(file, retentionPolicy(env));
   ledger.check();
   if (action === 'init') console.log('Initialized private ledger');
-  else if (action === 'restore')
+  else if (action === 'restore') {
+    writeFileSync(
+      file + '.rehearsal.json',
+      JSON.stringify({ at: Date.now(), source: env.FYTER_RESTORE_SHA256 }),
+      { flag: 'wx', mode: 0o600 },
+    );
     console.log('Restored into new private file. Check outstanding work before switching.');
-  else if (action === 'list') {
+  } else if (action === 'list') {
     check(operator);
     ledger.audit('queue', 'list', operator!);
     console.table(ledger.outstanding());
     console.table(ledger.exceptions());
     console.table(ledger.exports());
+    console.table(ledger.changes());
   } else if (action === 'worker') {
     check(
       env.FYTER_NOTIFY_QUEUE === 'true' &&
@@ -55,40 +60,29 @@ try {
     const results = await processNotices(ledger, mail);
     console.log(JSON.stringify(results));
     if (ledger.exceptions().length) process.exitCode = 1;
-  } else if (action === 'backup' || action === 'monitor') {
-    const dir = env.FYTER_BACKUP_DIR;
-    if (!dir) throw Error('Set a private backup directory');
-    const target = privatePath(join(dir, 'fyter-' + Date.now() + '.sqlite'), root, true);
-    if (action === 'backup') {
-      const temp = target + '.part';
-      closeSync(openSync(temp, 'wx', 0o600));
-      await ledger.snapshot(temp);
-      const copy = new Ledger(temp);
-      try {
-        copy.check();
-      } finally {
-        copy.close();
-      }
-      renameSync(temp, target);
-      console.log(
-        'Verified snapshot complete',
-        createHash('sha256').update(readFileSync(target)).digest('hex'),
-      );
-    } else {
-      const now = Date.now();
-      const fresh = readdirSync(dir)
-        .filter((f) => /^fyter-\d{13}\.sqlite$/.test(f))
-        .some((f) => {
-          const age = now - statSync(privatePath(join(dir, f), root)).mtimeMs;
-          return age >= 0 && age <= 8 * 3600000;
-        });
-      const report = summary(ledger, fresh, now);
-      console.log(JSON.stringify(report));
-      if (report.status !== 'ready') process.exitCode = 1;
-    }
+  } else if (action === 'backup') {
+    console.log('Verified snapshot complete', await snapshot(ledger, env, root));
+  } else if (action === 'prune') {
+    console.log('Pruned', prune(ledger, env, root));
+  } else if (action === 'monitor') {
+    const now = Date.now(),
+      backup = backupHealth(env, root, now);
+    const report = { ...summary(ledger, backup.ready, now), backup, at: now };
+    console.log(JSON.stringify(report));
+    if (report.status !== 'ready') process.exitCode = 1;
   } else if (action === 'expire') console.log(ledger.purge());
   else if (!operator || !id) throw Error('Operator and request ID required');
-  else if (['hold', 'release', 'correct', 'erase', 'access', 'dispose'].includes(action)) {
+  else if (['assign', 'reopen', 'follow', 'close'].includes(action)) {
+    check(env.FYTER_OPERATORS_APPROVED === 'true' && env.FYTER_RETENTION_APPROVED === 'true');
+    ledger.transition(
+      id,
+      operator,
+      Number(approval),
+      action,
+      process.argv[5],
+      process.argv[6] ? Number(process.argv[6]) : undefined,
+    );
+  } else if (['hold', 'release', 'correct', 'erase', 'access', 'dispose'].includes(action)) {
     const ticket = process.argv[5];
     check(
       env.FYTER_OPERATORS_APPROVED === 'true' &&
@@ -123,9 +117,7 @@ try {
         action === 'correct' ? JSON.parse(readFileSync(0, 'utf8')) : undefined,
       );
   } else if (
-    ['review', 'export', 'close', 'notify', 'notice-recover', 'notice-accepted', 'notice-abandon'].includes(
-      action,
-    )
+    ['review', 'export', 'notify', 'notice-recover', 'notice-accepted', 'notice-abandon'].includes(action)
   ) {
     check(env.FYTER_OPERATORS_APPROVED === 'true' && env.FYTER_RETENTION_APPROVED === 'true');
     if (action === 'review' && approval === '--private') {
@@ -135,8 +127,7 @@ try {
     } else if (action === 'export' && approval === '--approved') {
       const token = exportRecord(ledger, id, operator, root, env.FYTER_EXPORT_PATH);
       console.log('One private envelope exported', token);
-    } else if (action === 'close' && approval === '--handled') ledger.localAction(id, operator, 'close');
-    else if (action === 'notice-recover' && approval === '--verified-absent')
+    } else if (action === 'notice-recover' && approval === '--verified-absent')
       check(ledger.recoverNotice(id, operator));
     else if (action === 'notice-accepted' && approval === '--verified')
       ledger.acknowledge(id, operator, 'accepted');

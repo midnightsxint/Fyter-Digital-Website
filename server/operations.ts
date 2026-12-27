@@ -74,9 +74,9 @@ export function summary(db: Ledger, freshBackup: boolean, now = Date.now()) {
   const reviews = rows.filter((r) => r.urgency === 'review').length;
   const escalations = rows.filter((r) => r.urgency === 'escalate').length;
   const privacy = rows.filter((r) => r.privacyReview).length;
-  const unresolved = rows.filter((r) =>
-    ['awaiting_reconciliation', 'failed'].includes(String(r.state)),
-  ).length;
+  const unresolved =
+    db.changes().length +
+    rows.filter((r) => ['awaiting_reconciliation', 'failed'].includes(String(r.state))).length;
   const errors = db.exceptions(now);
   const uncertain = errors.filter((r) => r.status === 'uncertain' || r.status === 'sending').length;
   const notifications =
@@ -95,7 +95,10 @@ export function summary(db: Ledger, freshBackup: boolean, now = Date.now()) {
       !freshBackup || reviews || escalations || notifications || unresolved || interrupted || privacy
         ? 'degraded'
         : 'ready',
-    open: rows.length,
+    open: rows.filter((r) => r.state !== 'resolved').length,
+    unassigned: rows.filter((r) => r.state === 'stored' && !r.assigned).length,
+    awaitingReview: rows.filter((r) => r.state === 'stored').length,
+    overdue: rows.filter((r) => r.due && Number(r.due) <= now && r.state !== 'resolved').length,
     reviews,
     escalations,
     privacy,

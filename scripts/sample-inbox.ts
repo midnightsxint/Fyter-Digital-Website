@@ -127,7 +127,8 @@ try {
       };
       assert.equal(await dispatchNotice(db, id, 'training', mail, transport), 'accepted');
       await assert.rejects(dispatchNotice(db, id, 'training', mail, transport));
-      db.localAction(id, 'training', 'close');
+      db.transition(id,'training',1,'follow','contacted',Date.now()+3600000);
+      db.transition(id,'training',2,'close','contacted');
       console.log(route.padEnd(11), id, 'stored once, reopened, reviewed and closed');
     } finally {
       db.close();

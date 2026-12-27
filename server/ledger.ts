@@ -1,5 +1,7 @@
 import { lstatSync, realpathSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { verifyWebhook } from './webhook';
+import { amendment, changeDigest } from './amendment';
+import { createHash, randomUUID } from 'node:crypto';
 import { DatabaseSync, backup } from 'node:sqlite';
 import { z } from 'zod';
 import type { DeliveryReceipt, IntakeEnvelope, InquiryPayload } from '../src/shared/inquirySchema';
@@ -83,6 +85,11 @@ export class Ledger {
       CREATE TABLE IF NOT EXISTS hits(bucket TEXT, expires INTEGER);
       CREATE INDEX IF NOT EXISTS hit_key ON hits(bucket);
       CREATE INDEX IF NOT EXISTS hit_expiry ON hits(expires);
+      CREATE TABLE IF NOT EXISTS downstream(id TEXT PRIMARY KEY,destination TEXT,revision INTEGER,operation TEXT,action TEXT,status TEXT,digest TEXT);
+      CREATE TABLE IF NOT EXISTS amendments(id TEXT PRIMARY KEY,version INTEGER);
+      CREATE TABLE IF NOT EXISTS duty(id TEXT PRIMARY KEY, version INTEGER NOT NULL, acknowledged INTEGER, due INTEGER NOT NULL, outcome TEXT, closure TEXT);
+      INSERT OR IGNORE INTO duty(id,version,acknowledged,due)
+        SELECT id,1,updated,updated+86400000 FROM leads WHERE state='reviewed' AND operator IS NOT NULL;
       CREATE TABLE IF NOT EXISTS holds(id TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS custody(token TEXT PRIMARY KEY,id TEXT,status TEXT,updated INTEGER);
       CREATE INDEX IF NOT EXISTS actions_by_id ON intake_actions(id);
@@ -186,6 +193,67 @@ export class Ledger {
     });
   }
 
+  // Serialized with receipt/retention. Only the authenticated host wrapper can delegate or reopen.
+  transition(
+    id: string,
+    actor: string,
+    version: number,
+    action: string,
+    value: string,
+    due?: number,
+    now = Date.now(),
+  ) {
+    return this.transaction(() => {
+      const row = this.db
+        .prepare(
+          `SELECT state,operator,d.* FROM leads LEFT JOIN duty d USING(id)
+        WHERE leads.id=? AND envelope IS NOT NULL AND json_extract(receipt,'$.capture')='first-party'`,
+        )
+        .get(id);
+      if (!row || version !== (row.version ?? 0) || (row.state === 'resolved') !== (action === 'reopen'))
+        throw Error('Stale or invalid transition');
+      const owner = row.operator === actor;
+      const deadline = () => {
+        if (!due || !Number.isSafeInteger(due) || due <= now || due > now + this.policy.reviewDays * day)
+          throw Error('Invalid deadline');
+        return due;
+      };
+      if (action === 'assign' || action === 'reopen') {
+        if (!/^[a-z][a-z0-9_-]{0,31}$/.test(value)) throw Error('Invalid assignee');
+        this.db
+          .prepare("UPDATE leads SET state='stored',resolved=NULL,operator=?,updated=? WHERE id=?")
+          .run(value, now, id);
+        this.db
+          .prepare('INSERT OR REPLACE INTO duty(id,version,due) VALUES(?,?,?)')
+          .run(id, version + 1, deadline());
+      } else if (owner && row.acknowledged && row.state === 'reviewed' && action === 'follow') {
+        const outcome = z.enum(['waiting', 'contacted', 'declined', 'invalid', 'duplicate']).parse(value);
+        this.db
+          .prepare('UPDATE duty SET version=version+1,outcome=?,due=? WHERE id=?')
+          .run(outcome, deadline(), id);
+      } else if (
+        owner &&
+        row.acknowledged &&
+        row.state === 'reviewed' &&
+        action === 'close' &&
+        value === row.outcome &&
+        ['contacted', 'declined', 'invalid', 'duplicate'].includes(value)
+      ) {
+        if (this.notice(id)?.status === 'sending') throw Error('Reconcile active notice');
+        this.db.prepare('UPDATE duty SET version=version+1,closure=? WHERE id=?').run(value, id);
+        this.db
+          .prepare("UPDATE leads SET state='resolved',resolved=?,updated=? WHERE id=?")
+          .run(now, now, id);
+        this.db
+          .prepare(
+            "UPDATE staff_notices SET status='cancelled',updated=? WHERE id=? AND status IN ('queued','retry')",
+          )
+          .run(now, id);
+      } else throw Error('Unauthorized or incomplete');
+      this.audit(id, [action, version + 1, value, due].join(':'), actor);
+    });
+  }
+
   localAction(
     id: string,
     operator: string,
@@ -201,22 +269,26 @@ export class Ledger {
         AND state IN ('stored','reviewed','resolved') AND json_extract(receipt,'$.capture')='first-party'`,
         )
         .get(id);
-      if(action==='export' && this.db.prepare("SELECT id FROM holds WHERE id=?").get(id))
+      if (action === 'export' && this.db.prepare('SELECT id FROM holds WHERE id=?').get(id))
         throw Error('Resolve hold before exporting');
-      if (!row || (action === 'close' && row.state !== 'reviewed')) throw Error('Local action refused');
-      if (action === 'review' && row.state === 'stored')
-        this.db
-          .prepare("UPDATE leads SET state='reviewed',updated=?,operator=? WHERE id=?")
-          .run(now, actor, id);
-      if (action === 'close') {
-        this.db
-          .prepare("UPDATE leads SET state='resolved',resolved=?,updated=?,operator=? WHERE id=?")
-          .run(now, now, actor, id);
+      if (!row || action === 'close') throw Error('Use a versioned closure');
+      if (action === 'review') {
+        if (
+          !this.db
+            .prepare(
+              `UPDATE leads SET state='reviewed',operator=?,updated=? WHERE id=?
+         AND state IN ('stored','reviewed') AND (operator IS NULL OR operator=?)`,
+            )
+            .run(actor, now, id, actor).changes
+        )
+          throw Error('Assigned elsewhere');
         this.db
           .prepare(
-            "UPDATE staff_notices SET status='cancelled',updated=? WHERE id=? AND status IN ('queued','retry')",
+            `INSERT INTO duty(id,version,acknowledged,due) VALUES(?,1,?,?)
+          ON CONFLICT(id) DO UPDATE SET version=version+1,acknowledged=excluded.acknowledged
+          WHERE acknowledged IS NULL`,
           )
-          .run(now, id);
+          .run(id, now, now + this.policy.escalationHours * 3600000);
       }
       this.db
         .prepare('INSERT INTO intake_actions VALUES(?,?,?,?)')
@@ -225,7 +297,13 @@ export class Ledger {
         this.db.prepare("INSERT INTO custody VALUES(?,?,'attempted',?)").run(reference.parse(token), id, now);
         this.audit(id, 'export_attempted:' + token, actor);
       }
-      return JSON.parse(String(row.envelope)) as IntakeEnvelope;
+      const envelope = JSON.parse(String(row.envelope));
+      const changed = this.db.prepare('SELECT version FROM amendments WHERE id=?').get(id);
+      if (action === 'export' && changed) {
+        envelope.schemaVersion = 'fyter.corrected-copy/1';
+        envelope.correctionRevision = changed.version;
+      }
+      return envelope as IntakeEnvelope;
     });
   }
 
@@ -254,6 +332,108 @@ export class Ledger {
     });
   }
 
+  // Bind only after independently authenticated original import read-back. No background forwarding.
+  bindImport(id: string, actor: string, destination: string, originalDigest: string) {
+    this.transaction(() => {
+      const row = this.db
+        .prepare(
+          `SELECT envelope FROM leads WHERE id=? AND envelope IS NOT NULL
+        AND json_extract(receipt,'$.capture')='first-party' AND id NOT IN (SELECT id FROM holds)
+        AND id NOT IN (SELECT id FROM amendments)`,
+        )
+        .get(id);
+      if (
+        !row ||
+        hash(String(row.envelope)) !== originalDigest ||
+        !/^[a-z][a-z0-9-]{1,40}$/.test(destination)
+      )
+        throw Error('Unverified original');
+      this.db.prepare("INSERT INTO downstream VALUES(?,?,0,NULL,'import','acked',NULL)").run(id, destination);
+      this.audit(id, 'import:' + destination, actor);
+    });
+  }
+
+  private queueChange(id: string, action: 'correct' | 'erase', actor: string) {
+    const row = this.db.prepare('SELECT status FROM downstream WHERE id=?').get(id);
+    if (!row) return;
+    if (row.status !== 'acked') throw Error('Reconcile prior change first');
+    const operation = randomUUID();
+    this.db
+      .prepare(
+        "UPDATE downstream SET revision=revision+1,operation=?,action=?,status='queued',digest=NULL WHERE id=?",
+      )
+      .run(operation, action, id);
+    this.audit(id, 'queued:' + operation, actor);
+  }
+
+  claimChange(id: string, destination: string, actor: string) {
+    return this.transaction(() => {
+      const row = this.db
+        .prepare(
+          `SELECT d.*,l.envelope FROM downstream d JOIN leads l USING(id)
+        WHERE id=? AND destination=? AND status='queued' AND id NOT IN (SELECT id FROM holds)`,
+        )
+        .get(id, destination);
+      if (!row) throw Error('Change unavailable');
+      const fields = row.envelope ? JSON.parse(String(row.envelope)).fields : null;
+      const raw = Buffer.from(
+        JSON.stringify(
+          amendment.parse({
+            schema: 'fyter.change/1',
+            operationId: row.operation,
+            requestId: id,
+            destination,
+            revision: row.revision,
+            action: row.action,
+            ...(row.action === 'correct' ? { patch: { name: fields.name, email: fields.email } } : {}),
+          }),
+        ),
+      );
+      this.db
+        .prepare("UPDATE downstream SET status='uncertain',digest=? WHERE id=?")
+        .run(changeDigest(raw), id);
+      this.audit(id, 'claimed:' + row.operation, actor);
+      return raw;
+    });
+  }
+
+  confirmChange(raw: Buffer, headers: Headers, readbackKey: string, actor: string) {
+    verifyWebhook(raw, headers, readbackKey);
+    const { requestId, destination, operationId, revision, digest, result } = z
+      .strictObject({
+        schema: z.literal('fyter.change-receipt/1'),
+        requestId: reference,
+        destination: reference,
+        operationId: z.uuid(),
+        revision: z.number().int().positive(),
+        digest: z.string().regex(/^[a-f0-9]{64}$/),
+        result: z.enum(['applied', 'verified_absent']),
+      })
+      .parse(JSON.parse(raw.toString()));
+    this.transaction(() => {
+      const absent = result === 'verified_absent';
+      const row = this.db
+        .prepare(
+          `SELECT status FROM downstream WHERE id=? AND destination=? AND operation=? AND revision=?
+        AND digest=? AND status IN ('uncertain','deletion_review')`,
+        )
+        .get(requestId, destination, operationId, revision, digest);
+      if (!row) throw Error('Invalid change evidence');
+      const deleting = row.status === 'deletion_review';
+      this.db
+        .prepare('UPDATE downstream SET status=?,revision=revision-? WHERE id=?')
+        .run(absent && !deleting ? 'queued' : 'acked', absent && deleting ? 1 : 0, requestId);
+      this.audit(requestId, result + ':' + operationId, actor);
+      if (deleting) this.queueChange(requestId, 'erase', actor);
+    });
+  }
+
+  changes() {
+    return this.db
+      .prepare("SELECT id,destination,revision,operation,action,status FROM downstream WHERE status!='acked'")
+      .all();
+  }
+
   privacy(id: string, operator: string, action: string, ticket: string, changes?: unknown, now = Date.now()) {
     if (!this.policy.approved || !/^PR-[0-9]{5,15}$/.test(ticket)) throw Error('Approved case required');
     return this.transaction(() => {
@@ -276,6 +456,10 @@ export class Ledger {
             })
             .strict()
             .parse(changes);
+          this.queueChange(id, 'correct', operator);
+          this.db
+            .prepare('INSERT INTO amendments VALUES(?,1) ON CONFLICT(id) DO UPDATE SET version=version+1')
+            .run(id);
           const data = JSON.parse(String(row.envelope));
           Object.assign(data.fields, patch);
           Object.assign(data.crmMappingHint, { contactName: patch.name, email: patch.email });
@@ -295,6 +479,7 @@ export class Ledger {
               "UPDATE leads SET state='expired',updated=?,evidence=NULL,operator=NULL,receipt=NULL,fingerprint=NULL,envelope=NULL,reason=NULL,resolved=NULL WHERE id=?",
             )
             .run(now, id);
+          this.queueChange(id, 'erase', operator);
           this.db.prepare('DELETE FROM staff_notices WHERE id=?').run(id);
         } else throw Error('Invalid action');
       } else throw Error('Requires case review');
@@ -406,22 +591,23 @@ export class Ledger {
   outstanding(now = Date.now()) {
     return this.db
       .prepare(
-        `SELECT id,created,updated,state,reason,operator AS assigned,
+        `SELECT id,created,updated,state,reason,operator AS assigned,coalesce(d.version,0) AS version,d.due,d.acknowledged,d.outcome,
       json_extract(envelope,'$.crmMappingHint.ownerRole') AS owner,
       cast((?-created)/60000 AS INTEGER) AS ageMinutes,created<=? AS privacyReview,
       EXISTS(SELECT 1 FROM holds WHERE holds.id=leads.id) AS held,
       json_extract(envelope,'$.routingTarget') AS route,
       coalesce((SELECT status FROM staff_notices WHERE id=leads.id),json_extract(evidence,'$.notification')) AS notification,
       json_extract(evidence,'$.acknowledgment') AS acknowledgment,
-      CASE WHEN created <= ? THEN 'escalate'
+      CASE WHEN d.due<=? OR (d.acknowledged IS NULL AND created<=?) THEN 'escalate'
         WHEN state IN ('failed','awaiting_reconciliation') OR updated <= ? OR
           json_extract(evidence,'$.notification')='failed' OR json_extract(evidence,'$.acknowledgment')='failed'
           THEN 'review' ELSE 'open' END AS urgency
-      FROM leads WHERE state NOT IN ('resolved','expired') OR id IN (SELECT id FROM holds) ORDER BY created`,
+      FROM leads LEFT JOIN duty d USING(id) WHERE state NOT IN ('resolved','expired') OR id IN (SELECT id FROM holds) ORDER BY created`,
       )
       .all(
         now,
         now - this.policy.reviewDays * day,
+        now,
         now - this.policy.escalationHours * 3600000,
         now - 300000,
       );
@@ -494,6 +680,19 @@ export class Ledger {
     if (!this.policy.approved) return { expired: 0, removed: 0 };
     return this.transaction(() => {
       this.db.prepare('DELETE FROM hits WHERE expires<=?').run(now);
+      // Do not retain old contact content for an unavailable partner. Escalate deletion even if an earlier acknowledgment was lost.
+      for (const row of this.db
+        .prepare(
+          `SELECT d.id,d.status FROM downstream d JOIN leads l USING(id)
+        WHERE l.state='resolved' AND l.resolved<=? AND d.id NOT IN (SELECT id FROM holds)`,
+        )
+        .all(now - this.policy.resolvedDays * day)) {
+        if (row.status === 'queued') {
+          this.db.prepare("UPDATE downstream SET status='acked',revision=revision-1 WHERE id=?").run(row.id);
+          this.queueChange(String(row.id), 'erase', 'retention');
+        } else if (row.status === 'acked') this.queueChange(String(row.id), 'erase', 'retention');
+        else this.db.prepare("UPDATE downstream SET status='deletion_review' WHERE id=?").run(row.id);
+      }
       const expired = this.db
         .prepare(
           `UPDATE leads SET state='expired',updated=?,evidence=NULL,operator=NULL,
@@ -503,16 +702,22 @@ export class Ledger {
         .run(now, now - this.policy.resolvedDays * day).changes;
       this.db.exec(`DELETE FROM staff_notices WHERE id IN (SELECT id FROM leads WHERE state='expired');
 `);
-      for (const table of ['intake_actions', 'custody'])
+      const disposable = `state='expired' AND updated<=? AND id NOT IN (SELECT id FROM holds)
+        AND id NOT IN (SELECT id FROM downstream WHERE status!='acked') AND id NOT IN (SELECT id FROM custody WHERE status IN ('completed','attempted'))`;
+      const cutoff = now - this.policy.tombstoneDays * day;
+      for (const table of ['intake_actions', 'duty', 'custody', 'downstream', 'amendments'])
         this.db
-          .prepare(
-            `DELETE FROM ${table} WHERE id IN (SELECT id FROM leads WHERE state='expired' AND updated<=?) AND id NOT IN (SELECT id FROM custody WHERE status IN ('completed','attempted'))`,
-          )
-          .run(now - this.policy.tombstoneDays * day);
-      const removed = this.db
-        .prepare("DELETE FROM leads WHERE state='expired' AND updated <= ?")
-        .run(now - this.policy.tombstoneDays * day).changes;
+          .prepare(`DELETE FROM ${table} WHERE id IN (SELECT id FROM leads WHERE ${disposable})`)
+          .run(cutoff);
+      const removed = this.db.prepare(`DELETE FROM leads WHERE ${disposable}`).run(cutoff).changes;
       return { expired, removed };
+    });
+  }
+
+  withoutHolds(fn: () => void) {
+    this.transaction(() => {
+      if (this.db.prepare('SELECT 1 FROM holds LIMIT 1').get()) throw Error('Active hold');
+      fn();
     });
   }
 

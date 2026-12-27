@@ -25,6 +25,19 @@ const base = 'http://127.0.0.1:3001';
     await p.locator('#try-the-work a[href="/enterprise#owner-preview"]').waitFor();
     assert.match(await p.locator('main').ariaSnapshot(), /heading.*Engineered for/);
     console.log('Keyboard skip, division switch, demonstration switch and heading semantics passed');
+    const footer = p.locator('footer');
+    await footer.getByRole('button', { name: 'Paper', exact: true }).click();
+    await p.waitForSelector('html[data-theme=civic-paper]');
+    await footer.getByRole('button', { name: 'Obsidian', exact: true }).click();
+    await p.waitForSelector('html[data-theme=obsidian]');
+    for (const selector of ['.cover-copy h1', '.division-index strong']) {
+      const style = await p.locator(selector).first().evaluate(el => {
+        const css = getComputedStyle(el);
+        return [css.transitionProperty, css.color];
+      });
+      assert.deepEqual(style, ['none', 'rgb(255, 255, 255)']);
+    }
+    console.log('Reduced-motion theme change keeps light text on the dark cover without delayed inheritance');
     const sheet = p.getByRole('button',{name:'Preview Spec Sheet'});
     await sheet.focus();
     await p.keyboard.press('Enter');

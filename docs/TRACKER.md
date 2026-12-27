@@ -101,3 +101,6 @@ See [Phase VIII](PHASE_VIII.md), [fixed assessments](intelligence/READINESS_RUBR
 
 ### VIII-F · Extraction correction
 Initial re-extraction of 9a92595 passed integrity and host replay but showed stale Phase VII labels. preview/preview.mjs and START-HERE now show the immutable revision, cross-check it at startup, refuse an indexed package and explain iPhone access. Rebuild both packages, verify extracted hashes, launch and inspect the final PR workflow.
+
+### VIII-F · Reduced-motion acceptance
+The extracted review revealed a transient dark-on-dark heading during Paper → Obsidian. Frame sampling found inherited color changed over multiple frames with the universal 0.01 ms transition. Disabling that transition produced consistent white text from the first dark frame. Applied the fix in src/index.css and added a direct regression assertion in check-flagship.cjs. Rebuild, verify the new SHA and repeat the extracted browser and hosted checks.

@@ -87,6 +87,8 @@ export class Ledger {
       CREATE INDEX IF NOT EXISTS hit_expiry ON hits(expires);
       CREATE TABLE IF NOT EXISTS downstream(id TEXT PRIMARY KEY,destination TEXT,revision INTEGER,operation TEXT,action TEXT,status TEXT,digest TEXT);
       CREATE TABLE IF NOT EXISTS amendments(id TEXT PRIMARY KEY,version INTEGER);
+      INSERT OR IGNORE INTO amendments SELECT id,count(*) FROM intake_actions
+        WHERE event LIKE 'correct:PR-%' AND id IN (SELECT id FROM leads) GROUP BY id;
       CREATE TABLE IF NOT EXISTS duty(id TEXT PRIMARY KEY, version INTEGER NOT NULL, acknowledged INTEGER, due INTEGER NOT NULL, outcome TEXT, closure TEXT);
       INSERT OR IGNORE INTO duty(id,version,acknowledged,due)
         SELECT id,1,updated,updated+86400000 FROM leads WHERE state='reviewed' AND operator IS NOT NULL;
@@ -311,6 +313,12 @@ export class Ledger {
     this.db
       .prepare('INSERT INTO intake_actions VALUES(?,?,?,?)')
       .run(id, event, reference.parse(operator), Date.now());
+  }
+
+  history(id: string, actor: string) {
+    if (!this.db.prepare('SELECT 1 FROM intake_actions WHERE id=?').get(id)) throw Error('Missing history');
+    this.audit(id, 'inspect_history', actor);
+    return this.db.prepare('SELECT event,operator,at FROM intake_actions WHERE id=? ORDER BY rowid').all(id);
   }
 
   exports() {
@@ -709,6 +717,13 @@ export class Ledger {
         this.db
           .prepare(`DELETE FROM ${table} WHERE id IN (SELECT id FROM leads WHERE ${disposable})`)
           .run(cutoff);
+      // Phase VII could leave custody without a lead. Never guess a missing replay key.
+      const orphan = `SELECT id FROM custody WHERE id NOT IN (SELECT id FROM leads)
+        AND id NOT IN (SELECT id FROM holds) GROUP BY id
+        HAVING max(updated)<=? AND sum(status NOT IN ('disposed','failed'))=0`;
+      for (const table of ['intake_actions', 'custody'])
+        this.db.prepare(`DELETE FROM ${table} WHERE id IN (${orphan})`).run(cutoff);
+      this.db.prepare("DELETE FROM intake_actions WHERE id='queue' AND event='list' AND at<=?").run(cutoff);
       const removed = this.db.prepare(`DELETE FROM leads WHERE ${disposable}`).run(cutoff).changes;
       return { expired, removed };
     });

@@ -92,3 +92,6 @@ Private scripts/commercial.mjs and its tests reuse the cost model and map verifi
 
 ### VIII-E · Government preservation
 2026-12-27 UTC. Both supplied official links blocked at proxy CONNECT 403, including the permitted network retry. No agency response, addendum or status verified. scripts/qualification.mjs --review separates company readiness from unscored opportunities and human authorization. Seven procurement tests passed. 17 Del Norte rows and Oxford weight order retained. Separate unchanged pilot passed 11 groups, 2,400 records, four matching tables, local encrypted recovery and public demonstration replay. No agency or host verification.
+
+### VIII-F · Release separation
+server/release.ts, server.ts, inquiry hook, banner, three routes, monitor and restart/index checks enforce separate review, information and operations configurations. Host wrapper and ledger now retain inspectable closure history and clean disposed legacy orphan records. 63 application tests passed. Disposable SEO build passed 29 routes and 27 sitemap entries including direct-only phone presentation, POST refusal and mismatched setting rejection. Rebuild from this clean commit for the end-to-end and archive checks.

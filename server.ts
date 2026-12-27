@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { releaseMode } from './server/release';
 import { compressedPublicAssets } from './server/publicAssets';
 import { requireDurableIntake } from './server/storage';
 import express, { type Request, type Response, type NextFunction } from 'express';
@@ -88,6 +89,7 @@ async function startServer() {
       throw Error('Indexing configuration changed. Rebuild the static routes before starting.');
     }
   }
+  const mode=isProd?releaseMode(process.env,revision):'review';
   const app = express();
   const httpServer = http.createServer(app);
   app.disable('x-powered-by');
@@ -156,7 +158,7 @@ async function startServer() {
     },
   );
 
-  if (revision && !isIndexingEnabled() && !inquiryHandler.isConfigured()) {
+  if (mode==='review' && revision && !isIndexingEnabled() && !inquiryHandler.isConfigured()) {
     app.get('/review-revision', (_req, res) => {
       res
         .set('Cache-Control', 'no-store')
@@ -170,11 +172,15 @@ async function startServer() {
     if (out.headers) {
       for (const [k, v] of Object.entries(out.headers)) res.setHeader(k, v);
     }
-    res.status(out.status).json(out.body);
+    res.status(out.status).json(mode==="information"?{configured:false,directOnly:true}:out.body);
   });
 
   app.post('/api/inquiries', async (req: Request & { rawBodyBytes?: number }, res) => {
     applySecurityHeaders(req, res, false);
+    if(mode==='information'){
+      res.status(503).json({error:'Please call or email us directly.'});
+      return;
+    }
     const out = await inquiryHandler.handlePost({
       method: req.method,
       path: req.path,

@@ -1,10 +1,11 @@
 import { DirectContact } from '../components/DirectContact';
 import React from 'react';
 
-export type DeliveryMode = 'checking' | 'configured' | 'unavailable';
+export type DeliveryMode = 'checking' | 'configured' | 'unavailable' | 'direct';
 
 export function DeliveryBanner({ mode }: { mode: DeliveryMode }) {
   const notices = {
+    direct: 'Please call or email us to start. Online intake is closed. Leave sensitive details out of email.',
     checking: 'Checking online delivery…',
     configured: 'Online requests are available.',
     unavailable: 'Draft only. Use sample details. Nothing will be sent.',

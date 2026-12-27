@@ -64,7 +64,7 @@ export function AuditPage() {
         <div className="container-fyter max-w-4xl">
           <DeliveryBanner mode={delivery.deliveryMode} />
 
-          {delivery.phase === 'accepted' ? (
+          {delivery.deliveryMode === 'direct' ? null : delivery.phase === 'accepted' ? (
             <div
               tabIndex={-1}
               data-inquiry-outcome

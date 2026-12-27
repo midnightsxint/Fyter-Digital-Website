@@ -31,9 +31,9 @@ export function useInquiryDelivery() {
     let active = true;
     fetch('/api/inquiries/status', { headers: { Accept: 'application/json' } })
       .then((res) => (res.ok ? res.json() : { configured: false }))
-      .then((data: { configured?: boolean; ready?: boolean }) => {
+      .then((data: { configured?: boolean; ready?: boolean; directOnly?: boolean }) => {
         if (!active) return;
-        setDeliveryMode(data.configured === true && data.ready === true ? 'configured' : 'unavailable');
+        setDeliveryMode(data.directOnly===true?'direct':data.configured === true && data.ready === true ? 'configured' : 'unavailable');
       })
       .catch(() => {
         if (!active) return;

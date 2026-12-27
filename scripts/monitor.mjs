@@ -30,7 +30,7 @@ async function monitor() {
     const r = await fetch(base + path, { redirect: 'error', signal: AbortSignal.timeout(10000) });
     const sitemap = path === '/sitemap.xml';
     assert.equal(r.status, sitemap && !indexed ? 404 : 200);
-    if (path === '/api/inquiries/status') assert.deepEqual(await r.json(),intake?{configured:true, ready:true}:{configured:false});
+    if (path === '/api/inquiries/status') assert.deepEqual(await r.json(),intake?{configured:true, ready:true}:process.env.FYTER_RELEASE_MODE==='information'?{configured:false,directOnly:true}:{configured:false});
     else if (path === '/robots.txt')
       assert.ok((await r.text()).includes(indexed ? 'Sitemap: ' + base + '/sitemap.xml' : 'Disallow: /'));
     else if (sitemap) {

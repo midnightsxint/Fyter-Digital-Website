@@ -526,3 +526,23 @@ test('signed correction and erasure survive receiver restart and never create an
   assert.equal(check.prepare('SELECT plan FROM inbox').get()?.plan, null);
   assert.equal(db.purge(Date.now() + 91 * 86400000).removed, 1);
 });
+
+test('legacy orphan dispositions expire only after review, old corrections stay segregated', async (t) => {
+  const { db, sql, send, file } = fixture(t),
+    id = String((await send()).body.requestId);
+  db.audit(id, 'correct:PR-19002', 'steward');
+  const reopened = new Ledger(file);
+  t.after(() => reopened.close());
+  assert.equal(reopened.localAction(id, 'steward', 'export').schemaVersion, 'fyter.corrected-copy/1');
+  sql.prepare("INSERT INTO custody VALUES('legacy','lost','completed',1)").run();
+  db.audit('lost', 'export_completed:legacy', 'custodian');
+  assert.equal(db.history('lost', 'chief').length, 2);
+  db.purge(Date.now() + 365 * 86400000);
+  assert.equal(db.exports().length, 1);
+  db.transfer('lost', 'legacy', 'custodian', 'disposed');
+  db.purge();
+  assert.ok(sql.prepare("SELECT id FROM custody WHERE id='lost'").get());
+  db.purge(Date.now() + 61 * 86400000);
+  assert.equal(sql.prepare("SELECT id FROM custody WHERE id='lost'").get(), undefined);
+  assert.throws(() => db.history('lost', 'chief'));
+});

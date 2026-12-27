@@ -72,7 +72,10 @@ try {
     if (report.status !== 'ready') process.exitCode = 1;
   } else if (action === 'expire') console.log(ledger.purge());
   else if (!operator || !id) throw Error('Operator and request ID required');
-  else if (['assign', 'reopen', 'follow', 'close'].includes(action)) {
+  else if (action === 'history' && approval === '--private') {
+    check(process.stdout.isTTY && env.FYTER_OPERATORS_APPROVED === 'true');
+    console.table(ledger.history(id, operator));
+  } else if (['assign', 'reopen', 'follow', 'close'].includes(action)) {
     check(env.FYTER_OPERATORS_APPROVED === 'true' && env.FYTER_RETENTION_APPROVED === 'true');
     ledger.transition(
       id,

@@ -29,6 +29,10 @@ const env = {
   NODE_ENV: 'production',
   PORT: String(port),
   DOTENV_CONFIG_PATH: join(dir, 'empty.env'),
+  FYTER_RELEASE_MODE:'operations', FYTER_CONTACTS_VERIFIED:'true', FYTER_RELEASE_APPROVED:'true',
+  FYTER_PUBLIC_ORIGIN:'https://staging.example', FYTER_OPERATIONS_APPROVED:'true',
+  FYTER_EXPECT_REVISION:JSON.parse(readFileSync('dist/build-info.json','utf8')).revision,
+  FYTER_TRUST_PROXY:'1',
   FYTER_INTAKE_ENABLED: 'true',
   FYTER_INTAKE_MODE: 'webhook',
   FYTER_INTAKE_ENDPOINT_URL: 'https://receiver.example/collect',
@@ -80,6 +84,7 @@ async function stop() {
   }
 }
 const base = 'http://127.0.0.1:' + port + '/api/inquiries';
+let behindProxy=true;
 const post = (headers = {}, patch = {}) =>
   new Promise((resolve, reject) => {
     const req = request(
@@ -90,6 +95,7 @@ const post = (headers = {}, patch = {}) =>
           'Content-Type': 'application/json',
           Origin: 'https://staging.example',
           Host: 'staging.example',
+          ...(behindProxy?{'X-Forwarded-Proto':'https','X-Forwarded-For':'127.0.0.1'}:{}),
           ...headers,
         },
       },
@@ -116,6 +122,12 @@ try {
   execFileSync(process.execPath, ['--import', 'tsx', 'scripts/reconcile.ts', 'init'], { env });
   for (const invalid of [
     { PORT: '0bad' },
+    { FYTER_RELEASE_MODE:'review' },
+    { FYTER_RELEASE_MODE:'information' },
+    { FYTER_CONTACTS_VERIFIED:'false' },
+    { FYTER_RELEASE_APPROVED:'false' },
+    { FYTER_TRUST_PROXY:'0' },
+    { FYTER_OPERATIONS_APPROVED:'false' },
     { FYTER_EXPECT_REVISION: 'invalid' },
     { FYTER_TRUST_PROXY: '2' },
     { FYTER_TRUST_PROXY: '1', FYTER_LOOPBACK: 'false' },
@@ -193,7 +205,7 @@ try {
   for (const h of [
     { Host: 'other.example' },
     { Origin: 'https://other.example' },
-    { 'X-Forwarded-For': '192.0.2.1' },
+    { 'X-Forwarded-For': '192.0.2.1', 'X-Forwarded-Host':'forged.example' },
   ])
     assert.equal((await post(h)).status, 403);
   assert.equal((await post({}, { name: '' })).status, 422);
@@ -223,7 +235,7 @@ try {
   assert.equal((await post({}, { name: 'Changed Name' })).status, 409);
   assert.equal((await post()).status, 429);
   await stop();
-  env.FYTER_TRUST_PROXY = '1';
+  behindProxy=false;
   await start();
   const forwarded = { 'X-Forwarded-Proto': 'https', 'X-Forwarded-For': '127.0.0.1' };
   assert.equal((await post()).status, 403);

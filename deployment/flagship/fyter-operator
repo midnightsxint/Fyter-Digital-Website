@@ -13,7 +13,7 @@ ACTIONS = {
     'reviewer': {'list': '', 'review': '--private', 'follow': '', 'close': ''},
     'custodian': {'export': '--approved', 'dispose': '--verified'},
     'privacy': dict.fromkeys(('access', 'correct', 'hold', 'release', 'erase'), '--verified'),
-    'supervisor': {'assign': '', 'reopen': '', 'list': '', 'notice-recover': '--verified-absent', 'notice-accepted': '--verified',
+    'supervisor': {'history': '--private', 'assign': '', 'reopen': '', 'list': '', 'notice-recover': '--verified-absent', 'notice-accepted': '--verified',
                    'notice-abandon': '--handled'},
 }
 

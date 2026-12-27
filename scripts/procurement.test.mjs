@@ -152,3 +152,19 @@ test("allocations reconcile and annual limits protect year three independently o
     [15, 15, 10, 15, 10, 10, 20, 5],
   );
 });
+
+import {review} from './qualification.mjs';
+test('review separates company evidence from eligibility, date-only cutoff and agency preferences',()=>{
+  const [town,city]=review(Date.parse('2026-12-27T00:00Z'));
+  assert.equal(town.criteria.length,17);
+  assert.equal(town.zone,null);
+  assert.equal(city.criteria.filter(x=>typeof x.weight==='number').reduce((t,x)=>t+x.weight,0),100);
+  for(const r of [town,city]){
+    assert.equal(r.approval,null);
+    assert.equal(r.agencyScore,null);
+    assert.equal(r.statusVerified,false);
+    assert.equal(r.decision,'REMEDIATE OR NO BID');
+  }
+  assert.equal(review(Date.parse('2026-12-28T00:00Z'))[0].decision,'NO BID');
+  assert.equal(review(Date.parse('2027-01-06T19:00Z'))[1].decision,'NO BID');
+});

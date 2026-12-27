@@ -89,3 +89,6 @@ Deployment package and scripts/check-host.mjs cover the primary/backup duty mode
 
 ### VIII-D · Commercial activation
 Private scripts/commercial.mjs and its tests reuse the cost model and map verified War Room header names only. Added synthetic scope input and five held candidates under intelligence/templates. Eight procurement and commercial tests passed including every stage through renewal, duplicate evidence rejection and signed versus collected totals. No sheet writes, pricing publication, signatures, payments or real revenue. Founder scope, cost and pricing signoff required.
+
+### VIII-E · Government preservation
+2026-12-27 UTC. Both supplied official links blocked at proxy CONNECT 403, including the permitted network retry. No agency response, addendum or status verified. scripts/qualification.mjs --review separates company readiness from unscored opportunities and human authorization. Seven procurement tests passed. 17 Del Norte rows and Oxford weight order retained. Separate unchanged pilot passed 11 groups, 2,400 records, four matching tables, local encrypted recovery and public demonstration replay. No agency or host verification.

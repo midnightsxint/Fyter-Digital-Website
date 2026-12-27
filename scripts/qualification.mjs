@@ -72,5 +72,26 @@ export function report(now) {
   ];
   return { inputs, costs: inputs.map(capacity), decisions: opportunities.map((o) => decide(o, now)) };
 }
+// Private worksheet. Official clauses must be reconciled by a human before assigning bid points.
+export function review(now=Date.now()) {
+  const [,acquisition,delivery]=read('scores');
+  return opportunities.map(o=>{
+    const gate=decide(o,now);
+    return {
+      ...gate,
+      officialPackageVerified:false, statusVerified:false, agencyScore:null,
+      suppliedCutoff:o.due??o.publishedDateDue, zone:o.zone, source:o.url,
+      companyReadiness:{acquisition:acquisition.total,delivery:delivery.total},
+      criteria:o.requirements.map(({id,status,weight,next})=>({id,status,weight:weight??null,next})),
+      requiredEvidence:[
+        'Current official documents, instructions, Q&A, addenda, receipt and submission clock',
+        'Clause-specific registration, insurance, references, eligibility and named primary and backup staff',
+        'Supported CMS, MFA, file scanning, migration inventory, integrations, security and accessible content',
+        'Independent testing, hosting, witnessed recovery, support coverage and acceptance obligations',
+        'Verified direct costs, annual capacity, margin, authorized signature and recorded bid decision'
+      ], approval:null
+    };
+  });
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  console.log(JSON.stringify(report(Date.now()), null, 2));
+  console.log(JSON.stringify(process.argv.includes('--review')?review():report(Date.now()), null, 2));

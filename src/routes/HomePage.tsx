@@ -12,18 +12,14 @@ import {
 import { DirectContact } from '../components/DirectContact';
 import { SectionRule, FigureCaption } from '../components/EditorialPrimitives';
 import { HeroInteractiveExample } from '../components/HeroInteractiveExample';
-import {
-  FailoverStressTest,
-  LiveNodePulse,
-  SiteTeardownSimulator,
-  GlassLoupeFrame,
-} from '../components/SensoryWidgets';
+import { lazy, Suspense } from 'react';
 import { COMPANY } from '../config/company';
 import { SITE_MEDIA } from '../config/media';
 import { HOME_FAQS } from '../content/faqs';
 import { Link } from '../lib/router';
 import { useSensory } from '../sensory/SensoryEngine';
 import { PUBLISHED_PROJECTS } from '../content/projects';
+const StudioExamples = lazy(() => import('../components/SensoryWidgets').then(m=>({default:m.StudioExamples})));
 const divisions = [
   {
     name: 'Commercial',
@@ -269,16 +265,9 @@ export function HomePage() {
             Explore the engineering studio <span>Illustrative tools and recovery exercises</span>
           </summary>
           {studio && (
-            <div className="space-y-7 pb-10">
-              <LiveNodePulse />
-              <FailoverStressTest />
-              <SiteTeardownSimulator />
-              <GlassLoupeFrame
-                src={SITE_MEDIA.enterpriseNetwork.src}
-                alt={SITE_MEDIA.enterpriseNetwork.alt}
-                aspectClass="aspect-[16/5]"
-              />
-            </div>
+            <Suspense fallback={<p role="status">Loading studio…</p>}>
+              <StudioExamples />
+            </Suspense>
           )}
         </details>
       </section>

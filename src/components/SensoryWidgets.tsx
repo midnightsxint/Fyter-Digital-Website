@@ -8,6 +8,8 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { useDialog } from '../lib/useDialog';
+import { SITE_MEDIA } from '../config/media';
 import { COMPANY } from '../config/company';
 import { getApplianceLabel, getVisitWindowLabel } from '../content/serviceDemo';
 import { Link, useRouter } from '../lib/router';
@@ -490,6 +492,7 @@ export function SiteTeardownSimulator() {
 export function ArchitecturalDossierModal() {
   const { dossierOpen, setDossierOpen, playPaperFeed, triggerHaptic } = useSensory();
   const { serviceDraft, municipalSearchDraft } = useRouter();
+  const dialogRef = useDialog(dossierOpen);
 
   useEffect(() => {
     if (dossierOpen) {
@@ -511,6 +514,7 @@ export function ArchitecturalDossierModal() {
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="FYTER Architectural Spec Sheet"
@@ -622,5 +626,20 @@ export function ArchitecturalDossierModal() {
         </div>
       </div>
     </div>
+  );
+}
+
+export function StudioExamples(){
+  return (
+            <div className="space-y-7 pb-10">
+              <LiveNodePulse />
+              <FailoverStressTest />
+              <SiteTeardownSimulator />
+              <GlassLoupeFrame
+                src={SITE_MEDIA.enterpriseNetwork.src}
+                alt={SITE_MEDIA.enterpriseNetwork.alt}
+                aspectClass="aspect-[16/5]"
+              />
+            </div>
   );
 }

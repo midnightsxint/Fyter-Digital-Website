@@ -5,7 +5,7 @@ import { CookiePreferences } from './components/CookiePreferences';
 import { SeoChecklistModal } from './components/SeoChecklistModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FyterUnveil, type UnveilPhase } from './components/FyterUnveil';
-import { ArchitecturalDossierModal } from './components/SensoryWidgets';
+import { useSensory } from './sensory/SensoryEngine';
 import { SoundtrackPlayer } from './components/SoundtrackPlayer';
 import { StudioControlsDock } from './components/StudioControlsDock';
 import { SiteLayout } from './layouts/SiteLayout';
@@ -16,6 +16,12 @@ import { HomePage } from './routes/HomePage';
 // Lazy-load heavier standalone demonstrations in browser builds while keeping SSR clean
 const LazyServiceDemoPage = lazy(() => import('./routes/ServiceDemoPage'));
 const LazyMunicipalDemoPage = lazy(() => import('./routes/MunicipalDemoPage'));
+
+const SpecSheet = lazy(() => import('./components/SensoryWidgets').then(m => ({ default: m.ArchitecturalDossierModal })));
+function OptionalDossier() {
+  const { dossierOpen } = useSensory();
+  return dossierOpen ? <Suspense fallback={<p role="status">Loading spec sheet…</p>}><SpecSheet /></Suspense> : null;
+}
 
 function DemoLoadingState({ label }: { label: string }) {
   return (
@@ -120,7 +126,7 @@ export function App({ initialPath, Forms, Interior }: { initialPath?: string } &
             <SpecViewOverlay />
             <TabOrderXRay />
             <CommandPalette />
-            <ArchitecturalDossierModal />
+            <OptionalDossier />
             <CookiePreferences />
             <CapabilityStatementModal />
             <SeoChecklistModal />

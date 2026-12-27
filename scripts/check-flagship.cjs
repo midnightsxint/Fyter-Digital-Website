@@ -25,6 +25,21 @@ const base = 'http://127.0.0.1:3001';
     await p.locator('#try-the-work a[href="/enterprise#owner-preview"]').waitFor();
     assert.match(await p.locator('main').ariaSnapshot(), /heading.*Engineered for/);
     console.log('Keyboard skip, division switch, demonstration switch and heading semantics passed');
+    const sheet = p.getByRole('button',{name:'Preview Spec Sheet'});
+    await sheet.focus();
+    await p.keyboard.press('Enter');
+    const dialog = p.getByRole('dialog',{name:/FYTER Architectural/});
+    await dialog.locator(':focus').waitFor();
+    for(const key of ['Shift+Tab','Tab','Tab']){
+      await p.keyboard.press(key);
+      assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)));
+    }
+    await p.keyboard.press('Escape');
+    await dialog.waitFor({state:'hidden'});
+    assert.ok(await sheet.evaluate(el=>document.activeElement===el));
+    await p.locator('.tech-extras summary').click();
+    await p.locator('.tech-extras .space-y-7').waitFor();
+    console.log('On-demand studio and spec sheet focus, wrap, escape and restoration passed');
     for (const [tier, goal, service] of [
       ['Essential', 'Launch a site', 'website-design'],
       ['Growth', 'Get more inquiries', 'website-design'],

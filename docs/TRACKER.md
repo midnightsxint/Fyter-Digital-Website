@@ -80,3 +80,6 @@ Host templates, guide and packaged synthetic check, hold enforcement on export a
 
 ### VIII-A · Inquiry assurance
 Phase VII dc0658c matched origin and draft 1. Reproduced two failing fixtures before repair. server/{ledger,operations,handler,backups,amendment,firstParty.test}.ts, scripts/{sample-inbox,reconcile,check-lifecycle}.ts, operator policy/tests and quality workflow updated. Node 24 typecheck, 62 tests, host policy, training drill and five rendered TLS loopback journeys passed. Bun audit found no production advisories. Signed corrections and receipts use synthetic receivers. Installed identity, vault, supervisor and mailbox remain external.
+
+### VIII-B · Founder review
+Reviewed production rendering across 29 routes, 320, 430, 820, 844 landscape and 1440 CSS px in two themes. No horizontal overflow in 290 samples. The optional spec dialog left both initial focus and Tab outside. src/App.tsx, HomePage, SensoryWidgets and check-flagship now defer optional tools, contain focus and restore the trigger. Reproduced before and passed after, including package and receipt journeys. Entry JS fell from 206.18 to 190.94 kB. Cloud still advertises SSH only. Owner must add protected HTTP preview 3001 before Safari and VoiceOver acceptance.

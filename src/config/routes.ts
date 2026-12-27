@@ -15,6 +15,8 @@ export type RouteId =
   | 'service-municipal-websites'
   | 'service-multi-location'
   | 'work'
+  | 'work-flagship'
+  | 'work-one-house'
   | 'work-service-estimate'
   | 'work-municipal-services'
   | 'demo-service'
@@ -240,13 +242,31 @@ export const ROUTES: readonly RouteMeta[] = [
     navLabel: 'Our Work',
     title: 'Our Work & Working Demonstrations | FYTER Digital',
     description:
-      'Test original FYTER Digital working demonstrations for commercial service requests and municipal public record search.',
+      'Explore four FYTER projects, from a commercial estimate and Alder Crossing municipal pilot to ONE HOUSE and our own website.',
     indexable: true,
     includeInSitemap: true,
     breadcrumb: [
       { label: 'Home', path: '/' },
       { label: 'Our Work', path: '/work' },
     ],
+  },
+  {
+    id: 'work-flagship',
+    path: '/work/fyter-digital',
+    navLabel: 'FYTER Digital flagship',
+    title: 'FYTER Digital Flagship | Website Engineering Case Study',
+    description: 'Explore FYTER’s own website engineering, mobile navigation, accessible forms, secure first-party intake and release testing.',
+    indexable: true, includeInSitemap: true,
+    breadcrumb: [{label:'Home',path:'/'},{label:'Our Work',path:'/work'},{label:'FYTER Digital',path:'/work/fyter-digital'}],
+  },
+  {
+    id: 'work-one-house',
+    path: '/work/one-house',
+    navLabel: 'ONE HOUSE',
+    title: 'ONE HOUSE | Multi-Location Operations Concept by FYTER Digital',
+    description: 'Try a fictional three-location review workflow and explore FYTER’s proposed 24-module architecture for distributed operations.',
+    indexable: true, includeInSitemap: true,
+    breadcrumb: [{label:'Home',path:'/'},{label:'Our Work',path:'/work'},{label:'ONE HOUSE',path:'/work/one-house'}],
   },
   {
     id: 'work-service-estimate',
@@ -267,9 +287,9 @@ export const ROUTES: readonly RouteMeta[] = [
     id: 'work-municipal-services',
     path: '/work/municipal-services',
     navLabel: 'Municipal services demo',
-    title: 'Case Overview: Municipal Services Demonstration | FYTER Digital',
+    title: 'Alder Crossing | Municipal CMS Demonstration | FYTER Digital',
     description:
-      'Original government FYTER demonstration showing normalized public record search, department browsing and linked meeting agendas and minutes.',
+      'Review the fictional Alder Crossing pilot, resident search, protected publishing, document alternatives, migration and recovery evidence.',
     indexable: true,
     includeInSitemap: true,
     breadcrumb: [
@@ -556,7 +576,7 @@ export const FOOTER_GROUPS = [
       { label: 'Accessibility Statement', path: '/accessibility' },
       { label: 'Privacy Policy', path: '/privacy' },
       { label: 'Terms of Service', path: '/terms' },
-      { label: COMPANY.email, path: `mailto:${COMPANY.email}`, external: true },
+
     ],
   },
 ] as const;
@@ -570,7 +590,8 @@ export function buildJsonLd(route: RouteMeta, productionOrigin: string | null): 
     '@type': 'Organization',
     name: COMPANY.legalName,
     alternateName: COMPANY.brandName,
-    email: COMPANY.email,
+    telephone: COMPANY.phoneHref.slice(4),
+    ...(COMPANY.email ? { email: COMPANY.email } : {}),
     founder: {
       '@type': 'Person',
       name: COMPANY.founder,

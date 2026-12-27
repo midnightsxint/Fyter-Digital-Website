@@ -1,0 +1,29 @@
+# Isolated rehearsal. Compose never publishes a training port.
+services:
+  rehearsal:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    user: "1000:1000"
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 64
+    mem_limit: 512m
+    tmpfs: [/tmp:rw,noexec,nosuid,size=32m]
+    volumes:
+      - type: bind
+        source: ${TOWN_DATA:?private pre-initialized directory required}
+        target: /data
+        bind: {create_host_path: false}
+    secrets:
+      - source: cert
+        target: tls.crt
+      - source: key
+        target: tls.key
+secrets:
+  cert:
+    file: ${TOWN_CERT:?certificate path required}
+  key:
+    file: ${TOWN_KEY:?key path required}

@@ -1,0 +1,26 @@
+{
+  "version": "fyter.handoff/1",
+  "taskId": "TASK-SAMPLE-01",
+  "revision": 3,
+  "updatedAt": "2026-12-25T00:00:00Z",
+  "opportunityId": "OPP-SAMPLE",
+  "clientId": null,
+  "projectId": null,
+  "contractId": null,
+  "requirementIds": [
+    "REQ-V-CRM"
+  ],
+  "sourceIds": [
+    "SRC-V"
+  ],
+  "evidenceIds": [
+    "EV-V-CRM"
+  ],
+  "status": "open",
+  "approval": "pending",
+  "owner": null,
+  "reviewer": null,
+  "nextAction": "Verify duplicate handling and review state on an approved synthetic sandbox. Keep live delivery off.",
+  "evidenceScope": "local_synthetic",
+  "evidenceDate": "2026-12-25"
+}

@@ -1,0 +1,53 @@
+{
+  "widths": [
+    1440,
+    390,
+    320,
+    844,
+    1024,
+    1280,
+    1680
+  ],
+  "routes": 27,
+  "titles": 27,
+  "linksAndImages": 63,
+  "errors": [],
+  "overflow": [],
+  "axe": {
+    "obsidian/": [],
+    "civic-paper/": [],
+    "obsidian/audit": [],
+    "civic-paper/audit": [],
+    "obsidian/commercial": [],
+    "civic-paper/commercial": [],
+    "obsidian/contact": [],
+    "civic-paper/contact": [],
+    "obsidian/enterprise": [],
+    "civic-paper/enterprise": [],
+    "obsidian/government": [],
+    "civic-paper/government": [],
+    "obsidian/proposal": [],
+    "civic-paper/proposal": [],
+    "obsidian/work": [],
+    "civic-paper/work": [],
+    "obsidian/government/procurement": [],
+    "civic-paper/government/procurement": []
+  },
+  "modals": {
+    "cookie-preferences": {
+      "focus": true,
+      "trapped": true,
+      "returned": true
+    },
+    "capability-statement": {
+      "focus": true,
+      "trapped": true,
+      "returned": true
+    },
+    "seo-checklist": {
+      "focus": true,
+      "trapped": true,
+      "returned": true
+    }
+  }
+}

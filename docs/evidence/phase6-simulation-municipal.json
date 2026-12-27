@@ -1,0 +1,16 @@
+{
+  "scans": {
+    "residents": [],
+    "publishing": [],
+    "review": []
+  },
+  "posted": [],
+  "errors": [],
+  "widths": [
+    320,
+    390,
+    1440
+  ],
+  "published": true,
+  "reset": true
+}

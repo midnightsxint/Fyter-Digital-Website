@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, Grid3X3, Menu, Palette, X } from 'lucide-react';
+import { ChevronDown, Menu, Palette, X } from 'lucide-react';
 import { COMPANY } from '../config/company';
 import { HEADER_NAV } from '../config/routes';
 import { Link, useRouter } from '../lib/router';
@@ -10,7 +10,7 @@ type MenuKey = 'solutions' | 'services' | 'government' | 'theme' | null;
 
 export function SiteHeader() {
   const { location } = useRouter();
-  const { specView, toggleSpecView, themeMode, setThemeMode, playToggle, triggerHaptic } = useSensory();
+  const { themeMode, setThemeMode, playToggle, triggerHaptic } = useSensory();
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
@@ -119,7 +119,7 @@ export function SiteHeader() {
           style={{ transform: `scaleX(${scrollProgress})` }}
         />
       </div>
-      <div className="container-fyter flex h-[70px] items-center justify-between gap-4 lg:gap-8">
+      <div className="container-fyter flex h-[70px] items-center justify-between gap-3 xl:gap-4">
         {/* Zone 1: Authentic FYTER Digital logo linked home */}
         <Link
           to="/"
@@ -332,12 +332,12 @@ export function SiteHeader() {
           </Link>
         </nav>
 
-        {/* Zone 3: Optional direct phone + Appearance popover + Spec View toggle + Primary CTA + Mobile toggle */}
+        {/* Zone 3: Optional direct phone + Appearance popover + Primary CTA + Mobile toggle */}
         <div className="flex items-center gap-2 shrink-0">
           {COMPANY.phone && (
             <a
-              href={`tel:${COMPANY.phone.replace(/[^\d+]/g, '')}`}
-              className="hidden 2xl:inline-flex min-h-[40px] items-center rounded-md border border-[#274268] bg-[#08172b]/80 px-2.5 text-xs font-mono text-[#d6e4f7] hover:border-[#60a5fa] hover:text-white whitespace-nowrap shrink-0"
+              href={COMPANY.phoneHref}
+              className="hidden min-[1640px]:inline-flex min-h-[40px] items-center rounded-md border border-[#274268] bg-[#08172b]/80 px-2.5 text-xs font-mono text-[#d6e4f7] hover:border-[#60a5fa] hover:text-white whitespace-nowrap shrink-0"
             >
               {COMPANY.phone}
             </a>
@@ -409,29 +409,11 @@ export function SiteHeader() {
             )}
           </div>
 
-          <button
-            type="button"
-            aria-pressed={specView}
-            title="Toggle Architectural Spec View (Shift + B)"
-            onClick={() => {
-              toggleSpecView();
-              playToggle(0);
-              triggerHaptic('select');
-            }}
-            className={`hidden xl:inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-2.5 text-xs font-mono uppercase tracking-[0.04em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              specView
-                ? 'border-[#38bdf8] bg-[#0ea5e9]/20 text-[#bae6fd]'
-                : 'border-[#274268] bg-[#08172b]/80 text-[#b7cde8] hover:border-[#60a5fa] hover:text-white'
-            }`}
-          >
-            <Grid3X3 size={14} aria-hidden="true" />
-            <span>Spec View</span>
-          </button>
-
           <Link to="/proposal" className="hidden lg:inline-flex btn-on-dark whitespace-nowrap shrink-0 text-sm px-4 py-2">
             Request a Proposal
           </Link>
 
+          <a href={COMPANY.phoneHref} className="header-call lg:hidden" aria-label={`Call FYTER Digital at ${COMPANY.phone}`}>Call</a>
           <button
             ref={mobileBtnRef}
             type="button"
@@ -452,13 +434,14 @@ export function SiteHeader() {
         <nav
           id={mobileMenuId}
           aria-label="Mobile navigation"
-          className="lg:hidden border-t border-[var(--ink-border)] bg-[var(--ink)] max-h-[82vh] overflow-y-auto"
+          className="lg:hidden border-t border-[var(--ink-border)] bg-[var(--ink)] max-h-[calc(100dvh-4.6rem)] overscroll-contain overflow-y-auto"
         >
           <div className="container-fyter py-6 space-y-6">
             <div className="space-y-3">
               <Link to="/proposal" className="btn-on-dark w-full text-center">
                 Request a Proposal
               </Link>
+              <a className="btn-ghost-dark w-full" href={COMPANY.phoneHref}>Call {COMPANY.phone}</a>
               <div className="grid grid-cols-2 gap-2" role="group" aria-label="Appearance mode">
                 {THEME_MODES.map((m) => {
                   const active = themeMode === m.id;
@@ -472,8 +455,9 @@ export function SiteHeader() {
                         playToggle(0);
                         triggerHaptic('select');
                         setMobileOpen(false);
+                        mobileBtnRef.current?.focus();
                       }}
-                      className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-semibold cursor-pointer ${
+                      className={`flex min-h-[44px] items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-semibold cursor-pointer ${
                         active
                           ? 'border-[#60a5fa] bg-[#102b54] text-white'
                           : 'border-[var(--ink-border)] bg-[var(--obsidian)]/60 text-[#d4e3f6]'

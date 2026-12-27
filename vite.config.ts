@@ -2,10 +2,24 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
   return {
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            // These two small helpers are used by every route and the on-demand dialogs.
+            // Share the existing preloaded runtime request instead of two more startup fetches.
+            groups: [{
+              name: 'shared-runtime',
+              test: /node_modules[\\/](react-dom|react|scheduler)[\\/]|src[\\/](config[\\/]company|lib[\\/]preferences)\.ts$/,
+            }],
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       tailwindcss(),
@@ -19,11 +33,11 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
         },
       },
@@ -36,7 +50,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {

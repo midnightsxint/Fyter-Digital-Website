@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule FYTER private monitor
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=5min
+AccuracySec=10s
+Unit=fyter-jobs@monitor.service
+
+[Install]
+WantedBy=timers.target

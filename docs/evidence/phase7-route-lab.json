@@ -1,0 +1,198 @@
+[
+  {
+    "route": "/",
+    "width": 390,
+    "lcp": 636,
+    "layoutShiftSum": 0,
+    "bytes": 328140
+  },
+  {
+    "route": "/commercial",
+    "width": 390,
+    "lcp": 604,
+    "layoutShiftSum": 0,
+    "bytes": 333597
+  },
+  {
+    "route": "/government",
+    "width": 390,
+    "lcp": 612,
+    "layoutShiftSum": 0,
+    "bytes": 549613
+  },
+  {
+    "route": "/enterprise",
+    "width": 390,
+    "lcp": 536,
+    "layoutShiftSum": 0,
+    "bytes": 289487
+  },
+  {
+    "route": "/work",
+    "width": 390,
+    "lcp": 668,
+    "layoutShiftSum": 0,
+    "bytes": 360397
+  },
+  {
+    "route": "/government/procurement",
+    "width": 390,
+    "lcp": 896,
+    "layoutShiftSum": 0,
+    "bytes": 372815
+  },
+  {
+    "route": "/work/municipal-services",
+    "width": 390,
+    "lcp": 440,
+    "layoutShiftSum": 0,
+    "bytes": 264401
+  },
+  {
+    "route": "/work/one-house",
+    "width": 390,
+    "lcp": 664,
+    "layoutShiftSum": 0,
+    "bytes": 260717
+  },
+  {
+    "route": "/work/fyter-digital",
+    "width": 390,
+    "lcp": 600,
+    "layoutShiftSum": 0,
+    "bytes": 300363
+  },
+  {
+    "route": "/work/service-estimate",
+    "width": 390,
+    "lcp": 508,
+    "layoutShiftSum": 0,
+    "bytes": 257497
+  },
+  {
+    "route": "/pricing",
+    "width": 390,
+    "lcp": 668,
+    "layoutShiftSum": 0,
+    "bytes": 333597
+  },
+  {
+    "route": "/proposal",
+    "width": 390,
+    "lcp": 580,
+    "layoutShiftSum": 0.010689107905982905,
+    "bytes": 250440
+  },
+  {
+    "route": "/contact",
+    "width": 390,
+    "lcp": 692,
+    "layoutShiftSum": 0.009435215455840456,
+    "bytes": 274846
+  },
+  {
+    "route": "/audit",
+    "width": 390,
+    "lcp": 648,
+    "layoutShiftSum": 0.005949567901234567,
+    "bytes": 322430
+  },
+  {
+    "route": "/",
+    "width": 1440,
+    "lcp": 1156,
+    "layoutShiftSum": 0,
+    "bytes": 401828
+  },
+  {
+    "route": "/commercial",
+    "width": 1440,
+    "lcp": 820,
+    "layoutShiftSum": 0,
+    "bytes": 333597
+  },
+  {
+    "route": "/government",
+    "width": 1440,
+    "lcp": 852,
+    "layoutShiftSum": 0,
+    "bytes": 549613
+  },
+  {
+    "route": "/enterprise",
+    "width": 1440,
+    "lcp": 1024,
+    "layoutShiftSum": 0,
+    "bytes": 289487
+  },
+  {
+    "route": "/work",
+    "width": 1440,
+    "lcp": 1368,
+    "layoutShiftSum": 0,
+    "bytes": 449651
+  },
+  {
+    "route": "/government/procurement",
+    "width": 1440,
+    "lcp": 888,
+    "layoutShiftSum": 0.0021709828317901234,
+    "bytes": 406885
+  },
+  {
+    "route": "/work/municipal-services",
+    "width": 1440,
+    "lcp": 580,
+    "layoutShiftSum": 0,
+    "bytes": 264401
+  },
+  {
+    "route": "/work/one-house",
+    "width": 1440,
+    "lcp": 604,
+    "layoutShiftSum": 0,
+    "bytes": 260717
+  },
+  {
+    "route": "/work/fyter-digital",
+    "width": 1440,
+    "lcp": 872,
+    "layoutShiftSum": 0,
+    "bytes": 300363
+  },
+  {
+    "route": "/work/service-estimate",
+    "width": 1440,
+    "lcp": 584,
+    "layoutShiftSum": 0,
+    "bytes": 257497
+  },
+  {
+    "route": "/pricing",
+    "width": 1440,
+    "lcp": 684,
+    "layoutShiftSum": 0,
+    "bytes": 333597
+  },
+  {
+    "route": "/proposal",
+    "width": 1440,
+    "lcp": 620,
+    "layoutShiftSum": 0,
+    "bytes": 250440
+  },
+  {
+    "route": "/contact",
+    "width": 1440,
+    "lcp": 676,
+    "layoutShiftSum": 0,
+    "bytes": 274846
+  },
+  {
+    "route": "/audit",
+    "width": 1440,
+    "lcp": 560,
+    "layoutShiftSum": 0,
+    "bytes": 322430
+  }
+]

@@ -1,3 +1,4 @@
+import { useDialog } from '../lib/useDialog';
 import React, { useEffect, useId, useState } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
 import { COMPANY } from '../config/company';
@@ -51,8 +52,10 @@ function readStoredPrefs(): CookiePrefs {
 export function CookiePreferences() {
   const [open, setOpen] = useState(false);
   const [prefs, setPrefs] = useState<CookiePrefs>(DEFAULT_PREFS);
+  const [blocked,setBlocked] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
   const headingId = useId();
+  const dialogRef = useDialog(open);
 
   useEffect(() => {
     const handleOpen = () => {
@@ -80,8 +83,15 @@ export function CookiePreferences() {
     setPrefs(stamped);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped));
+      if (!stamped.preferences) {
+        localStorage.removeItem('fyter-theme-mode');
+        localStorage.removeItem('fyter_seo_checklist_v1');
+      } else {
+        localStorage.setItem('fyter-theme-mode', document.documentElement.dataset.theme || 'obsidian');
+      }
     } catch {
-      // Storage blocked — keep in-memory state cleanly.
+      setBlocked(true);
+      return;
     }
     setSavedNotice(true);
     window.setTimeout(() => setOpen(false), 650);
@@ -96,10 +106,11 @@ export function CookiePreferences() {
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className="w-full max-w-lg rounded-xl border border-[var(--hairline)] bg-[var(--paper)] text-[var(--text)] shadow-2xl overflow-hidden"
+        className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-xl border border-[var(--hairline)] bg-[var(--paper)] text-[var(--text)] shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--hairline)] px-6 py-4">
           <div className="flex items-center gap-2.5">
@@ -132,7 +143,7 @@ export function CookiePreferences() {
               <div>
                 <p className="font-semibold text-[var(--text)]">Essential functionality</p>
                 <p className="text-xs text-[var(--secondary)] mt-0.5">
-                  Session intro playback flag and cookie choice storage. Always enabled.
+                  Storage of your privacy choices. Always enabled.
                 </p>
               </div>
               <span className="shrink-0 rounded bg-[var(--wash)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.04em] text-[var(--text)]">
@@ -144,7 +155,7 @@ export function CookiePreferences() {
               <div>
                 <span className="block font-semibold text-[var(--text)]">Interface preferences</span>
                 <span className="block text-xs text-[var(--secondary)] mt-0.5">
-                  Remembers your chosen appearance theme, Spec View, audio mute and motion settings.
+                  Remembers your theme and local SEO checklist on this device.
                 </span>
               </div>
               <input
@@ -183,6 +194,7 @@ export function CookiePreferences() {
             for details.
           </p>
 
+          {blocked && <p role="alert">Storage is blocked. Preferences could not be saved.</p>}
           {savedNotice && (
             <p role="status" className="text-xs font-semibold text-[var(--primary)]">
               Preferences saved.

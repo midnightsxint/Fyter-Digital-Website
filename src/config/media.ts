@@ -46,12 +46,12 @@ export const SITE_MEDIA = {
     fallbackBg: '#040d1a',
   },
   greenvilleBridge: {
-    src: '/assets/aistudio/IMG_0546_dfe563b6.jpeg',
+    src: '/assets/aistudio/IMG_0546_dfe563b6.webp',
     alt: 'Liberty Bridge suspension walkway glowing at sunset over the Reedy River at Falls Park in Greenville, South Carolina',
     fallbackBg: '#0f1024',
   },
   blueRidgeMountains: {
-    src: '/assets/aistudio/IMG_0547_b3b22804.jpeg',
+    src: '/assets/aistudio/IMG_0547_b3b22804.webp',
     alt: 'Blue Ridge Mountains panorama showing layered misty blue ridges under golden sunbeams and autumn treetops near Greenville, South Carolina',
     fallbackBg: '#0c1c28',
   },

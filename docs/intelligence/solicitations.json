@@ -1,0 +1,191 @@
+{
+  "asOf": "2026-12-24",
+  "source": "SRC-IV",
+  "owner": null,
+  "officialPackageVerified": false,
+  "opportunities": [
+    {
+      "id": "OPP-DEL-NORTE",
+      "url": "https://www.delnortecolorado.com/wp-content/uploads/2026/11/Website-Request-for-Proposals-ACC.pdf",
+      "publishedDateDue": "2026-12-28",
+      "due": null,
+      "zone": null,
+      "requirements": [
+        {
+          "id": "DN-01",
+          "criterion": "Submission and addenda",
+          "status": "Open",
+          "next": "Date supplied only. Retrieve accessible PDF, portal and bulletins. Record exact time, time zone, delivery method, amendments, signature and receipt rules."
+        },
+        {
+          "id": "DN-02",
+          "criterion": "Municipal design and development",
+          "status": "Partial",
+          "next": "Resident and staff captures, responsive checks. Obtain approved visual direction and formal device matrix."
+        },
+        {
+          "id": "DN-03",
+          "criterion": "Staff-friendly CMS",
+          "status": "Partial",
+          "next": "Seven collections in the pilot. Require staff task acceptance, maintenance owner and selected supported production platform."
+        },
+        {
+          "id": "DN-04",
+          "criterion": "Content migration",
+          "status": "Partial",
+          "next": "12 synthetic records and redirects reconciled. Obtain source export, inventory, archive and document counts."
+        },
+        {
+          "id": "DN-05",
+          "criterion": "Search",
+          "status": "Partial",
+          "next": "Published text and document search. Verify relevance, synonyms, formats, indexing freshness and scale."
+        },
+        {
+          "id": "DN-06",
+          "criterion": "Accessibility",
+          "status": "Partial",
+          "next": "Automated exercises and manual worksheet. Confirm required standard, PDF inventory, exceptions and qualified retest."
+        },
+        {
+          "id": "DN-07",
+          "criterion": "Hosting",
+          "status": "Open",
+          "next": "Name host, jurisdiction, capacity, domain responsibilities, patch cadence and operating costs."
+        },
+        {
+          "id": "DN-08",
+          "criterion": "Authentication and administrative permissions",
+          "status": "Partial",
+          "next": "Salted passwords and department permissions tested locally. Price named accounts, MFA and access reviews."
+        },
+        {
+          "id": "DN-09",
+          "criterion": "Security monitoring",
+          "status": "Open",
+          "next": "Local event history only. Obtain alert destination, escalation coverage, incident and retention approval."
+        },
+        {
+          "id": "DN-10",
+          "criterion": "Backup and disaster recovery",
+          "status": "Partial",
+          "next": "Timed small restore. Require off-site recovery objectives, encryption, monitoring, restore and failover exercise."
+        },
+        {
+          "id": "DN-11",
+          "criterion": "Staff training",
+          "status": "Partial",
+          "next": "Training recording and repeatable worksheet. Confirm staff count, delivery format and learning signoff."
+        },
+        {
+          "id": "DN-12",
+          "criterion": "Administration and technical support",
+          "status": "Open",
+          "next": "Obtain support hours, response expectations, update volume, relief coverage and escalation cost."
+        },
+        {
+          "id": "DN-13",
+          "criterion": "Government domain and content ownership",
+          "status": "Open",
+          "next": "Document registrar control, asset licenses, intellectual property exceptions, custody and offboarding in agency-approved terms."
+        },
+        {
+          "id": "DN-14",
+          "criterion": "Materials and data transfer",
+          "status": "Partial",
+          "next": "Open JSON transfer and fresh reimport verified. Confirm media, source, templates, credentials, rights, deletion and exit assistance."
+        },
+        {
+          "id": "DN-15",
+          "criterion": "At least three similar-work references, preferably government",
+          "status": "Missing",
+          "next": "Zero permission-cleared references verified here. Obtain three eligible examples, contact permissions and comparable scope. A pilot cannot count."
+        },
+        {
+          "id": "DN-16",
+          "criterion": "Personnel and qualifications",
+          "status": "Missing",
+          "next": "Obtain named staff, relevant experience, role availability, coverage and authorized biographies. Founder identity alone is insufficient."
+        },
+        {
+          "id": "DN-17",
+          "criterion": "Itemized implementation and annual pricing",
+          "status": "Open",
+          "next": "Reconcile mandatory inclusions with cost model, migration volume, audited staffing and contract risk before any approval."
+        }
+      ]
+    },
+    {
+      "id": "OPP-OXFORD",
+      "url": "https://www.oxfordmsbids.com/projects/21382/details/2026-031-municipal-website-design-hosting-maintenance-services-rfp",
+      "publishedDateDue": "2027-01-06",
+      "due": "2027-01-06T13:00:00-06:00",
+      "zone": "America/Chicago",
+      "requirements": [
+        {
+          "id": "OX-00",
+          "criterion": "Completeness",
+          "weight": "Pass/fail",
+          "status": "Blocked",
+          "next": "Obtain authenticated package, amendments, attachments and submission checklist before scoring."
+        },
+        {
+          "id": "OX-01",
+          "criterion": "Design and mobile experience",
+          "weight": 15,
+          "status": "Partial",
+          "next": "Inspect responsive pilot and resident tasks. Verify design scope, device criteria and approvals."
+        },
+        {
+          "id": "OX-02",
+          "criterion": "Forms, workflows and integrations",
+          "weight": 15,
+          "status": "Partial",
+          "next": "Fixed sample routing only. Establish form builder, data classes, approval routing, GIS sources, API access, testing and fallback terms."
+        },
+        {
+          "id": "OX-03",
+          "criterion": "Backend usability and data ownership",
+          "weight": 10,
+          "status": "Partial",
+          "next": "Moderated publishing and clean transfer tested. Verify platform selection, export format, license and exit rights."
+        },
+        {
+          "id": "OX-04",
+          "criterion": "Accessibility support and legal compliance",
+          "weight": 15,
+          "status": "Partial",
+          "next": "Require qualified manual review, applicable legal interpretation, monitoring, support and contractual evidence."
+        },
+        {
+          "id": "OX-05",
+          "criterion": "Search and AI capabilities",
+          "weight": 10,
+          "status": "Gap",
+          "next": "Basic public text search only. Obtain requirements for indexing, languages, AI restrictions, privacy and validation. No AI service."
+        },
+        {
+          "id": "OX-06",
+          "criterion": "Included redesign and software update model",
+          "weight": 10,
+          "status": "Gap",
+          "next": "Clarify timing, included cycles, change limits, update windows, licenses and remediation obligations."
+        },
+        {
+          "id": "OX-07",
+          "criterion": "Total cost and value",
+          "weight": 20,
+          "status": "Open",
+          "next": "Obtain official price form, term, optional years, service levels, third-party costs and evaluation formula."
+        },
+        {
+          "id": "OX-08",
+          "criterion": "Local, minority, women-owned or disadvantaged business",
+          "weight": 5,
+          "status": "Unclaimed",
+          "next": "No preference points claimed. Obtain governing definitions and valid evidence if applicable."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "2026-12-01",
+  "requestId": "fyter_sample-00000001",
+  "receivedAtUtc": "2026-12-24T00:00:00.000Z",
+  "division": "government",
+  "intent": "proposal",
+  "routingTarget": "civic",
+  "sourceRoute": "/proposal",
+  "campaignCode": null,
+  "fields": {
+    "organization": "Fictional Town",
+    "name": "Sample Editor",
+    "email": "sample@example.org",
+    "service": "municipal-websites",
+    "scope": "Sample migration workshop",
+    "rfpReference": "SYNTHETIC-01",
+    "deadline": "2027-02-10",
+    "deadlineTimezone": "America/New_York"
+  },
+  "crmMappingHint": {
+    "tags": [
+      "fyter-website",
+      "government",
+      "proposal"
+    ],
+    "pipeline": "government",
+    "marketingOptIn": false,
+    "contactName": "Sample Editor",
+    "email": "sample@example.org",
+    "organization": "Fictional Town",
+    "source": "fyter-website:proposal",
+    "ownerRole": "public-sector-lead",
+    "nextAction": "Review scope and respond",
+    "solicitationDeadline": "2027-02-10 (America/New_York)",
+    "followUpDueDate": null
+  }
+}

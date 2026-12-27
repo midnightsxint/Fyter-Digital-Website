@@ -1,0 +1,114 @@
+[
+  {
+    "route": "/",
+    "width": 390,
+    "lcp": 528,
+    "layoutShiftSum": 0,
+    "bytes": 454466
+  },
+  {
+    "route": "/commercial",
+    "width": 390,
+    "lcp": 392,
+    "layoutShiftSum": 0,
+    "bytes": 330385
+  },
+  {
+    "route": "/government",
+    "width": 390,
+    "lcp": 512,
+    "layoutShiftSum": 0,
+    "bytes": 329955
+  },
+  {
+    "route": "/enterprise",
+    "width": 390,
+    "lcp": 308,
+    "layoutShiftSum": 0,
+    "bytes": 286275
+  },
+  {
+    "route": "/work",
+    "width": 390,
+    "lcp": 308,
+    "layoutShiftSum": 0,
+    "bytes": 238057
+  },
+  {
+    "route": "/proposal",
+    "width": 390,
+    "lcp": 332,
+    "layoutShiftSum": 0,
+    "bytes": 248502
+  },
+  {
+    "route": "/contact",
+    "width": 390,
+    "lcp": 512,
+    "layoutShiftSum": 0,
+    "bytes": 272908
+  },
+  {
+    "route": "/audit",
+    "width": 390,
+    "lcp": 332,
+    "layoutShiftSum": 0,
+    "bytes": 320492
+  },
+  {
+    "route": "/",
+    "width": 1440,
+    "lcp": 592,
+    "layoutShiftSum": 0,
+    "bytes": 454466
+  },
+  {
+    "route": "/commercial",
+    "width": 1440,
+    "lcp": 496,
+    "layoutShiftSum": 0,
+    "bytes": 330385
+  },
+  {
+    "route": "/government",
+    "width": 1440,
+    "lcp": 564,
+    "layoutShiftSum": 0,
+    "bytes": 329955
+  },
+  {
+    "route": "/enterprise",
+    "width": 1440,
+    "lcp": 456,
+    "layoutShiftSum": 0,
+    "bytes": 286275
+  },
+  {
+    "route": "/work",
+    "width": 1440,
+    "lcp": 572,
+    "layoutShiftSum": 0,
+    "bytes": 238057
+  },
+  {
+    "route": "/proposal",
+    "width": 1440,
+    "lcp": 492,
+    "layoutShiftSum": 0,
+    "bytes": 248502
+  },
+  {
+    "route": "/contact",
+    "width": 1440,
+    "lcp": 432,
+    "layoutShiftSum": 0,
+    "bytes": 272908
+  },
+  {
+    "route": "/audit",
+    "width": 1440,
+    "lcp": 592,
+    "layoutShiftSum": 0,
+    "bytes": 320492
+  }
+]

@@ -1,0 +1,38 @@
+[Unit]
+Description=FYTER flagship
+After=network-online.target
+RequiresMountsFor=/srv/fyter
+AssertPathIsMountPoint=/srv/fyter
+OnFailure=fyter-escalate@%n.service
+
+[Service]
+User=fyter
+Group=fyter
+WorkingDirectory=/opt/fyter/current
+Environment=NODE_ENV=production DOTENV_CONFIG_PATH=/dev/null FYTER_LEDGER_PATH=/srv/fyter/private/intake.sqlite
+EnvironmentFile=/etc/fyter/policy.env
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+LimitCORE=0
+ReadWritePaths=/srv/fyter/private
+InaccessiblePaths=/srv/fyter/exports
+EnvironmentFile=/etc/fyter/web.env
+
+InaccessiblePaths=/srv/fyter/snapshots
+ExecStart=/usr/bin/env PATH=/usr/bin FYTER_LOOPBACK=true FYTER_TRUST_PROXY=1 node dist/server.js
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

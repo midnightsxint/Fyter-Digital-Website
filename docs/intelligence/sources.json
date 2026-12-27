@@ -1,0 +1,275 @@
+[
+  {
+    "id": "SRC-CP",
+    "url": "https://www.civicplus.com/municipal-websites/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-TRAIN",
+    "url": "https://cp-civicplusacademy.civicplus.com/243/Start-Training-Here-Open-to-Central-Migr",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-GR",
+    "url": "https://granicus.com/product/websites-cms-govaccess/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-REV",
+    "url": "https://www.revize.com/government-cms/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-GOV",
+    "url": "https://www.govstack.com/products/products-cms/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-STREAM",
+    "url": "https://www.getstreamline.com/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-DOJ",
+    "url": "https://www.ada.gov/resources/small-entity-compliance-guide/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "blocked",
+    "reason": "Cloud CONNECT 403"
+  },
+  {
+    "id": "SRC-BRIEF",
+    "retrieved": "2026-12-24",
+    "status": "founder directive",
+    "url": null
+  },
+  {
+    "id": "SRC-BASE",
+    "retrieved": "2026-12-24",
+    "status": "repository inspected",
+    "url": "https://github.com/midnightsxint/Fyter-Digital-Website/tree/5b84c418e9d656b2c10716d538e46fce2a4f46b6"
+  },
+  {
+    "id": "SRC-IV",
+    "url": null,
+    "retrieved": "2026-12-24",
+    "status": "Phase IV executive directive received"
+  },
+  {
+    "id": "SRC-IV-CP",
+    "url": "https://www.civicplus.com/municipal-websites/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403",
+    "provenance": "ChatGPT retrieval reported by founder",
+    "supplied": "2026-12-24",
+    "externalRetrievalDate": null
+  },
+  {
+    "id": "SRC-IV-GR",
+    "url": "https://granicus.com/product/websites-cms-govaccess/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403",
+    "provenance": "ChatGPT retrieval reported by founder",
+    "supplied": "2026-12-24",
+    "externalRetrievalDate": null
+  },
+  {
+    "id": "SRC-IV-REV",
+    "url": "https://www.revize.com/government-cms/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403",
+    "provenance": "ChatGPT retrieval reported by founder",
+    "supplied": "2026-12-24",
+    "externalRetrievalDate": null
+  },
+  {
+    "id": "SRC-IV-GOV",
+    "url": "https://www.govstack.com/products/products-cms/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403",
+    "provenance": "ChatGPT retrieval reported by founder",
+    "supplied": "2026-12-24",
+    "externalRetrievalDate": null
+  },
+  {
+    "id": "SRC-IV-STREAM",
+    "url": "https://www.getstreamline.com/vpat",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403",
+    "provenance": "ChatGPT retrieval reported by founder",
+    "supplied": "2026-12-24",
+    "externalRetrievalDate": null
+  },
+  {
+    "id": "SRC-IV-NAP",
+    "url": "https://naperville.legistar.com/LegislationDetail.aspx?GUID=079E4B38-0751-4DDE-86DA-C25F36C74212&ID=7967003",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403",
+    "provenance": "ChatGPT retrieval reported by founder",
+    "supplied": "2026-12-24",
+    "externalRetrievalDate": null
+  },
+  {
+    "id": "SRC-IV-OCA",
+    "url": "https://ocala.legistar.com/LegislationDetail.aspx?From=RSS&FullText=1&GUID=E9085CFF-D47A-4A13-AD26-D75963EB0903&ID=7687670",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403",
+    "provenance": "ChatGPT retrieval reported by founder",
+    "supplied": "2026-12-24",
+    "externalRetrievalDate": null
+  },
+  {
+    "id": "SRC-IV-CAR",
+    "url": "https://carson.legistar.com/LegislationDetail.aspx?GUID=FAC6C4AD-411B-44E6-9A54-B24E605D8BDB&ID=6378488&Options=&Search=",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403",
+    "provenance": "ChatGPT retrieval reported by founder",
+    "supplied": "2026-12-24",
+    "externalRetrievalDate": null
+  },
+  {
+    "id": "SRC-IV-DN",
+    "url": "https://www.delnortecolorado.com/wp-content/uploads/2026/11/Website-Request-for-Proposals-ACC.pdf",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403",
+    "provenance": "supplied solicitation summary",
+    "supplied": "2026-12-24",
+    "externalRetrievalDate": null
+  },
+  {
+    "id": "SRC-IV-TOWN",
+    "url": "https://www.delnortecolorado.com/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403",
+    "provenance": "unverified addenda discovery target",
+    "supplied": "2026-12-24",
+    "externalRetrievalDate": null
+  },
+  {
+    "id": "SRC-IV-OX",
+    "url": "https://www.oxfordmsbids.com/projects/21382/details/2026-031-municipal-website-design-hosting-maintenance-services-rfp",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403",
+    "provenance": "supplied solicitation summary",
+    "supplied": "2026-12-24",
+    "externalRetrievalDate": null
+  },
+  {
+    "id": "SRC-IV-ADA",
+    "url": "https://www.ada.gov/resources/web-rule-first-steps/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403",
+    "provenance": "ChatGPT retrieval reported by founder",
+    "supplied": "2026-12-24",
+    "externalRetrievalDate": "2026-12-24"
+  },
+  {
+    "id": "SRC-IV-DOJ",
+    "url": "https://www.ada.gov/resources/small-entity-compliance-guide/",
+    "attempted": "2026-12-24",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403",
+    "provenance": "ChatGPT retrieval reported by founder",
+    "supplied": "2026-12-24",
+    "externalRetrievalDate": "2026-12-24"
+  },
+  {
+    "id": "SRC-V",
+    "retrieved": "2026-12-25",
+    "status": "supplied",
+    "provenance": "Founder directive Phase V. External facts supplied separately from local engineering evidence."
+  },
+  {
+    "id": "SRC-V-DN",
+    "url": "https://www.delnortecolorado.com/wp-content/uploads/2026/11/Website-Request-for-Proposals-ACC.pdf",
+    "attempted": "2026-12-25",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403 on retry",
+    "provenance": "Official reference supplied by founder, content unverified in this environment",
+    "supplied": "2026-12-25"
+  },
+  {
+    "id": "SRC-V-TOWN",
+    "url": "https://www.delnortecolorado.com/",
+    "attempted": "2026-12-25",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403 on retry",
+    "provenance": "Official reference supplied by founder, content unverified in this environment",
+    "supplied": "2026-12-25"
+  },
+  {
+    "id": "SRC-V-OX",
+    "url": "https://www.oxfordmsbids.com/projects/21382/details/2026-031-municipal-website-design-hosting-maintenance-services-rfp",
+    "attempted": "2026-12-25",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403 on retry",
+    "provenance": "Official reference supplied by founder, content unverified in this environment",
+    "supplied": "2026-12-25"
+  },
+  {
+    "id": "SRC-V-GUIDE",
+    "url": "https://www.ada.gov/resources/small-entity-compliance-guide/",
+    "attempted": "2026-12-25",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403 on retry",
+    "provenance": "Official reference supplied by founder, content unverified in this environment",
+    "supplied": "2026-12-25"
+  },
+  {
+    "id": "SRC-V-RULE",
+    "url": "https://www.ada.gov/notices/2024/03/08/web-rule/",
+    "attempted": "2026-12-25",
+    "retrieved": null,
+    "status": "Cloud CONNECT 403 on retry",
+    "provenance": "Official reference supplied by founder, content unverified in this environment",
+    "supplied": "2026-12-25"
+  },
+  {
+    "id": "SRC-VI",
+    "retrieved": "2026-12-25",
+    "status": "supplied",
+    "provenance": "Phase VI founder directive. Engineering results measured separately. No external research assumed."
+  },
+  {
+    "id": "SRC-VII",
+    "retrieved": "2026-12-26",
+    "status": "supplied",
+    "provenance": "Phase VII directive and independent assessment supplied by founder. Host and reviewer evidence remains separate."
+  },
+  {
+    "id": "SRC-VIII",
+    "retrieved": "2026-12-27",
+    "status": "supplied",
+    "provenance": "Founder directive and independent Phase VII assessment. Workbook header mapping inspected separately, no live rows transferred. Both official procurement URLs blocked by the network proxy on this date."
+  }
+]

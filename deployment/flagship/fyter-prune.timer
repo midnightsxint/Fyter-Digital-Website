@@ -1,0 +1,10 @@
+[Unit]
+Description=Optional authorized FYTER snapshot retention
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 UTC
+Persistent=true
+Unit=fyter-jobs@prune.service
+
+[Install]
+WantedBy=timers.target

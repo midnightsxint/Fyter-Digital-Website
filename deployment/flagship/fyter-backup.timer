@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule FYTER private backup
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=6h
+AccuracySec=10s
+Unit=fyter-jobs@backup.service
+
+[Install]
+WantedBy=timers.target

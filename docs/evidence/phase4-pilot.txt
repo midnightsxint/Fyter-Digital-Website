@@ -1,0 +1,17 @@
+✔ HTTP sign-in, origin, token, revocation, logout and absolute expiry (644.478212ms)
+✔ HTTP department and role enforcement, stale writes, independent review, release and rollback (611.99079ms)
+✔ Documents require safe text, remain private through approval and retain previous release during editing (405.47391ms)
+Reconciled export [ 12, 13, 13, 1 ] redirects 12 related links 12
+Backup ms 193 restore and verify ms 209 bytes 45056 items/revisions/events/requests [ 12, 13, 17, 1 ]
+✔ Allowlisted service requests and department inbox isolation, redirects and content headers (380.126849ms)
+✔ Migration, portable export and clean import, failed import rolls back all tables (551.802333ms)
+✔ Offline operator backup, checksum refusal, isolated restore and role reconciliation (873.003301ms)
+✔ Each collection can be authored, released and recovered without materializing an orphaned draft (330.642725ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3923.249447

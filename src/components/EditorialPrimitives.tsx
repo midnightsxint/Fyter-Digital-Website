@@ -41,7 +41,7 @@ export function Breadcrumbs({
     <nav aria-label="Breadcrumb" className="mb-6 no-print">
       <ol
         className={`flex flex-wrap items-center gap-2 text-sm ${
-          isDark ? 'text-[#bdd0e8]' : 'text-[var(--secondary)]'
+          isDark ? 'hero-crumbs' : 'text-[var(--secondary)]'
         }`}
       >
         {items.map((item, idx) => {
@@ -60,7 +60,7 @@ export function Breadcrumbs({
               ) : (
                 <Link
                   to={item.path}
-                  className={`underline underline-offset-2 ${
+                  className={`inline-flex items-center min-h-[32px] underline underline-offset-2 ${
                     isDark ? 'hover:text-[#9ec5ff]' : 'hover:text-[var(--primary)]'
                   }`}
                 >
@@ -199,7 +199,7 @@ export function DarkPageHero({
                   {description}
                 </p>
               )}
-              {actions && <div className="flex flex-wrap gap-3 pt-2">{actions}</div>}
+              {actions && <div className="hero-actions flex flex-wrap items-center gap-3 pt-2">{actions}</div>}
               {footnote && <div className="pt-2">{footnote}</div>}
               {children}
             </div>
@@ -214,7 +214,7 @@ export function DarkPageHero({
                 {description}
               </p>
             )}
-            {actions && <div className="flex flex-wrap gap-3 pt-2">{actions}</div>}
+            {actions && <div className="hero-actions flex flex-wrap items-center gap-3 pt-2">{actions}</div>}
             {footnote && <div className="pt-2">{footnote}</div>}
             {children}
           </div>

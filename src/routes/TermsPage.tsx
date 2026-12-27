@@ -1,3 +1,4 @@
+import { DirectContact } from '../components/DirectContact';
 import React from 'react';
 import { DarkPageHero, SectionRule } from '../components/EditorialPrimitives';
 import { COMPANY } from '../config/company';
@@ -83,9 +84,7 @@ export function TermsPage() {
             <h2 className="text-xl font-bold">7. Questions</h2>
             <p className="text-[var(--secondary)] leading-relaxed">
               Questions regarding these terms may be sent directly to{' '}
-              <a href={`mailto:${COMPANY.email}`} className="inline-link font-medium">
-                {COMPANY.email}
-              </a>
+              <DirectContact className="inline-link font-medium" />
               .
             </p>
             <p className="text-xs font-mono uppercase tracking-[0.05em] text-[var(--secondary)] pt-2">

@@ -8,6 +8,8 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { useDialog } from '../lib/useDialog';
+import { SITE_MEDIA } from '../config/media';
 import { COMPANY } from '../config/company';
 import { getApplianceLabel, getVisitWindowLabel } from '../content/serviceDemo';
 import { Link, useRouter } from '../lib/router';
@@ -239,7 +241,7 @@ export function LiveNodePulse() {
       aria-label="Simulated infrastructure node status"
     >
       <span className="inline-block h-2 w-2 rounded-full bg-[#38bdf8] optical-pulse" aria-hidden="true" />
-      <span>Greenville Node · Active · 99.99%</span>
+      <span>Greenville node</span>
       <span className="text-[#60a5fa] tabular-nums">{latencyMs}ms</span>
       <span className="text-[#7fa0c8] normal-case tracking-normal">(simulated)</span>
     </div>
@@ -490,6 +492,7 @@ export function SiteTeardownSimulator() {
 export function ArchitecturalDossierModal() {
   const { dossierOpen, setDossierOpen, playPaperFeed, triggerHaptic } = useSensory();
   const { serviceDraft, municipalSearchDraft } = useRouter();
+  const dialogRef = useDialog(dossierOpen);
 
   useEffect(() => {
     if (dossierOpen) {
@@ -511,6 +514,7 @@ export function ArchitecturalDossierModal() {
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="FYTER Architectural Spec Sheet"
@@ -553,8 +557,8 @@ export function ArchitecturalDossierModal() {
             <p className="text-xs text-[#485b74]">Nationwide availability by scope</p>
           </div>
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#59544B]">Direct Email</p>
-            <p className="font-semibold">{COMPANY.email}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#59544B]">Direct phone</p>
+            <p className="font-semibold">{COMPANY.phone}</p>
             <p className="text-xs text-[#485b74]">Sample dossier — no pricing committed</p>
           </div>
         </div>
@@ -622,5 +626,20 @@ export function ArchitecturalDossierModal() {
         </div>
       </div>
     </div>
+  );
+}
+
+export function StudioExamples(){
+  return (
+            <div className="space-y-7 pb-10">
+              <LiveNodePulse />
+              <FailoverStressTest />
+              <SiteTeardownSimulator />
+              <GlassLoupeFrame
+                src={SITE_MEDIA.enterpriseNetwork.src}
+                alt={SITE_MEDIA.enterpriseNetwork.alt}
+                aspectClass="aspect-[16/5]"
+              />
+            </div>
   );
 }

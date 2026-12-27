@@ -1,0 +1,4 @@
+# Design system
+Keep the blue F artwork at a 3 to 1 aspect ratio. Use the original in design/originals for future exports. The website uses a 720px WebP. Headings use the system sans stack and balanced lines. Small numbered figure labels use monospace. The headline and essential controls remain visible without completing an intro. Decorative motion and optional soundtrack are independent.
+
+Use src/index.css tokens and EditorialPrimitives. Deep navy #071426 and obsidian #030a14 frame the light task surfaces. Use FYTER blue #155eef for primary actions and #60a5fa for highlighted text on navy. Civic Paper replaces decorative surfaces with warm paper and dark ink. Retest explicit color overrides in both. Check visible two-tone focus, reduced motion, legible 320px layouts, error contrast and print styles. Prefer a single proposal action and an adjacent proof path. Avoid guarantees, simulated customer data presented as real or invented project evidence.

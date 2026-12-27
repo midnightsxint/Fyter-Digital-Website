@@ -1,3 +1,4 @@
+import { rememberInterface } from '../lib/preferences';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   HAPTIC_PATTERNS,
@@ -102,7 +103,10 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
   const [dossierOpen, setDossierOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [skyProfile, setSkyProfile] = useState<SkyProfile>(DEFAULT_SKY);
+  // The sky label is only rendered inside the closed studio. Avoid a second tree-wide update on mount.
+  const [skyProfile] = useState<SkyProfile>(() =>
+    typeof window === 'undefined' ? DEFAULT_SKY : getSkyProfile(getGreenvilleHour()),
+  );
 
   const audioRef = useRef<AudioGraph | null>(null);
   const audioEnabledRef = useRef(false);
@@ -115,10 +119,9 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
   // Detect prefers-reduced-motion, restore saved appearance mode & sync Greenville sky temperature
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    setSkyProfile(getSkyProfile(getGreenvilleHour()));
 
     try {
-      const savedTheme = window.localStorage.getItem('fyter-theme-mode');
+      const savedTheme = rememberInterface() && window.localStorage.getItem('fyter-theme-mode');
       if (savedTheme && isThemeMode(savedTheme)) {
         setThemeMode(savedTheme);
       }
@@ -149,7 +152,7 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      window.localStorage.setItem('fyter-theme-mode', themeMode);
+      if (rememberInterface()) window.localStorage.setItem('fyter-theme-mode', themeMode);
     } catch {
       // Ignore storage access errors
     }

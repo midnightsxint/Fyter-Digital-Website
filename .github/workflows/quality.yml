@@ -1,0 +1,70 @@
+name: FYTER quality
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FYTER_INTAKE_ENABLED: "false"
+      FYTER_ALLOW_INDEXING: "false"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - run: npm exec --yes --package=bun@1.5.0 -- bun install --frozen-lockfile
+      - run: npm run lint && npm test && npm run build
+      - name: Verify review and single-host packages
+        run: |
+          git rev-parse HEAD
+          node scripts/package-preview.mjs "$RUNNER_TEMP/FYTER-review"
+          node "$RUNNER_TEMP/FYTER-review/preview.mjs" --verify
+          node scripts/package-preview.mjs "$RUNNER_TEMP/FYTER-host" --host
+          (cd "$RUNNER_TEMP/FYTER-host" && sha256sum --check --quiet SHA256SUMS)
+          node scripts/check-host.mjs "$RUNNER_TEMP/FYTER-host"
+      - run: node_modules/.bin/tsx scripts/sample-inbox.ts
+      - run: node --test scripts/procurement.test.mjs scripts/commercial.test.mjs
+      - run: node --test pilot/pilot.test.mjs
+      - run: node pilot/exercise.mjs
+      - run: bash deployment/recovery.sh
+      - run: python3 -I deployment/flagship/check.py
+      - run: sudo systemd-analyze verify deployment/flagship/*.service deployment/flagship/*.timer
+      - run: sudo visudo -cf deployment/flagship/sudoers
+      - run: node scripts/handoff.mjs
+      - name: Verify sanitized integration package for this checkout
+        run: |
+          node scripts/intelligence.mjs "$RUNNER_TEMP/FYTER-partner"
+          (cd "$RUNNER_TEMP/FYTER-partner" && sha256sum --check --quiet SHA256SUMS)
+      - run: npm exec --yes --package=bun@1.5.0 -- bun audit --production
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Exercise production build and synthetic inquiries
+        run: |
+          export CHROME_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
+          NODE_ENV=production PORT=3001 node dist/server.js &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:3001/api/inquiries/status
+          npm run check:http
+          npm run check:indexing
+          npm run check:browsers
+          node scripts/check-restart.mjs
+          node_modules/.bin/tsx scripts/check-lifecycle.ts
+          npm run check:forms
+          npm run check:ui
+          node scripts/check-flagship.cjs
+          node scripts/check-buyers.cjs
+          node scripts/check-municipal.cjs
+          node scripts/check-pilot.mjs chromium firefox webkit
+          node scripts/check-access.mjs
+          node scripts/evaluator.mjs
+          npm run check:site -- ci
+          npm run bench -- ci

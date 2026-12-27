@@ -1,3 +1,4 @@
+import { DirectContact } from '../components/DirectContact';
 import React from 'react';
 import { DarkPageHero, DarkSectionRule, FigureCaption, SectionRule } from '../components/EditorialPrimitives';
 import { COMPANY } from '../config/company';
@@ -19,30 +20,35 @@ export function AboutPage() {
         breadcrumbs={meta?.breadcrumb ?? []}
         figure="About"
         label={COMPANY.locationFull}
-        title="Built in Greenville. Available for projects nationwide."
+        title="Based in Greenville. Working nationwide."
         description={`${COMPANY.founder} founded ${COMPANY.legalName} to connect the website people see with the work a team has to do next. That could mean getting an estimate request to a contractor or helping a clerk publish meeting documents.`}
         media={heroMedia}
         aside={
           <div className="surface-dark rounded-xl p-6 space-y-4">
-            <img
-              src={COMPANY.logo.src}
-              alt={COMPANY.logo.alt}
-              width={174}
-              height={58}
-              className="block h-12 w-auto object-contain rounded-[4px]"
-              style={{
-                aspectRatio: '3 / 1',
-                mixBlendMode: 'lighten',
-                maskImage: 'radial-gradient(ellipse 92% 84% at 50% 50%, #000 62%, transparent 100%)',
-                WebkitMaskImage: 'radial-gradient(ellipse 92% 84% at 50% 50%, #000 62%, transparent 100%)',
-              }}
-            />
-            <p className="text-xs font-mono uppercase tracking-[0.06em] text-[#9ec5ff]">
-              {COMPANY.legalName} · Founded by {COMPANY.founder}
+            {COMPANY.founderPortrait ? (
+              <img
+                {...COMPANY.founderPortrait}
+                loading="lazy"
+                width={256}
+                height={256}
+                className="h-28 w-28 sm:h-32 sm:w-32 rounded-xl object-cover"
+              />
+            ) : (
+              <div aria-hidden="true" className="founder-mark">
+                MB
+              </div>
+            )}
+            <div>
+              <p className="figure-label-dark mb-2">Founder · {COMPANY.legalName}</p>
+              <h2 className="text-white text-3xl font-bold">{COMPANY.founder}</h2>
+            </div>
+            <p className="text-[#cad9ec] leading-relaxed">
+              Bring a service your customers struggle to find or a process your staff needs to improve. We’ll
+              start there.
             </p>
-            <p className="text-sm text-[#cad9ec] leading-relaxed">
-              Complete website systems, accessible publishing and documented handoffs from Upstate South Carolina.
-            </p>
+            <Link className="btn-on-dark" to="/contact?intent=consultation">
+              Discuss your project
+            </Link>
           </div>
         }
       />
@@ -51,14 +57,14 @@ export function AboutPage() {
         <div className="container-fyter space-y-10">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-5 space-y-3">
-              <FigureCaption figure="Practice" label="Nationwide Digital Growth" tone="dark" />
+              <FigureCaption figure="Practice" label="Website engineering" tone="dark" />
               <h2 className="section-heading text-white">Complete website systems, built clearly.</h2>
             </div>
             <div className="lg:col-span-7 space-y-5 prose-measure">
               <p className="text-[1.0625rem] leading-[1.65] text-[#e1ebfa]">
-                We name the task, show you a working example and agree on what counts as complete. Rooted in Greenville
-                and Upstate South Carolina with nationwide availability by scope, we document who owns the accounts, how
-                to make changes and where to get support.
+                We name the task, show you a working example and agree on what counts as complete. Rooted in
+                Greenville and Upstate South Carolina with nationwide availability by scope, we document who
+                owns the accounts, how to make changes and where to get support.
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link to="/contact" className="btn-on-dark">
@@ -90,7 +96,7 @@ export function AboutPage() {
                     playToggle(-0.2);
                     triggerHaptic('select');
                   }}
-                  className="text-xs font-semibold text-[#67e8f9] hover:underline cursor-pointer whitespace-nowrap"
+                  className="text-xs font-semibold text-[#67e8f9] hover:underline cursor-pointer whitespace-nowrap min-h-[44px]"
                 >
                   {themeMode === 'greenville-twilight' ? 'Active' : 'Preview Theme'}
                 </button>
@@ -115,7 +121,7 @@ export function AboutPage() {
                     playToggle(0.2);
                     triggerHaptic('select');
                   }}
-                  className="text-xs font-semibold text-[#fde047] hover:underline cursor-pointer whitespace-nowrap"
+                  className="text-xs font-semibold text-[#fde047] hover:underline cursor-pointer whitespace-nowrap min-h-[44px]"
                 >
                   {themeMode === 'blue-ridge' ? 'Active' : 'Preview Theme'}
                 </button>
@@ -127,37 +133,6 @@ export function AboutPage() {
 
       <SectionRule className="bg-[var(--paper)] text-[var(--text)]">
         <div className="container-fyter space-y-12">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center border border-[var(--hairline)] bg-[var(--wash)] rounded-xl p-6 md:p-8">
-            <div className="lg:col-span-3 flex items-center justify-center">
-              <div
-                aria-hidden="true"
-                className="flex h-28 w-28 sm:h-32 sm:w-32 items-center justify-center rounded-xl border border-[#2b4d7c] bg-[#040d1a] text-3xl font-bold tracking-tight text-white shadow-inner"
-              >
-                MB
-              </div>
-            </div>
-            <div className="lg:col-span-9 space-y-3">
-              <FigureCaption figure="Leadership" label="Direct accountability" />
-              <h2 className="text-2xl font-bold text-[var(--text)]">
-                {COMPANY.founder} · Founder &amp; Principal Engineer
-              </h2>
-              <p className="text-[var(--secondary)] leading-relaxed max-w-[65ch]">
-                Every commercial, municipal and multi-location build is scoped, engineered and handed off with direct
-                founder accountability—no handoff to anonymous account tiers. When your organization needs a status
-                update, accessibility review or post-launch change, you speak directly with the engineer responsible for
-                the system.
-              </p>
-              <div className="flex flex-wrap items-center gap-4 pt-1 text-sm">
-                <a href={`mailto:${COMPANY.email}`} className="inline-link font-semibold">
-                  {COMPANY.email}
-                </a>
-                <Link to="/proposal" className="inline-link font-semibold">
-                  Start a project scope
-                </Link>
-              </div>
-            </div>
-          </div>
-
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div className="space-y-2 border-t-2 border-[var(--ink)] pt-5">
               <p className="figure-label">Legal entity</p>
@@ -167,13 +142,13 @@ export function AboutPage() {
             <div className="space-y-2 border-t-2 border-[var(--ink)] pt-5">
               <p className="figure-label">Service area</p>
               <p className="text-lg font-bold text-[var(--text)]">{COMPANY.locationFull}</p>
-              <p className="text-sm text-[var(--secondary)]">Upstate South Carolina and projects nationwide by scope.</p>
+              <p className="text-sm text-[var(--secondary)]">
+                Upstate South Carolina and projects nationwide by scope.
+              </p>
             </div>
             <div className="space-y-2 border-t-2 border-[var(--ink)] pt-5">
-              <p className="figure-label">Direct email</p>
-              <a href={`mailto:${COMPANY.email}`} className="inline-link text-lg font-semibold break-all">
-                {COMPANY.email}
-              </a>
+              <p className="figure-label">Direct contact</p>
+              <DirectContact className="inline-link text-lg font-semibold break-all" />
             </div>
           </div>
         </div>

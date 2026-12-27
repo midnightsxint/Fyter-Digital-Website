@@ -38,7 +38,7 @@ export function HeroInteractiveExample() {
               playToggle(-0.25);
               triggerHaptic('select');
             }}
-            className={`min-h-[36px] rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`min-h-[44px] rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
               mode === 'business'
                 ? 'bg-[var(--obsidian)] text-white'
                 : 'text-[var(--text)] hover:bg-[var(--wash)]'
@@ -54,7 +54,7 @@ export function HeroInteractiveExample() {
               playToggle(0.25);
               triggerHaptic('select');
             }}
-            className={`min-h-[36px] rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`min-h-[44px] rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
               mode === 'community'
                 ? 'bg-[var(--municipal-accent)] text-white'
                 : 'text-[var(--text)] hover:bg-[var(--wash)]'

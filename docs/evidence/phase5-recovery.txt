@@ -1,0 +1,5 @@
+OK · TLS and private preview checks
+Verified backup created.
+Restore verified.
+Integrity OK 12 published records
+PASS · trusted loopback TLS, encrypted recipient copy, wrong key refused, byte comparison, isolated restore

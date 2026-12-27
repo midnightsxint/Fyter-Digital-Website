@@ -1,0 +1,23 @@
+Selected output from GitHub Actions run 51369278223, job 158709649227 at 138be44
+https://github.com/midnightsxint/Fyter-Digital-Website/actions/runs/51369278223
+ℹ pass 41
+ℹ fail 0
+No vulnerabilities found (checked 69 packages) [89.00ms]
+27 routes, unique metadata, schema, identity, 404s, static headers, indexing and API guards passed
+Isolated production metadata passed for 27 pages and 25 sitemap entries. Mismatched runtime refused.
+chromium 161.0.8219.4 mobile navigation, pages, procurement modal, dashboard and three validation paths passed
+firefox 162.0.1 mobile navigation, pages, procurement modal, dashboard and three validation paths passed
+webkit 27.2 mobile navigation, pages, procurement modal, dashboard and three validation paths passed
+Express, SQLite restart, verified resolution, backup, monitor and replay passed. Exactly one synthetic outbound dispatch.
+PDF matches file. Modal printed on one page
+{"widths":[1440,390,320,844,1024,1280,1680],"routes":27,"titles":27,"linksAndImages":63,"errors":[],"overflow":[],"axe":{"obsidian/":[],"civic-paper/":[],"obsidian/audit":[],"civic-paper/audit":[],"obsidian/commercial":[],"civic-paper/commercial":[],"obsidian/contact":[],"civic-paper/contact":[],"obsidian/enterprise":[],"civic-paper/enterprise":[],"obsidian/government":[],"civic-paper/government":[],"obsidian/proposal":[],"civic-paper/proposal":[],"obsidian/work":[],"civic-paper/work":[],"obsidian/government/procurement":[],"civic-paper/government/procurement":[]},"modals":{"cookie-preferences":{"focus":true,"trapped":true,"returned":true},"capability-statement":{"focus":true,"trapped":true,"returned":true},"seo-checklist":{"focus":true,"trapped":true,"returned":true}}}
+  mode: 'mobile',
+  scores: { performance: 1, accessibility: 1, seo: 0.69 },
+    'largest-contentful-paint': 1654.464,
+    'cumulative-layout-shift': 0,
+    'total-blocking-time': 36,
+  mode: 'desktop',
+  scores: { performance: 1, accessibility: 1, seo: 0.69 },
+    'largest-contentful-paint': 386.3665,
+    'cumulative-layout-shift': 0,
+    'total-blocking-time': 0,

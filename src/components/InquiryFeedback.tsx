@@ -1,25 +1,21 @@
+import { DirectContact } from '../components/DirectContact';
 import React from 'react';
-import { COMPANY } from '../config/company';
 
-export type DeliveryMode = 'checking' | 'configured' | 'unavailable';
+export type DeliveryMode = 'checking' | 'configured' | 'unavailable' | 'direct';
 
-export function UnconfiguredDeliveryBanner() {
+export function DeliveryBanner({ mode }: { mode: DeliveryMode }) {
+  const notices = {
+    direct: 'Please call or email us to start. Online intake is closed. Leave sensitive details out of email.',
+    checking: 'Checking online delivery…',
+    configured: 'Online requests are available.',
+    unavailable: 'Draft only. Use sample details. Nothing will be sent.',
+  };
   return (
-    <div
-      role="status"
-      className="mb-8 rounded-lg border border-[#B54708] bg-[#FFF8EB] p-4 sm:p-5 text-[var(--text)]"
-    >
-      <p className="text-base font-semibold text-[#7A2E0E] mb-1">
-        Online delivery is unavailable. Email{' '}
-        <a href={`mailto:${COMPANY.email}`} className="underline underline-offset-2 text-[#7A2E0E]">
-          {COMPANY.email}
-        </a>{' '}
-        to start your request.
+    <div className="mb-8 rounded-lg border border-[var(--hairline)] bg-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+      <p role="status" className="font-semibold text-[var(--text)]">
+        {notices[mode]}
       </p>
-      <p className="text-sm text-[#63290E]">
-        No server intake endpoint is connected in this preview environment. You can validate your entries and review a
-        local summary below, but nothing is sent or saved online.
-      </p>
+      <DirectContact className="inline-link text-sm font-semibold" />
     </div>
   );
 }
@@ -48,13 +44,31 @@ export function ErrorSummaryBox({
       <ul className="list-disc pl-5 space-y-1 text-sm">
         {entries.map(([field, message]) => (
           <li key={field}>
-            <a href={`#field-${field}`} className="text-[#912018] underline underline-offset-2">
+            <a
+              href={`#field-${field}`}
+              className="inline-flex items-center min-h-[40px] text-[#912018] underline underline-offset-2"
+            >
               {message}
             </a>
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+export function DraftDetails({ fields }: { fields: Record<string, string | undefined> }) {
+  return (
+    <dl className="text-sm space-y-2">
+      {Object.entries(fields).map(([label, value]) =>
+        value ? (
+          <div key={label} className="flex flex-wrap gap-x-3">
+            <dt className="text-[var(--secondary)] font-medium">{label}</dt>
+            <dd className="text-[var(--text)] [overflow-wrap:anywhere] whitespace-pre-wrap">{value}</dd>
+          </div>
+        ) : null,
+      )}
+    </dl>
   );
 }
 

@@ -1,6 +1,7 @@
+import { DirectContact } from '../components/DirectContact';
 import React, { useEffect, useMemo, useState } from 'react';
 import { DarkPageHero, SectionRule } from '../components/EditorialPrimitives';
-import { ErrorSummaryBox, FieldError, UnconfiguredDeliveryBanner } from '../components/InquiryFeedback';
+import { DraftDetails, ErrorSummaryBox, FieldError, DeliveryBanner } from '../components/InquiryFeedback';
 import { COMPANY } from '../config/company';
 import { SITE_MEDIA } from '../config/media';
 import { findRoute } from '../config/routes';
@@ -66,6 +67,8 @@ export function ContactPage() {
 
     void delivery.submit(payload, {
       Intent: intent,
+      Message: payload.message,
+      Availability: [form.preferredTimes, form.timezone].filter(Boolean).join(' '),
       Name: form.name,
       Email: form.email,
       Organization: form.organization || undefined,
@@ -81,11 +84,8 @@ export function ContactPage() {
         title="Talk through a project."
         description={
           <>
-            Tell us where the current process gets difficult. You can also email{' '}
-            <a href={`mailto:${COMPANY.email}`} className="inline-link-dark font-semibold">
-              {COMPANY.email}
-            </a>
-            .
+            Tell us where the current process gets difficult. You can also contact us at{' '}
+            <DirectContact className="inline-link-dark font-semibold" />.
           </>
         }
         media={SITE_MEDIA.engineeringDesk}
@@ -94,23 +94,55 @@ export function ContactPage() {
 
       <SectionRule className="bg-[var(--wash)] text-[var(--text)]">
         <div className="container-fyter max-w-4xl">
-          {delivery.deliveryMode === 'unavailable' && <UnconfiguredDeliveryBanner />}
+          <DeliveryBanner mode={delivery.deliveryMode} />
 
-          {delivery.phase === 'confirmed' ? (
-            <div role="status" className="rounded-lg border-2 border-[var(--municipal-accent)] bg-[var(--paper)] p-6 md:p-8 space-y-4">
-              <h2 className="text-2xl font-bold text-[var(--text)]">We received your request.</h2>
-              <p className="text-sm text-[var(--secondary)]">
-                Reference ID: <span className="font-mono text-[var(--text)]">{delivery.receipt?.requestId}</span>
+          {delivery.deliveryMode === 'direct' ? null : delivery.phase === 'accepted' ? (
+            <div
+              tabIndex={-1}
+              data-inquiry-outcome
+              role="status"
+              className="rounded-lg border-2 border-[var(--municipal-accent)] bg-[var(--paper)] p-6 md:p-8 space-y-4"
+            >
+              <h2 className="text-2xl font-bold text-[var(--text)]">
+                {delivery.receipt?.capture === 'first-party'
+                  ? 'Your request is saved.'
+                  : 'Request accepted for processing.'}
+              </h2>
+              <p>
+                {delivery.receipt?.capture === 'first-party'
+                  ? 'FYTER stored your request for review. Staff notification and CRM delivery are unconfirmed. Keep your reference for follow-up.'
+                  : delivery.receipt?.crmSyncStatus === 'synced'
+                    ? 'Our intake relay reports that your request was recorded in the CRM.'
+                    : 'Delivery to our team is not yet confirmed. Keep this reference for follow-up.'}
               </p>
+              <p className="text-sm text-[var(--secondary)]">
+                Reference{' '}
+                <span className="font-mono break-all text-[var(--text)]">{delivery.receipt?.requestId}</span>
+              </p>
+              <button
+                type="button"
+                className="btn-primary mr-3"
+                onClick={() => {
+                  delivery.resetAttempt();
+                  window.location.reload();
+                }}
+              >
+                Start a new request
+              </button>
               <Link to="/" className="btn-secondary">
                 Return Home
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="rounded-lg border border-[var(--hairline)] bg-[var(--paper)] p-6 md:p-8 space-y-6">
+            <form
+              onSubmit={handleSubmit}
+              onChange={delivery.invalidateDraft}
+              noValidate
+              className="rounded-lg border border-[var(--hairline)] bg-[var(--paper)] p-6 md:p-8 space-y-6"
+            >
               <p className="text-sm text-[var(--secondary)]">
-                Required fields are marked <span className="font-semibold text-[var(--text)]">*</span>. Leave out
-                passwords, payment details and confidential records.
+                Required fields are marked <span className="font-semibold text-[var(--text)]">*</span>. Leave
+                out passwords, payment details and confidential records.
               </p>
 
               <fieldset>
@@ -155,6 +187,9 @@ export function ContactPage() {
                 </div>
               </fieldset>
 
+              {intent === 'procurement' && (
+                <p>Have a solicitation number or a deadline? <Link className="inline-link" to="/proposal?division=government&service=municipal-websites">Include RFP details in a proposal request</Link>.</p>
+              )}
               {intent === 'consultation' && (
                 <p className="text-sm text-[var(--text)] rounded-md border border-[var(--hairline)] bg-[var(--wash)] px-4 py-3">
                   Share a few times and your time zone. We’ll arrange a time by email.
@@ -163,8 +198,8 @@ export function ContactPage() {
 
               {intent === 'capability' && (
                 <p className="text-sm text-[var(--text)] rounded-md border border-[var(--hairline)] bg-[var(--wash)] px-4 py-3">
-                  Submitting this intent requests the FYTER Digital LLC capability statement. You may add an optional
-                  note below.
+                  Submitting this intent requests the FYTER Digital LLC capability statement. You may add an
+                  optional note below.
                 </p>
               )}
 
@@ -184,31 +219,41 @@ export function ContactPage() {
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="field-name" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                  <label
+                    htmlFor="field-name"
+                    className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                  >
                     Full name *
                   </label>
                   <input
                     id="field-name"
+                    aria-invalid={Boolean(delivery.errors.name)}
+                    aria-describedby={delivery.errors.name ? 'err-name' : undefined}
                     type="text"
                     autoComplete="name"
                     value={form.name}
                     onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                    aria-invalid={Boolean(delivery.errors.name)}
+
                     className="form-control"
                   />
                   <FieldError id="err-name" message={delivery.errors.name} />
                 </div>
                 <div>
-                  <label htmlFor="field-email" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                  <label
+                    htmlFor="field-email"
+                    className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                  >
                     Email address *
                   </label>
                   <input
                     id="field-email"
+                    aria-invalid={Boolean(delivery.errors.email)}
+                    aria-describedby={delivery.errors.email ? 'err-email' : undefined}
                     type="email"
                     autoComplete="email"
                     value={form.email}
                     onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-                    aria-invalid={Boolean(delivery.errors.email)}
+
                     className="form-control"
                   />
                   <FieldError id="err-email" message={delivery.errors.email} />
@@ -216,16 +261,21 @@ export function ContactPage() {
               </div>
 
               <div>
-                <label htmlFor="field-organization" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                <label
+                  htmlFor="field-organization"
+                  className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                >
                   {isPublicInquiry ? 'Municipality or organization *' : 'Organization (optional)'}
                 </label>
                 <input
                   id="field-organization"
+                  aria-invalid={Boolean(delivery.errors.organization)}
+                  aria-describedby={delivery.errors.organization ? 'err-organization' : undefined}
                   type="text"
                   autoComplete="organization"
                   value={form.organization}
                   onChange={(e) => setForm((p) => ({ ...p, organization: e.target.value }))}
-                  aria-invalid={Boolean(delivery.errors.organization)}
+
                   className="form-control"
                 />
                 <FieldError id="err-organization" message={delivery.errors.organization} />
@@ -234,65 +284,96 @@ export function ContactPage() {
               {intent === 'consultation' && (
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="field-preferredTimes" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                    <label
+                      htmlFor="field-preferredTimes"
+                      className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                    >
                       Suggested times (optional)
                     </label>
                     <input
                       id="field-preferredTimes"
+                      aria-invalid={Boolean(delivery.errors.preferredTimes)}
+                      aria-describedby={delivery.errors.preferredTimes ? 'err-preferredTimes' : undefined}
                       type="text"
                       placeholder="e.g., Tue 10–12 or Thu after 2"
                       value={form.preferredTimes}
                       onChange={(e) => setForm((p) => ({ ...p, preferredTimes: e.target.value }))}
                       className="form-control"
                     />
+                    <FieldError id="err-preferredTimes" message={delivery.errors.preferredTimes} />
                   </div>
                   <div>
-                    <label htmlFor="field-timezone" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                    <label
+                      htmlFor="field-timezone"
+                      className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                    >
                       Time zone (optional)
                     </label>
                     <input
                       id="field-timezone"
+                      aria-invalid={Boolean(delivery.errors.timezone)}
+                      aria-describedby={delivery.errors.timezone ? 'err-timezone' : undefined}
                       type="text"
                       placeholder="e.g., Eastern Time (ET)"
                       value={form.timezone}
                       onChange={(e) => setForm((p) => ({ ...p, timezone: e.target.value }))}
                       className="form-control"
                     />
+                    <FieldError id="err-timezone" message={delivery.errors.timezone} />
                   </div>
                 </div>
               )}
 
               <div>
-                <label htmlFor="field-message" className="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                <label
+                  htmlFor="field-message"
+                  className="block text-sm font-semibold text-[var(--text)] mb-1.5"
+                >
                   {intent === 'capability' ? 'Optional note' : 'Message *'}
                 </label>
                 <textarea
                   id="field-message"
+                  aria-invalid={Boolean(delivery.errors.message)}
+                  aria-describedby={delivery.errors.message ? 'err-message' : undefined}
                   rows={4}
                   value={form.message}
                   onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
-                  aria-invalid={Boolean(delivery.errors.message)}
+
                   className="form-control"
                 />
                 <FieldError id="err-message" message={delivery.errors.message} />
               </div>
 
               {delivery.phase === 'draft_reviewed' && delivery.draftSummary && (
-                <div role="status" className="rounded-md border border-[var(--control-border)] bg-[var(--wash)] p-4 text-sm space-y-2">
+                <div
+                  tabIndex={-1}
+                  data-inquiry-outcome
+                  role="status"
+                  className="rounded-md border border-[var(--control-border)] bg-[var(--wash)] p-4 text-sm space-y-2"
+                >
                   <p className="font-bold text-[var(--text)]">Local draft summary (nothing was sent)</p>
+                  <DraftDetails fields={delivery.draftSummary} />
                   <p className="text-[var(--secondary)]">
-                    To reach us directly, email{' '}
-                    <a href={`mailto:${COMPANY.email}`} className="inline-link font-semibold">
-                      {COMPANY.email}
-                    </a>
-                    .
+                    To reach us directly, contact us at{' '}
+                    <DirectContact className="inline-link font-semibold" />.
                   </p>
                 </div>
               )}
 
               {delivery.statusMessage && delivery.phase !== 'draft_reviewed' && (
-                <p role="status" aria-live="polite" className="text-sm font-semibold text-[var(--text)]">
+                <p
+                  tabIndex={-1}
+                  data-inquiry-outcome
+                  role="status"
+                  aria-live="polite"
+                  className="text-sm font-semibold text-[var(--text)]"
+                >
                   {delivery.statusMessage}
+                  {delivery.phase !== 'sending' && (
+                    <span className="block mt-2">
+                      <DirectContact />
+                    </span>
+                  )}
                 </p>
               )}
 
@@ -311,12 +392,14 @@ export function ContactPage() {
                     </button>
                   ) : (
                     <>
-                      <button type="submit" className="btn-secondary">
+                      <button
+                        type="submit"
+                        className="btn-secondary"
+                        disabled={delivery.deliveryMode === 'checking'}
+                      >
                         Review draft locally
                       </button>
-                      <a href={`mailto:${COMPANY.email}`} className="btn-primary">
-                        Email {COMPANY.email}
-                      </a>
+                      <DirectContact className="btn-primary" />
                     </>
                   )}
                 </div>

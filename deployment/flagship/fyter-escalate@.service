@@ -1,0 +1,11 @@
+[Unit]
+Description=FYTER local failure signal for %i
+
+[Service]
+Type=oneshot
+User=fyter-alert
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=true
+PrivateNetwork=true
+ExecStart=/usr/bin/systemd-cat -t fyter-duty -p alert /usr/bin/echo FYTER private duty check required for %i

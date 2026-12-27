@@ -1,0 +1,11 @@
+*
+!pilot/
+pilot/*
+!pilot/*.mjs
+!pilot/*.json
+!pilot/*.css
+!pilot/*.pdf
+!pilot/sample.txt
+!deployment/
+deployment/*
+!deployment/health.mjs

@@ -1,0 +1,92 @@
+#!/usr/bin/python3 -I
+"""Install root-owned. Run only via the specified sudo rule after individual PAM login."""
+import json
+import os
+import pwd
+import re
+import stat
+import sys
+import syslog
+from pathlib import Path
+
+ACTIONS = {
+    'reviewer': {'list': '', 'review': '--private', 'follow': '', 'close': ''},
+    'custodian': {'export': '--approved', 'dispose': '--verified'},
+    'privacy': dict.fromkeys(('access', 'correct', 'hold', 'release', 'erase'), '--verified'),
+    'supervisor': {'history': '--private', 'assign': '', 'reopen': '', 'list': '', 'notice-recover': '--verified-absent', 'notice-accepted': '--verified',
+                   'notice-abandon': '--handled'},
+}
+
+
+def check(ok):
+    if not ok:
+        raise PermissionError()
+
+
+def trusted(path):
+    meta = path.lstat()
+    check(path.resolve() == path and stat.S_ISREG(meta.st_mode) and meta.st_uid == 0)
+    check(not meta.st_mode & 0o027 and meta.st_nlink == 1)
+    return path.read_text()
+
+
+def authorize(args, roles, uid, loginuid, username):
+    check(uid >= 1000 and uid == loginuid and re.fullmatch('[a-z][a-z0-9_-]{0,31}', username))
+    check(args and args[0] != '')
+    cmd = args[0]
+    check(any(cmd in ACTIONS[role] for role in roles.get(username, [])))
+    if cmd == 'list':
+        check(len(args) == 1)
+        return
+    if cmd in ('assign','reopen','follow','close'):
+        check(len(args)==(4 if cmd=='close' else 5))
+        check(re.fullmatch('fyter_[a-zA-Z0-9_-]{10,80}',args[1]) and re.fullmatch('[0-9]{1,10}',args[2]))
+        if cmd in ('assign','reopen'):
+            check('reviewer' in roles.get(args[3],[]))
+        else:
+            check(args[3] in ('waiting','contacted','declined','invalid','duplicate'))
+        if cmd!='close':
+            check(re.fullmatch('[0-9]{13}',args[4]))
+        return
+    flag = next(a[cmd] for a in ACTIONS.values() if cmd in a)
+    case = cmd in ACTIONS['privacy'] or cmd == 'dispose'
+    check(len(args) == 3 + int(case) + int(cmd == 'dispose'))
+    check(re.fullmatch('fyter_[a-zA-Z0-9_-]{10,80}', args[1]) and args[2] == flag)
+    if case:
+        check(re.fullmatch('PR-[0-9]{5,15}', args[3]))
+    if cmd == 'dispose':
+        check(re.fullmatch('[0-9a-f-]{36}', args[4]))
+
+
+def main():
+    args = sys.argv[1:]
+    os.umask(0o077)
+    os.chdir('/opt/fyter/current')
+    check(os.getuid() == pwd.getpwnam('fyter').pw_uid != 0)
+    uid = int(os.environ['SUDO_UID'])
+    name = pwd.getpwuid(uid).pw_name
+    check(os.environ['SUDO_USER'] == name)
+    roles = json.loads(trusted(Path('/etc/fyter/operators.json')))
+    authorize(args, roles, uid, int(Path('/proc/self/loginuid').read_text()), name)
+    env = {'PATH': '/usr/bin', 'NODE_ENV': 'production', 'DOTENV_CONFIG_PATH': '/dev/null',
+           'FYTER_OPERATOR_ID': name, 'FYTER_LEDGER_PATH': '/srv/fyter/private/intake.sqlite'}
+    for line in trusted(Path('/etc/fyter/policy.env')).splitlines():
+        if not line or line.startswith('#'):
+            continue
+        key, value = line.split('=', 1)
+        check(key in ['FYTER_OPERATORS_APPROVED', 'FYTER_RETENTION_APPROVED',
+                      'FYTER_PRIVACY_REVIEW_DAYS', 'FYTER_ESCALATION_HOURS',
+                      'FYTER_TOMBSTONE_DAYS', 'FYTER_RESOLVED_DAYS'])
+        env[key] = value
+    check(env.get('FYTER_OPERATORS_APPROVED') == env.get('FYTER_RETENTION_APPROVED') == 'true')
+    if args[0] in ('export', 'dispose'):
+        env['FYTER_EXPORT_PATH'] = '/srv/fyter/exports/' + args[1] + '.json'
+    syslog.syslog(syslog.LOG_AUTHPRIV | syslog.LOG_NOTICE, 'fyter operator ' + name + ' ' + args[0])
+    os.execve('/usr/bin/node', ['node', 'reconcile.js', *args], env)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception:
+        sys.exit('Restricted operator action refused')

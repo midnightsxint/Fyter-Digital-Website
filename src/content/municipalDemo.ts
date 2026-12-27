@@ -4,7 +4,7 @@
  * and /demo/municipal. No live alerts, payments, personal data or external calls.
  */
 
-export type MunicipalRecordType = 'department' | 'agenda' | 'minutes' | 'notice' | 'event' | 'service' | 'bulletin';
+export type MunicipalRecordType = 'department' | 'agenda' | 'minutes' | 'notice' | 'event' | 'service' | 'bulletin' | 'news' | 'document';
 
 export interface MunicipalDepartment {
   id: string;
@@ -350,11 +350,11 @@ export function normalizeQuery(input: string): string {
     .trim();
 }
 
-export function searchMunicipalRecords(query: string, departmentSlug?: string | null): MunicipalRecord[] {
+export function searchMunicipalRecords(query: string, departmentSlug?: string | null, records: readonly MunicipalRecord[] = MUNICIPAL_RECORDS): MunicipalRecord[] {
   const normalized = normalizeQuery(query);
   const terms = normalized ? normalized.split(' ') : [];
 
-  return MUNICIPAL_RECORDS.filter((record) => {
+  return records.filter((record) => {
     if (departmentSlug && record.departmentSlug !== departmentSlug) {
       return false;
     }
@@ -388,6 +388,9 @@ export function getMunicipalRecordById(id: string | null | undefined): Municipal
 
 export const ALLOWED_MUNICIPAL_VIEWS = [
   'directory',
+  'publishing',
+  'calendar',
+  'news',
   'departments',
   'meetings',
   'notices',

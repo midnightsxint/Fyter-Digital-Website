@@ -1,0 +1,241 @@
+{
+  "inputs": [
+    {
+      "id": "Small sample",
+      "pages": 30,
+      "documents": 20,
+      "pdfPages": 10,
+      "departments": 4,
+      "accounts": 8,
+      "integrations": 0,
+      "migrationFactor": 1,
+      "designHours": 16,
+      "trainingHours": 6,
+      "pmHours": 12,
+      "qaHours": 12,
+      "contractorHours": 4,
+      "contractorRate": 80,
+      "laborRate": 55,
+      "monthlyHosting": 40,
+      "monthlySecurity": 20,
+      "monthlySupportHours": 1,
+      "monthlyMaintenanceHours": 1,
+      "annualLicensing": 300,
+      "oneTimeLicense": 0,
+      "optionalSetup": 500,
+      "optionalAnnual": 100,
+      "pageHours": 0.35,
+      "documentHours": 0.15,
+      "pdfHours": 0.5,
+      "departmentHours": 1.5,
+      "accountHours": 0.25,
+      "connectorHours": 16,
+      "contingency": 0.15,
+      "targetMargin": 0.35,
+      "annualCostGrowth": 0.04
+    },
+    {
+      "id": "Additional accessibility and support",
+      "pages": 30,
+      "documents": 20,
+      "pdfPages": 50,
+      "departments": 4,
+      "accounts": 8,
+      "integrations": 0,
+      "migrationFactor": 1,
+      "designHours": 16,
+      "trainingHours": 6,
+      "pmHours": 12,
+      "qaHours": 24,
+      "contractorHours": 12,
+      "contractorRate": 80,
+      "laborRate": 55,
+      "monthlyHosting": 40,
+      "monthlySecurity": 20,
+      "monthlySupportHours": 3,
+      "monthlyMaintenanceHours": 1,
+      "annualLicensing": 600,
+      "oneTimeLicense": 0,
+      "optionalSetup": 500,
+      "optionalAnnual": 100,
+      "pageHours": 0.35,
+      "documentHours": 0.15,
+      "pdfHours": 0.5,
+      "departmentHours": 1.5,
+      "accountHours": 0.25,
+      "connectorHours": 16,
+      "contingency": 0.15,
+      "targetMargin": 0.35,
+      "annualCostGrowth": 0.04
+    },
+    {
+      "id": "Complex sample",
+      "pages": 200,
+      "documents": 150,
+      "pdfPages": 100,
+      "departments": 12,
+      "accounts": 32,
+      "integrations": 3,
+      "migrationFactor": 1.5,
+      "designHours": 16,
+      "trainingHours": 15,
+      "pmHours": 30,
+      "qaHours": 40,
+      "contractorHours": 4,
+      "contractorRate": 80,
+      "laborRate": 55,
+      "monthlyHosting": 40,
+      "monthlySecurity": 20,
+      "monthlySupportHours": 6,
+      "monthlyMaintenanceHours": 1,
+      "annualLicensing": 1200,
+      "oneTimeLicense": 0,
+      "optionalSetup": 500,
+      "optionalAnnual": 100,
+      "pageHours": 0.35,
+      "documentHours": 0.15,
+      "pdfHours": 0.5,
+      "departmentHours": 1.5,
+      "accountHours": 0.25,
+      "connectorHours": 16,
+      "contingency": 0.15,
+      "targetMargin": 0.35,
+      "annualCostGrowth": 0.04
+    }
+  ],
+  "costs": [
+    {
+      "id": "Small sample",
+      "internalHours": 72.5,
+      "directSetup": 4307.5,
+      "directAnnual": 2340,
+      "setup": 7621,
+      "terms": [
+        {
+          "years": 3,
+          "annualFixed": 4478,
+          "baseTCO": 21055,
+          "optionsTCO": 1461,
+          "withOptions": 22516
+        },
+        {
+          "years": 5,
+          "annualFixed": 4844,
+          "baseTCO": 31841,
+          "optionsTCO": 1920,
+          "withOptions": 33761
+        }
+      ],
+      "monthlyHours": 2,
+      "contractorHours": 4,
+      "grossMarginPercent": 46.58,
+      "loadedCost": 13353.85,
+      "grossProfit": 11646.15,
+      "setupProfit": 6546.38,
+      "yearThreeProfit": 1589.41,
+      "monthlyHoursCeilingAtTarget": 3.22,
+      "floorAtTarget": 20545
+    },
+    {
+      "id": "Additional accessibility and support",
+      "internalHours": 104.5,
+      "directSetup": 6707.5,
+      "directAnnual": 3960,
+      "setup": 11868,
+      "terms": [
+        {
+          "years": 3,
+          "annualFixed": 7578,
+          "baseTCO": 34602,
+          "optionsTCO": 1461,
+          "withOptions": 36063
+        },
+        {
+          "years": 5,
+          "annualFixed": 8197,
+          "baseTCO": 52853,
+          "optionsTCO": 1920,
+          "withOptions": 54773
+        }
+      ],
+      "monthlyHours": 4,
+      "contractorHours": 12,
+      "grossMarginPercent": 12.28,
+      "loadedCost": 21929.39,
+      "grossProfit": 3070.61,
+      "setupProfit": 3786.38,
+      "yearThreeProfit": -425.61,
+      "monthlyHoursCeilingAtTarget": 1.6,
+      "floorAtTarget": 33738
+    },
+    {
+      "id": "Complex sample",
+      "internalHours": 363.75,
+      "directSetup": 20326.25,
+      "directAnnual": 6540,
+      "setup": 35962,
+      "terms": [
+        {
+          "years": 3,
+          "annualFixed": 12515,
+          "baseTCO": 73507,
+          "optionsTCO": 1461,
+          "withOptions": 74968
+        },
+        {
+          "years": 5,
+          "annualFixed": 13537,
+          "baseTCO": 103647,
+          "optionsTCO": 1920,
+          "withOptions": 105567
+        }
+      ],
+      "monthlyHours": 7,
+      "contractorHours": 4,
+      "grossMarginPercent": -87.41,
+      "loadedCost": 46852.74,
+      "grossProfit": -21852.74,
+      "setupProfit": -11875.19,
+      "yearThreeProfit": -3634.71,
+      "monthlyHoursCeilingAtTarget": -5.92,
+      "floorAtTarget": 72082
+    }
+  ],
+  "decisions": [
+    {
+      "id": "OPP-DEL-NORTE",
+      "decision": "REMEDIATE OR NO BID",
+      "blockers": [
+        "Verify solicitation, time and zone",
+        "Reconcile addenda and official scoring",
+        "Capacity and financial approvals required",
+        "DN-01",
+        "DN-02",
+        "DN-03",
+        "DN-04",
+        "DN-05",
+        "DN-06",
+        "DN-07",
+        "DN-08",
+        "DN-09",
+        "DN-10",
+        "DN-11",
+        "DN-12",
+        "DN-13",
+        "DN-14",
+        "DN-15",
+        "DN-16",
+        "DN-17"
+      ]
+    },
+    {
+      "id": "OPP-OXFORD",
+      "decision": "REMEDIATE OR NO BID",
+      "blockers": [
+        "Reconcile addenda and official scoring",
+        "Capacity and financial approvals required",
+        "OX-00"
+      ]
+    }
+  ]
+}

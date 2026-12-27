@@ -13,6 +13,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { useDialog } from '../lib/useDialog';
 import { useRouter } from '../lib/router';
 import { useSensory } from '../sensory/SensoryEngine';
 
@@ -50,6 +51,7 @@ export function CommandPalette() {
 
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const dialog = useDialog(commandOpen);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const commands = useMemo<CommandItem[]>(
@@ -221,6 +223,7 @@ export function CommandPalette() {
 
   return (
     <div
+      ref={dialog}
       role="dialog"
       aria-modal="true"
       aria-label="Magnetic command palette"

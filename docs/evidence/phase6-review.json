@@ -1,0 +1,1460 @@
+{
+  "phase": "VI",
+  "baseline": "91f5a382a61a46589414befe9545aa219cb4e34a",
+  "review": "faf182d211b638e36c38fa115a9684edd5b3a673",
+  "environment": "Chromium 156, loopback only, reduced motion. JPG viewport captures in the private review gallery.",
+  "preflightFindings": {
+    "obsidian/work/fyter-digital": [
+      [
+        "label-content-name-mismatch",
+        "serious",
+        1,
+        [
+          ".screen-shot"
+        ]
+      ]
+    ],
+    "civic-paper/work/fyter-digital": [
+      [
+        "label-content-name-mismatch",
+        "serious",
+        1,
+        [
+          ".screen-shot"
+        ]
+      ]
+    ],
+    "obsidian/work/municipal-services": [
+      [
+        "label-content-name-mismatch",
+        "serious",
+        1,
+        [
+          ".screen-shot"
+        ]
+      ]
+    ],
+    "civic-paper/work/municipal-services": [
+      [
+        "label-content-name-mismatch",
+        "serious",
+        1,
+        [
+          ".screen-shot"
+        ]
+      ]
+    ],
+    "obsidian/work/one-house": [
+      [
+        "label-content-name-mismatch",
+        "serious",
+        1,
+        [
+          ".screen-shot"
+        ]
+      ]
+    ],
+    "civic-paper/work/one-house": [
+      [
+        "label-content-name-mismatch",
+        "serious",
+        1,
+        [
+          ".screen-shot"
+        ]
+      ]
+    ],
+    "obsidian/work/service-estimate": [
+      [
+        "label-content-name-mismatch",
+        "serious",
+        1,
+        [
+          ".screen-shot"
+        ]
+      ]
+    ],
+    "civic-paper/work/service-estimate": [
+      [
+        "label-content-name-mismatch",
+        "serious",
+        1,
+        [
+          ".screen-shot"
+        ]
+      ]
+    ]
+  },
+  "initialMobile": {
+    "version": "13.9.1",
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "mode": "mobile",
+    "scores": {
+      "performance": 0.82,
+      "accessibility": 1,
+      "seo": 0.69
+    },
+    "metrics": {
+      "largest-contentful-paint": 2260.5091999999995,
+      "cumulative-layout-shift": 0,
+      "total-blocking-time": 646.7454,
+      "first-contentful-paint": 910.5092
+    },
+    "issues": [
+      "mainthread-work-breakdown",
+      "is-crawlable",
+      "image-delivery-insight",
+      "network-dependency-tree-insight",
+      "render-blocking-insight"
+    ]
+  },
+  "finalRouteThemeFindings": 0,
+  "before": {
+    "home-820-dark": [
+      820,
+      11671
+    ],
+    "home-1440-dark": [
+      1440,
+      8876
+    ],
+    "home-390-dark": [
+      390,
+      15165
+    ],
+    "about-820-dark": [
+      820,
+      3174
+    ],
+    "about-390-dark": [
+      390,
+      4426
+    ],
+    "accessibility-820-dark": [
+      820,
+      1920
+    ],
+    "accessibility-390-dark": [
+      390,
+      2719
+    ],
+    "audit-820-dark": [
+      820,
+      2311
+    ],
+    "audit-390-dark": [
+      390,
+      2985
+    ],
+    "about-1440-dark": [
+      1440,
+      2570
+    ],
+    "commercial-820-dark": [
+      820,
+      4213
+    ],
+    "commercial-390-dark": [
+      390,
+      5486
+    ],
+    "contact-820-dark": [
+      820,
+      2316
+    ],
+    "contact-390-dark": [
+      390,
+      3031
+    ],
+    "demo-municipal-820-dark": [
+      820,
+      3063
+    ],
+    "accessibility-1440-dark": [
+      1440,
+      1519
+    ],
+    "demo-municipal-390-dark": [
+      390,
+      4141
+    ],
+    "demo-service-820-dark": [
+      820,
+      1273
+    ],
+    "demo-service-390-dark": [
+      390,
+      1297
+    ],
+    "audit-1440-dark": [
+      1440,
+      1942
+    ],
+    "enterprise-820-dark": [
+      820,
+      4036
+    ],
+    "enterprise-390-dark": [
+      390,
+      5447
+    ],
+    "government-820-dark": [
+      820,
+      5129
+    ],
+    "commercial-1440-dark": [
+      1440,
+      3256
+    ],
+    "government-390-dark": [
+      390,
+      7418
+    ],
+    "government-procurement-820-dark": [
+      820,
+      6777
+    ],
+    "government-procurement-390-dark": [
+      390,
+      10127
+    ],
+    "contact-1440-dark": [
+      1440,
+      1967
+    ],
+    "pricing-820-dark": [
+      820,
+      3500
+    ],
+    "pricing-390-dark": [
+      390,
+      4001
+    ],
+    "privacy-820-dark": [
+      820,
+      2571
+    ],
+    "privacy-390-dark": [
+      390,
+      3775
+    ],
+    "demo-municipal-1440-dark": [
+      1440,
+      2026
+    ],
+    "process-820-dark": [
+      820,
+      3530
+    ],
+    "process-390-dark": [
+      390,
+      4412
+    ],
+    "proposal-820-dark": [
+      820,
+      2743
+    ],
+    "demo-service-1440-dark": [
+      1440,
+      900
+    ],
+    "proposal-390-dark": [
+      390,
+      3771
+    ],
+    "services-820-dark": [
+      820,
+      3532
+    ],
+    "services-390-dark": [
+      390,
+      4177
+    ],
+    "enterprise-1440-dark": [
+      1440,
+      3435
+    ],
+    "services-accessibility-820-dark": [
+      820,
+      2878
+    ],
+    "services-accessibility-390-dark": [
+      390,
+      3923
+    ],
+    "services-automation-820-dark": [
+      820,
+      2793
+    ],
+    "services-automation-390-dark": [
+      390,
+      3687
+    ],
+    "government-1440-dark": [
+      1440,
+      4526
+    ],
+    "services-hosting-820-dark": [
+      820,
+      2879
+    ],
+    "services-hosting-390-dark": [
+      390,
+      3714
+    ],
+    "services-local-search-820-dark": [
+      820,
+      2879
+    ],
+    "government-procurement-1440-dark": [
+      1440,
+      5619
+    ],
+    "services-local-search-390-dark": [
+      390,
+      3847
+    ],
+    "services-multi-location-820-dark": [
+      820,
+      2849
+    ],
+    "services-multi-location-390-dark": [
+      390,
+      3785
+    ],
+    "services-municipal-websites-820-dark": [
+      820,
+      2925
+    ],
+    "services-municipal-websites-390-dark": [
+      390,
+      3902
+    ],
+    "pricing-1440-dark": [
+      1440,
+      2312
+    ],
+    "services-website-design-820-dark": [
+      820,
+      2895
+    ],
+    "services-website-design-390-dark": [
+      390,
+      3928
+    ],
+    "terms-820-dark": [
+      820,
+      2835
+    ],
+    "terms-390-dark": [
+      390,
+      3978
+    ],
+    "privacy-1440-dark": [
+      1440,
+      2318
+    ],
+    "work-820-dark": [
+      820,
+      3135
+    ],
+    "work-390-dark": [
+      390,
+      4184
+    ],
+    "work-municipal-services-820-dark": [
+      820,
+      3496
+    ],
+    "process-1440-dark": [
+      1440,
+      2821
+    ],
+    "work-municipal-services-390-dark": [
+      390,
+      4584
+    ],
+    "work-service-estimate-820-dark": [
+      820,
+      3248
+    ],
+    "work-service-estimate-390-dark": [
+      390,
+      4164
+    ],
+    "proposal-1440-dark": [
+      1440,
+      2490
+    ],
+    "home-390-light": [
+      390,
+      15206
+    ],
+    "home-820-light": [
+      820,
+      11699
+    ],
+    "about-820-light": [
+      820,
+      3182
+    ],
+    "about-390-light": [
+      390,
+      4436
+    ],
+    "services-1440-dark": [
+      1440,
+      2949
+    ],
+    "accessibility-390-light": [
+      390,
+      2727
+    ],
+    "accessibility-820-light": [
+      820,
+      1926
+    ],
+    "audit-390-light": [
+      390,
+      2989
+    ],
+    "services-accessibility-1440-dark": [
+      1440,
+      2150
+    ],
+    "audit-820-light": [
+      820,
+      2315
+    ],
+    "commercial-390-light": [
+      390,
+      5498
+    ],
+    "commercial-820-light": [
+      820,
+      4221
+    ],
+    "contact-390-light": [
+      390,
+      3035
+    ],
+    "services-automation-1440-dark": [
+      1440,
+      2037
+    ],
+    "contact-820-light": [
+      820,
+      2320
+    ],
+    "demo-municipal-390-light": [
+      390,
+      4141
+    ],
+    "services-hosting-1440-dark": [
+      1440,
+      2154
+    ],
+    "demo-municipal-820-light": [
+      820,
+      3063
+    ],
+    "demo-service-390-light": [
+      390,
+      1297
+    ],
+    "demo-service-820-light": [
+      820,
+      1273
+    ],
+    "enterprise-390-light": [
+      390,
+      5456
+    ],
+    "services-local-search-1440-dark": [
+      1440,
+      2233
+    ],
+    "enterprise-820-light": [
+      820,
+      4044
+    ],
+    "government-390-light": [
+      390,
+      7428
+    ],
+    "government-820-light": [
+      820,
+      5137
+    ],
+    "services-multi-location-1440-dark": [
+      1440,
+      2066
+    ],
+    "government-procurement-390-light": [
+      390,
+      10141
+    ],
+    "government-procurement-820-light": [
+      820,
+      6787
+    ],
+    "pricing-390-light": [
+      390,
+      4007
+    ],
+    "services-municipal-websites-1440-dark": [
+      1440,
+      2197
+    ],
+    "pricing-820-light": [
+      820,
+      3506
+    ],
+    "privacy-390-light": [
+      390,
+      3779
+    ],
+    "privacy-820-light": [
+      820,
+      2575
+    ],
+    "process-390-light": [
+      390,
+      4420
+    ],
+    "services-website-design-1440-dark": [
+      1440,
+      2249
+    ],
+    "process-820-light": [
+      820,
+      3536
+    ],
+    "proposal-390-light": [
+      390,
+      3775
+    ],
+    "terms-1440-dark": [
+      1440,
+      2525
+    ],
+    "proposal-820-light": [
+      820,
+      2747
+    ],
+    "services-390-light": [
+      390,
+      4185
+    ],
+    "services-accessibility-390-light": [
+      390,
+      3933
+    ],
+    "services-820-light": [
+      820,
+      3538
+    ],
+    "work-1440-dark": [
+      1440,
+      2689
+    ],
+    "services-automation-390-light": [
+      390,
+      3697
+    ],
+    "services-accessibility-820-light": [
+      820,
+      2886
+    ],
+    "work-municipal-services-1440-dark": [
+      1440,
+      2805
+    ],
+    "services-automation-820-light": [
+      820,
+      2801
+    ],
+    "services-hosting-390-light": [
+      390,
+      3724
+    ],
+    "services-local-search-390-light": [
+      390,
+      3857
+    ],
+    "services-hosting-820-light": [
+      820,
+      2887
+    ],
+    "work-service-estimate-1440-dark": [
+      1440,
+      2585
+    ],
+    "services-local-search-820-light": [
+      820,
+      2887
+    ],
+    "services-multi-location-390-light": [
+      390,
+      3795
+    ],
+    "services-municipal-websites-390-light": [
+      390,
+      3912
+    ],
+    "home-1440-light": [
+      1440,
+      8897
+    ],
+    "services-multi-location-820-light": [
+      820,
+      2857
+    ],
+    "services-website-design-390-light": [
+      390,
+      3938
+    ],
+    "services-municipal-websites-820-light": [
+      820,
+      2933
+    ],
+    "about-1440-light": [
+      1440,
+      2577
+    ],
+    "terms-390-light": [
+      390,
+      3982
+    ],
+    "services-website-design-820-light": [
+      820,
+      2903
+    ],
+    "accessibility-1440-light": [
+      1440,
+      1525
+    ],
+    "work-390-light": [
+      390,
+      4193
+    ],
+    "terms-820-light": [
+      820,
+      2839
+    ],
+    "audit-1440-light": [
+      1440,
+      1946
+    ],
+    "work-municipal-services-390-light": [
+      390,
+      4596
+    ],
+    "work-820-light": [
+      820,
+      3142
+    ],
+    "commercial-1440-light": [
+      1440,
+      3262
+    ],
+    "work-service-estimate-390-light": [
+      390,
+      4176
+    ],
+    "work-municipal-services-820-light": [
+      820,
+      3506
+    ],
+    "contact-1440-light": [
+      1440,
+      1971
+    ],
+    "work-service-estimate-820-light": [
+      820,
+      3258
+    ],
+    "demo-municipal-1440-light": [
+      1440,
+      2026
+    ],
+    "demo-service-1440-light": [
+      1440,
+      900
+    ],
+    "enterprise-1440-light": [
+      1440,
+      3443
+    ],
+    "government-1440-light": [
+      1440,
+      4532
+    ],
+    "government-procurement-1440-light": [
+      1440,
+      5627
+    ],
+    "pricing-1440-light": [
+      1440,
+      2318
+    ],
+    "privacy-1440-light": [
+      1440,
+      2322
+    ],
+    "process-1440-light": [
+      1440,
+      2827
+    ],
+    "proposal-1440-light": [
+      1440,
+      2494
+    ],
+    "services-1440-light": [
+      1440,
+      2953
+    ],
+    "services-accessibility-1440-light": [
+      1440,
+      2156
+    ],
+    "services-automation-1440-light": [
+      1440,
+      2043
+    ],
+    "services-hosting-1440-light": [
+      1440,
+      2160
+    ],
+    "services-local-search-1440-light": [
+      1440,
+      2239
+    ],
+    "services-multi-location-1440-light": [
+      1440,
+      2072
+    ],
+    "services-municipal-websites-1440-light": [
+      1440,
+      2203
+    ],
+    "services-website-design-1440-light": [
+      1440,
+      2255
+    ],
+    "terms-1440-light": [
+      1440,
+      2529
+    ],
+    "work-1440-light": [
+      1440,
+      2694
+    ],
+    "work-municipal-services-1440-light": [
+      1440,
+      2811
+    ],
+    "work-service-estimate-1440-light": [
+      1440,
+      2591
+    ]
+  },
+  "final": {
+    "home-1440-dark": [
+      1440,
+      4681
+    ],
+    "home-820-dark": [
+      820,
+      6227
+    ],
+    "home-390-dark": [
+      390,
+      6937
+    ],
+    "about-820-dark": [
+      820,
+      2935
+    ],
+    "about-390-dark": [
+      390,
+      4092
+    ],
+    "accessibility-820-dark": [
+      820,
+      2013
+    ],
+    "accessibility-390-dark": [
+      390,
+      2950
+    ],
+    "about-1440-dark": [
+      1440,
+      2450
+    ],
+    "audit-820-dark": [
+      820,
+      2407
+    ],
+    "audit-390-dark": [
+      390,
+      3258
+    ],
+    "commercial-820-dark": [
+      820,
+      4355
+    ],
+    "commercial-390-dark": [
+      390,
+      5885
+    ],
+    "accessibility-1440-dark": [
+      1440,
+      1583
+    ],
+    "contact-820-dark": [
+      820,
+      2414
+    ],
+    "contact-390-dark": [
+      390,
+      3322
+    ],
+    "demo-municipal-820-dark": [
+      820,
+      3075
+    ],
+    "audit-1440-dark": [
+      1440,
+      2010
+    ],
+    "demo-municipal-390-dark": [
+      390,
+      4169
+    ],
+    "demo-service-820-dark": [
+      820,
+      1273
+    ],
+    "demo-service-390-dark": [
+      390,
+      1297
+    ],
+    "commercial-1440-dark": [
+      1440,
+      3364
+    ],
+    "enterprise-820-dark": [
+      820,
+      4126
+    ],
+    "enterprise-390-dark": [
+      390,
+      5646
+    ],
+    "government-820-dark": [
+      820,
+      5245
+    ],
+    "government-390-dark": [
+      390,
+      7768
+    ],
+    "contact-1440-dark": [
+      1440,
+      2037
+    ],
+    "government-procurement-820-dark": [
+      820,
+      7181
+    ],
+    "government-procurement-390-dark": [
+      390,
+      9241
+    ],
+    "pricing-820-dark": [
+      820,
+      3568
+    ],
+    "pricing-390-dark": [
+      390,
+      5392
+    ],
+    "demo-municipal-1440-dark": [
+      1440,
+      2058
+    ],
+    "privacy-390-dark": [
+      390,
+      4059
+    ],
+    "privacy-820-dark": [
+      820,
+      2698
+    ],
+    "demo-service-1440-dark": [
+      1440,
+      900
+    ],
+    "process-390-dark": [
+      390,
+      4611
+    ],
+    "process-820-dark": [
+      820,
+      3620
+    ],
+    "proposal-390-dark": [
+      390,
+      4044
+    ],
+    "enterprise-1440-dark": [
+      1440,
+      3497
+    ],
+    "proposal-820-dark": [
+      820,
+      2839
+    ],
+    "services-390-dark": [
+      390,
+      4376
+    ],
+    "services-820-dark": [
+      820,
+      3622
+    ],
+    "services-accessibility-390-dark": [
+      390,
+      4134
+    ],
+    "services-accessibility-820-dark": [
+      820,
+      2971
+    ],
+    "government-1440-dark": [
+      1440,
+      4587
+    ],
+    "services-automation-390-dark": [
+      390,
+      3898
+    ],
+    "services-automation-820-dark": [
+      820,
+      2886
+    ],
+    "services-hosting-390-dark": [
+      390,
+      3924
+    ],
+    "services-hosting-820-dark": [
+      820,
+      2971
+    ],
+    "services-local-search-390-dark": [
+      390,
+      4058
+    ],
+    "government-procurement-1440-dark": [
+      1440,
+      5794
+    ],
+    "services-local-search-820-dark": [
+      820,
+      2971
+    ],
+    "services-multi-location-390-dark": [
+      390,
+      3996
+    ],
+    "services-multi-location-820-dark": [
+      820,
+      2941
+    ],
+    "services-municipal-websites-390-dark": [
+      390,
+      4116
+    ],
+    "services-municipal-websites-820-dark": [
+      820,
+      3023
+    ],
+    "pricing-1440-dark": [
+      1440,
+      2558
+    ],
+    "services-website-design-820-dark": [
+      820,
+      2993
+    ],
+    "services-website-design-390-dark": [
+      390,
+      4154
+    ],
+    "terms-820-dark": [
+      820,
+      2935
+    ],
+    "terms-390-dark": [
+      390,
+      4206
+    ],
+    "privacy-1440-dark": [
+      1440,
+      2416
+    ],
+    "work-820-dark": [
+      820,
+      2737
+    ],
+    "work-390-dark": [
+      390,
+      4389
+    ],
+    "work-fyter-digital-820-dark": [
+      820,
+      3868
+    ],
+    "work-fyter-digital-390-dark": [
+      390,
+      4728
+    ],
+    "process-1440-dark": [
+      1440,
+      2884
+    ],
+    "work-municipal-services-820-dark": [
+      820,
+      4389
+    ],
+    "work-municipal-services-390-dark": [
+      390,
+      5511
+    ],
+    "work-one-house-820-dark": [
+      820,
+      3810
+    ],
+    "proposal-1440-dark": [
+      1440,
+      2558
+    ],
+    "work-one-house-390-dark": [
+      390,
+      4462
+    ],
+    "work-service-estimate-820-dark": [
+      820,
+      4268
+    ],
+    "work-service-estimate-390-dark": [
+      390,
+      5133
+    ],
+    "home-820-light": [
+      820,
+      6230
+    ],
+    "services-1440-dark": [
+      1440,
+      3011
+    ],
+    "home-390-light": [
+      390,
+      6946
+    ],
+    "about-820-light": [
+      820,
+      2942
+    ],
+    "about-390-light": [
+      390,
+      4103
+    ],
+    "services-accessibility-1440-dark": [
+      1440,
+      2213
+    ],
+    "accessibility-820-light": [
+      820,
+      2016
+    ],
+    "accessibility-390-light": [
+      390,
+      2958
+    ],
+    "audit-390-light": [
+      390,
+      3262
+    ],
+    "audit-820-light": [
+      820,
+      2408
+    ],
+    "services-automation-1440-dark": [
+      1440,
+      2100
+    ],
+    "commercial-390-light": [
+      390,
+      5899
+    ],
+    "commercial-820-light": [
+      820,
+      4362
+    ],
+    "contact-390-light": [
+      390,
+      3326
+    ],
+    "services-hosting-1440-dark": [
+      1440,
+      2216
+    ],
+    "contact-820-light": [
+      820,
+      2415
+    ],
+    "demo-municipal-390-light": [
+      390,
+      4169
+    ],
+    "demo-municipal-820-light": [
+      820,
+      3075
+    ],
+    "services-local-search-1440-dark": [
+      1440,
+      2295
+    ],
+    "demo-service-390-light": [
+      390,
+      1297
+    ],
+    "demo-service-820-light": [
+      820,
+      1273
+    ],
+    "enterprise-390-light": [
+      390,
+      5655
+    ],
+    "services-multi-location-1440-dark": [
+      1440,
+      2129
+    ],
+    "enterprise-820-light": [
+      820,
+      4132
+    ],
+    "government-390-light": [
+      390,
+      7778
+    ],
+    "government-820-light": [
+      820,
+      5250
+    ],
+    "services-municipal-websites-1440-dark": [
+      1440,
+      2265
+    ],
+    "government-procurement-390-light": [
+      390,
+      9255
+    ],
+    "government-procurement-820-light": [
+      820,
+      7188
+    ],
+    "pricing-390-light": [
+      390,
+      5398
+    ],
+    "services-website-design-1440-dark": [
+      1440,
+      2317
+    ],
+    "pricing-820-light": [
+      820,
+      3570
+    ],
+    "privacy-390-light": [
+      390,
+      4063
+    ],
+    "privacy-820-light": [
+      820,
+      2698
+    ],
+    "process-390-light": [
+      390,
+      4619
+    ],
+    "terms-1440-dark": [
+      1440,
+      2596
+    ],
+    "process-820-light": [
+      820,
+      3623
+    ],
+    "proposal-390-light": [
+      390,
+      4048
+    ],
+    "proposal-820-light": [
+      820,
+      2840
+    ],
+    "work-1440-dark": [
+      1440,
+      2687
+    ],
+    "services-390-light": [
+      390,
+      4384
+    ],
+    "services-820-light": [
+      820,
+      3625
+    ],
+    "services-accessibility-390-light": [
+      390,
+      4144
+    ],
+    "work-fyter-digital-1440-dark": [
+      1440,
+      2641
+    ],
+    "services-accessibility-820-light": [
+      820,
+      2976
+    ],
+    "services-automation-390-light": [
+      390,
+      3908
+    ],
+    "services-automation-820-light": [
+      820,
+      2891
+    ],
+    "services-hosting-390-light": [
+      390,
+      3934
+    ],
+    "work-municipal-services-1440-dark": [
+      1440,
+      3187
+    ],
+    "services-hosting-820-light": [
+      820,
+      2976
+    ],
+    "services-local-search-390-light": [
+      390,
+      4068
+    ],
+    "services-local-search-820-light": [
+      820,
+      2976
+    ],
+    "services-multi-location-390-light": [
+      390,
+      4006
+    ],
+    "work-one-house-1440-dark": [
+      1440,
+      2557
+    ],
+    "services-multi-location-820-light": [
+      820,
+      2946
+    ],
+    "services-municipal-websites-390-light": [
+      390,
+      4126
+    ],
+    "services-municipal-websites-820-light": [
+      820,
+      3028
+    ],
+    "work-service-estimate-1440-dark": [
+      1440,
+      3056
+    ],
+    "services-website-design-390-light": [
+      390,
+      4164
+    ],
+    "services-website-design-820-light": [
+      820,
+      2998
+    ],
+    "terms-390-light": [
+      390,
+      4210
+    ],
+    "terms-820-light": [
+      820,
+      2935
+    ],
+    "work-390-light": [
+      390,
+      4393
+    ],
+    "home-1440-light": [
+      1440,
+      4685
+    ],
+    "work-820-light": [
+      820,
+      2738
+    ],
+    "work-fyter-digital-390-light": [
+      390,
+      4732
+    ],
+    "about-1440-light": [
+      1440,
+      2457
+    ],
+    "work-fyter-digital-820-light": [
+      820,
+      3868
+    ],
+    "work-municipal-services-390-light": [
+      390,
+      5515
+    ],
+    "accessibility-1440-light": [
+      1440,
+      1586
+    ],
+    "work-municipal-services-820-light": [
+      820,
+      4390
+    ],
+    "work-one-house-390-light": [
+      390,
+      4466
+    ],
+    "audit-1440-light": [
+      1440,
+      2011
+    ],
+    "work-one-house-820-light": [
+      820,
+      3811
+    ],
+    "commercial-1440-light": [
+      1440,
+      3368
+    ],
+    "work-service-estimate-390-light": [
+      390,
+      5137
+    ],
+    "work-service-estimate-820-light": [
+      820,
+      4268
+    ],
+    "contact-1440-light": [
+      1440,
+      2038
+    ],
+    "demo-municipal-1440-light": [
+      1440,
+      2058
+    ],
+    "demo-service-1440-light": [
+      1440,
+      900
+    ],
+    "enterprise-1440-light": [
+      1440,
+      3502
+    ],
+    "government-1440-light": [
+      1440,
+      4590
+    ],
+    "government-procurement-1440-light": [
+      1440,
+      5798
+    ],
+    "pricing-1440-light": [
+      1440,
+      2558
+    ],
+    "privacy-1440-light": [
+      1440,
+      2417
+    ],
+    "process-1440-light": [
+      1440,
+      2886
+    ],
+    "proposal-1440-light": [
+      1440,
+      2559
+    ],
+    "services-1440-light": [
+      1440,
+      3012
+    ],
+    "services-accessibility-1440-light": [
+      1440,
+      2215
+    ],
+    "services-automation-1440-light": [
+      1440,
+      2102
+    ],
+    "services-hosting-1440-light": [
+      1440,
+      2219
+    ],
+    "services-local-search-1440-light": [
+      1440,
+      2298
+    ],
+    "services-multi-location-1440-light": [
+      1440,
+      2131
+    ],
+    "services-municipal-websites-1440-light": [
+      1440,
+      2267
+    ],
+    "services-website-design-1440-light": [
+      1440,
+      2320
+    ],
+    "terms-1440-light": [
+      1440,
+      2596
+    ],
+    "work-1440-light": [
+      1440,
+      2688
+    ],
+    "work-fyter-digital-1440-light": [
+      1440,
+      2642
+    ],
+    "work-municipal-services-1440-light": [
+      1440,
+      3187
+    ],
+    "work-one-house-1440-light": [
+      1440,
+      2557
+    ],
+    "work-service-estimate-1440-light": [
+      1440,
+      3057
+    ]
+  }
+}

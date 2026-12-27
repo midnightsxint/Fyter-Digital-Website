@@ -10,6 +10,8 @@ import {
   searchMunicipalRecords,
   type MunicipalView,
 } from '../content/municipalDemo';
+import { PublishingDesk } from '../components/PublishingDesk';
+import { initialItems,publicRecords } from '../content/publishing';
 import { Link, useRouter } from '../lib/router';
 import { useSensory } from '../sensory/SensoryEngine';
 import { computeDemoFingerprint } from '../sensory/sensoryCore';
@@ -42,10 +44,14 @@ export default function MunicipalDemoPage() {
   }, [urlQuery, setMunicipalSearchDraft]);
 
   const activeDepartment = getDepartmentBySlug(activeDeptSlug);
-  const activeRecord = getMunicipalRecordById(activeRecordId);
+  const [items,setItems]=useState(initialItems);
+  const records=useMemo(()=>publicRecords(items),[items]);
+  const activeRecord = records.find(r=>r.id===activeRecordId);
 
   const filteredRecords = useMemo(() => {
-    const base = searchMunicipalRecords(queryInput, activeDeptSlug);
+    const base = searchMunicipalRecords(queryInput, activeDeptSlug, records);
+    if (activeView === 'calendar') return base.filter(r=>r.type==='event');
+    if (activeView === 'news') return base.filter(r=>r.type==='news');
     if (activeView === 'meetings' && !queryInput.trim()) {
       return base.filter((r) => r.type === 'agenda' || r.type === 'minutes' || r.id === 'notice-2026-10-08-council');
     }
@@ -56,12 +62,14 @@ export default function MunicipalDemoPage() {
       return base.filter((r) => r.type === 'service');
     }
     return base;
-  }, [queryInput, activeDeptSlug, activeView]);
+  }, [queryInput, activeDeptSlug, activeView,records]);
 
   const updateDemoParams = (next: { view?: MunicipalView; q?: string; dept?: string | null; record?: string | null }) => {
     const nextParams = new URLSearchParams();
     if (next.view && next.view !== 'directory') nextParams.set('view', next.view);
-    if (next.q && next.q.trim()) nextParams.set('q', next.q.trim());
+    // Accept shared fixture links, but never put an editor's or visitor's free text in a URL.
+    if (next.q && ['sidewalk','water','permit'].includes(next.q.trim())) nextParams.set('q', next.q.trim());
+    if (!next.q) { setQueryInput(''); setMunicipalSearchDraft(''); }
     if (next.dept) nextParams.set('dept', next.dept);
     if (next.record) nextParams.set('record', next.record);
     const qs = nextParams.toString();
@@ -83,13 +91,13 @@ export default function MunicipalDemoPage() {
   const selectedStreetInfo =
     STREET_ISSUE_CATEGORIES.find((c) => c.id === streetCategory) ?? STREET_ISSUE_CATEGORIES[0];
 
-  const custodyTargetId = activeRecord?.id ?? 'agenda-2026-10-08-council';
+  const custodyTargetId = activeRecord?.id ?? 'meeting-2026-10-08-agenda';
   const custodyTargetTitle = activeRecord?.title ?? 'Oct 8 Council Agenda — Sidewalk Repair Phase 2';
   const demoFingerprint = useMemo(
     () => computeDemoFingerprint(`${custodyTargetId}:${custodyTargetTitle}`),
     [custodyTargetId, custodyTargetTitle],
   );
-  const showCustodyGraph = Boolean(activeRecord) || queryInput.toLowerCase().includes('sidewalk');
+  const showCustodyGraph = activeRecord ? !activeRecord.id.startsWith('sample-') : queryInput.toLowerCase().includes('sidewalk');
 
   const custodyStages = [
     {
@@ -100,7 +108,7 @@ export default function MunicipalDemoPage() {
     },
     {
       label: '2. Clerk Review',
-      role: 'WCAG AA/AAA Structure Verified',
+      role: 'Sample accessibility review',
       timestamp: 'Sample review · Oct 1, 14:40 EDT',
       note: 'Heading hierarchy, print CSS, alt text, and plain-language summary reviewed before release.',
     },
@@ -246,7 +254,7 @@ export default function MunicipalDemoPage() {
 
       {/* Town of Alder Crossing Masthead (evergreen + simple river & bridge line art) */}
       <header className="border-b border-[var(--municipal-border)] bg-[var(--municipal-soft)]">
-        <div className="container-fyter py-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="container-fyter py-5 flex flex-col gap-4">
           <button
             type="button"
             onClick={() => updateDemoParams({ view: 'directory', q: '', dept: null, record: null })}
@@ -279,10 +287,13 @@ export default function MunicipalDemoPage() {
             {(
               [
                 { view: 'directory', label: 'All records' },
-                { view: 'departments', label: 'Departments' },
+                { view: 'departments', label: 'Departments & staff' },
+                { view: 'news', label: 'News' },
+                { view: 'calendar', label: 'Calendar' },
                 { view: 'meetings', label: 'Meetings' },
                 { view: 'notices', label: 'Events & notices' },
                 { view: 'services', label: 'Online services' },
+                { view: 'publishing', label: 'Staff publishing' },
               ] as const
             ).map((tab) => {
               const isCurrent = activeView === tab.view && !activeRecord && !activeDepartment;
@@ -292,7 +303,7 @@ export default function MunicipalDemoPage() {
                   type="button"
                   aria-current={isCurrent ? 'page' : undefined}
                   onClick={() => updateDemoParams({ view: tab.view, dept: null, record: null })}
-                  className={`min-h-[40px] rounded-md border px-3 text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+                  className={`min-h-[44px] rounded-md border px-3 text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
                     isCurrent
                       ? 'border-[var(--municipal-accent)] bg-[var(--municipal-accent)] text-white'
                       : 'border-[var(--municipal-border)] bg-white text-[var(--text)] hover:border-[var(--municipal-accent)]'
@@ -306,7 +317,8 @@ export default function MunicipalDemoPage() {
         </div>
       </header>
 
-      <main id="main-content" tabIndex={-1} className="container-fyter pt-8 pb-24 md:pt-10 md:pb-28">
+      <main id="main-content" tabIndex={-1} className="container-fyter pt-6 pb-24 [overflow-wrap:anywhere]">
+        {activeView === 'publishing' && !activeRecord ? <PublishingDesk items={items} onChange={setItems} onRead={(record)=>updateDemoParams({record})}/> : <>
         {/* Archived fictional bulletin notice bar (not an active warning) */}
         <div className="mb-8 rounded-md border border-[var(--municipal-border)] bg-[var(--wash)] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm no-print">
           <span>
@@ -316,7 +328,7 @@ export default function MunicipalDemoPage() {
           <button
             type="button"
             onClick={() => updateDemoParams({ record: 'bulletin-2026-10-01-flood', q: queryInput })}
-            className="font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer"
+            className="font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer min-h-[36px] min-w-[40px]"
           >
             Read archived record
           </button>
@@ -329,7 +341,7 @@ export default function MunicipalDemoPage() {
               <button
                 type="button"
                 onClick={() => updateDemoParams({ view: activeView, q: queryInput, dept: activeDeptSlug, record: null })}
-                className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer min-h-[36px] min-w-[40px]"
               >
                 <ArrowLeft size={16} aria-hidden="true" />
                 <span>Back to results</span>
@@ -426,7 +438,8 @@ export default function MunicipalDemoPage() {
               </div>
             )}
 
-            {renderCustodyGraph()}
+              {activeRecord.id.startsWith('sample-')&&<button type="button" className="inline-link min-h-11" onClick={()=>updateDemoParams({view:'publishing'})}>Open staff publishing</button>}
+            {showCustodyGraph && renderCustodyGraph()}
 
             {activeRecord.linkedRecordIds && activeRecord.linkedRecordIds.length > 0 && (
               <div className="pt-6 border-t border-[var(--hairline)] space-y-3 no-print">
@@ -440,7 +453,7 @@ export default function MunicipalDemoPage() {
                         <button
                           type="button"
                           onClick={() => updateDemoParams({ record: linked.id, q: queryInput })}
-                          className="text-sm font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer text-left"
+                          className="text-sm font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer text-left min-h-11"
                         >
                           {linked.title} ({linked.typeLabel})
                         </button>
@@ -467,6 +480,14 @@ export default function MunicipalDemoPage() {
         ) : activeView === 'departments' && !activeDepartment ? (
           <div className="space-y-6">
             <h1 className="text-2xl sm:text-3xl font-bold text-[var(--ink)]">Departments (fictional)</h1>
+            <section className="grid gap-4 sm:grid-cols-3" aria-label="Fictional staff directory">
+              {['Avery Lin · Town clerk','Ellis Brooks · Works coordinator','Casey Bell · Planning officer'].map((name,i)=>
+                <div key={name} className="border-l-4 border-[#24583f] bg-[var(--municipal-soft)] p-4">
+                  <h2 className="font-bold">{name}</h2>
+                  <p className="text-sm mt-2">{MUNICIPAL_DEPARTMENTS[i].sampleDesk}</p>
+                  <p className="text-sm">{MUNICIPAL_DEPARTMENTS[i].sampleHours}</p>
+                </div>)}
+            </section>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {MUNICIPAL_DEPARTMENTS.map((dept) => (
                 <article key={dept.id} className="rounded-lg border border-[var(--municipal-border)] bg-white p-5 flex flex-col justify-between gap-4">
@@ -543,10 +564,10 @@ export default function MunicipalDemoPage() {
             <div className="lg:col-span-8 space-y-6 order-1 lg:order-2">
               <div className="space-y-2">
                 <h1 className="text-2xl sm:text-3xl font-bold text-[var(--ink)]">
-                  Find a service or public record
+                  {activeView==='calendar'?'Community calendar':activeView==='news'?'Town news':activeView==='meetings'?'Agendas and minutes':activeView==='notices'?'Events and notices':activeView==='services'?'Resident services':'Find a service or public record'}
                 </h1>
                 <p className="text-sm text-[var(--secondary)]">
-                  Try ‘sidewalk’, ‘permit’ or ‘water’. Search text stays in your browser and is never logged.
+                  Search all records with a sample term like ‘sidewalk’, ‘permit’ or ‘water’. Use fictional details only.
                 </p>
               </div>
 
@@ -613,7 +634,7 @@ export default function MunicipalDemoPage() {
                         setMunicipalSearchDraft(term);
                         updateDemoParams({ view: 'directory', q: term, dept: null, record: null });
                       }}
-                      className="font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer"
+                      className="font-semibold text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer min-h-[36px] min-w-[40px]"
                     >
                       {term}
                     </button>
@@ -639,7 +660,7 @@ export default function MunicipalDemoPage() {
                         onClick={() => {
                           playClick(0.25);
                           triggerHaptic('select');
-                          updateDemoParams({ record: record.id, q: queryInput, dept: activeDeptSlug });
+                          updateDemoParams({ view:activeView, record: record.id, q: queryInput, dept: activeDeptSlug });
                         }}
                         className="w-full text-left group cursor-pointer space-y-1"
                       >
@@ -664,7 +685,8 @@ export default function MunicipalDemoPage() {
                 </ul>
               )}
 
-              {showCustodyGraph && renderCustodyGraph()}
+
+            {showCustodyGraph && renderCustodyGraph()}
             </div>
 
             {/* Desktop sidebar directory */}
@@ -722,7 +744,7 @@ export default function MunicipalDemoPage() {
                       <button
                         type="button"
                         onClick={() => updateDemoParams({ record: svc.id, q: queryInput })}
-                        className="text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer text-left"
+                        className="text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer text-left min-h-11"
                       >
                         {svc.title}
                       </button>
@@ -731,6 +753,12 @@ export default function MunicipalDemoPage() {
                 </ul>
               </div>
 
+              <div className="text-sm space-y-2">
+                <h2 className="font-bold">External public services</h2>
+                <p>These links leave the fictional town.</p>
+                <a href="https://www.weather.gov/" rel="noreferrer" className="inline-link block py-2">National Weather Service</a>
+                <a href="https://www.usa.gov/benefits" rel="noreferrer" className="inline-link block py-2">Federal benefits directory</a>
+              </div>
               <div className="text-xs text-[var(--secondary)] space-y-1 pt-2 border-t border-[var(--hairline)]">
                 <p>Evaluating a municipal website redesign?</p>
                 <Link to="/government/procurement" className="inline-link font-semibold">
@@ -740,6 +768,7 @@ export default function MunicipalDemoPage() {
             </aside>
           </div>
         )}
+        </>}
       </main>
     </div>
   );

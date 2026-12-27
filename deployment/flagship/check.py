@@ -39,3 +39,6 @@ refuse(allow,assignment,{user:['supervisor']},1200,1200,user)
 allow(assignment,{user:['supervisor'],'editor':['reviewer']},1200,1200,user)
 refuse(allow,['close',request,'--handled'],roles,1200,1200,user)
 allow(['follow',request,'2','contacted','1900000000000'],roles,1200,1200,user)
+# Even a user holding every duty role cannot run the administrator restore tools.
+for command in ('recovery-delta','restore'):
+    refuse(allow,[command,'/private/base.sqlite','--offline'],{user:list(boundary['ACTIONS'])},1200,1200,user)

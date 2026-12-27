@@ -1,9 +1,9 @@
 import 'dotenv/config';
-import { digest, snapshot, prune, backupHealth } from '../server/backups';
+import { snapshot, prune, backupHealth } from '../server/backups';
 import { exportRecord, processNotices, summary } from '../server/operations';
-import { copyFileSync, constants, lstatSync } from 'node:fs';
+import { recovery } from '../server/recovery';
 import { dispatchNotice } from '../server/notices';
-import { closeSync, openSync, readFileSync, writeFileSync } from 'node:fs';
+import { closeSync, lstatSync, openSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Ledger, evidenceSchema, retentionPolicy } from '../server/ledger';
 import { deliverToIntakeEndpoint, readIntakeConfigFromEnv } from '../server/intakeAdapter';
@@ -18,29 +18,18 @@ const check = (ok: unknown) => {
   if (!ok) throw Error('Action refused');
 };
 let ledger: Ledger | undefined;
-try {
-  if (action === 'restore') {
-    check(operator && approval === '--offline' && env.FYTER_RESTORE_SHA256);
-    const source = privatePath(id, root);
-    const target = privatePath(env.FYTER_LEDGER_PATH, root, true);
-    const verify = (file: string) => check(digest(file) === env.FYTER_RESTORE_SHA256);
-    verify(source);
-    copyFileSync(source, target, constants.COPYFILE_EXCL);
-    verify(target);
+async function operate() {
+  if (action === 'restore' || action === 'recovery-delta') {
+    check(approval === '--offline' && process.argv.length === 5);
+    console.log(JSON.stringify(recovery(action, id, env, root)));
+    return;
   }
   const file = privatePath(env.FYTER_LEDGER_PATH, root, action === 'init');
   if (action === 'init') closeSync(openSync(file, 'wx', 0o600));
   ledger = new Ledger(file, retentionPolicy(env));
   ledger.check();
   if (action === 'init') console.log('Initialized private ledger');
-  else if (action === 'restore') {
-    writeFileSync(
-      file + '.rehearsal.json',
-      JSON.stringify({ at: Date.now(), source: env.FYTER_RESTORE_SHA256 }),
-      { flag: 'wx', mode: 0o600 },
-    );
-    console.log('Restored into new private file. Check outstanding work before switching.');
-  } else if (action === 'list') {
+  else if (action === 'list') {
     check(operator);
     ledger.audit('queue', 'list', operator!);
     console.table(ledger.outstanding());
@@ -164,6 +153,9 @@ try {
       process.exitCode = 1;
     }
   } else throw Error('Unknown or unauthorized action');
+}
+try {
+  await operate();
 } catch {
   console.error(
     JSON.stringify({

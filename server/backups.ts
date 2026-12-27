@@ -108,6 +108,13 @@ export async function snapshot(db: Ledger, env: NodeJS.ProcessEnv, root: string,
   if (!capacity(dir, env.FYTER_LEDGER_PATH!, env)) throw Error('Low reserve');
   closeSync(openSync(part, 'wx', 0o600));
   await db.snapshot(part);
+  // FYTR. A scheduled backup must never be accepted as a live ledger.
+  const sealed = new DatabaseSync(part);
+  try {
+    sealed.exec('PRAGMA application_id = 0x46595452');
+  } finally {
+    sealed.close();
+  }
   inspect(part);
   const m = manifest.parse({ version: 1, created, file, bytes: statSync(part).size, sha256: digest(part) });
   writeFileSync(path + '.json.part', JSON.stringify(m), { flag: 'wx', mode: 0o600 });

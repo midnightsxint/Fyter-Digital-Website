@@ -54,6 +54,8 @@ export class Ledger {
     this.db = new DatabaseSync(file);
     try {
       if (file !== ':memory:') this.identity = this.fileIdentity();
+      if (this.db.prepare('PRAGMA application_id').get()?.application_id !== 0)
+        throw Error('Sealed snapshot requires offline reconciliation');
       this.db.exec(`PRAGMA busy_timeout = 350;
         PRAGMA secure_delete = ON;
         PRAGMA synchronous = FULL;

@@ -189,8 +189,9 @@ test('operator export, no redirected private display, restore digest and origina
   const expected=await snapshot(db,env,process.cwd(),created);
   assert.equal(expected,createHash('sha256').update(readFileSync(backup)).digest('hex'));
   const restored = join(dir, 'new.sqlite');
+  const cut = captureCut(cli, dir, backup, expected);
   const run = (digest: string) =>
-    cli(['restore', backup, '--offline'], { FYTER_LEDGER_PATH: restored, FYTER_RESTORE_SHA256: digest });
+    cli(['restore', backup, '--offline'], { ...cut, FYTER_LEDGER_PATH: restored, FYTER_RESTORE_SHA256: digest });
   assert.notEqual(run('wrong').status, 0);
   assert.equal(run(expected).status, 0);
   assert.equal(JSON.parse(readFileSync(restored+'.rehearsal.json','utf8')).source,expected);
@@ -597,4 +598,167 @@ test('expiry during uncertain transfer strips content and reconciles erasure wit
   assert.equal(erase.revision, 1);
   assert.notEqual(erase.operationId, op.operationId);
   assert.equal(erase.patch, undefined);
+});
+
+test('a digest alone cannot activate a stale pre-erasure recovery copy', async (t) => {
+  const { db, send, cli, dir, env } = fixture(t);
+  const id = String((await send()).body.requestId);
+  const now = Date.now(),
+    base = join(dir, 'fyter-' + now + '.sqlite');
+  const hash = await snapshot(db, env, process.cwd(), now);
+  db.privacy(id, 'steward', 'erase', 'PR-19080');
+  const target = join(dir, 'unsafe.sqlite');
+  const run = cli(['restore', base, '--offline'], { FYTER_LEDGER_PATH: target, FYTER_RESTORE_SHA256: hash });
+  assert.notEqual(run.status, 0);
+  assert.equal(existsSync(target), false);
+  assert.throws(() => new Ledger(base), /sealed/i);
+});
+
+function captureCut(cli: ReturnType<typeof fixture>['cli'], dir: string, base: string, hash: string) {
+  const session = {
+    FYTER_INTAKE_ENABLED: 'false',
+    FYTER_RECOVERY_CASE: 'PR-19808',
+    FYTER_RECOVERY_APPROVED: 'true',
+    FYTER_RESTORE_SHA256: hash,
+    FYTER_RECOVERY_DELTA: join(dir, 'delta.json'),
+  };
+  const result = cli(['recovery-delta', base, '--offline'], session);
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /example.org/);
+  const { through, sha256 } = JSON.parse(result.stdout);
+  return { ...session, FYTER_RECOVERY_THROUGH: String(through), FYTER_DELTA_SHA256: sha256 };
+}
+
+test('frozen post-snapshot decisions survive recovery, retention, custody and duplicate checks', async (t) => {
+  const { db, send, cli, dir, env, h, sql } = fixture(t);
+  const id = String((await send()).body.requestId);
+  async function add(key: string) {
+    const result = await h.handlePost({
+      method: 'POST',
+      path: '/api/inquiries',
+      headers: {
+        host: 'example.org',
+        origin: 'https://example.org',
+        'content-type': 'application/json',
+      },
+      body: {
+        kind: 'contact',
+        name: 'Customer',
+        email: key + '@example.org',
+        intent: 'inquiry',
+        message: 'Synthetic only',
+        idempotencyKey: 'req_practice_' + key,
+      },
+    });
+    assert.equal(result.status, 201);
+    return String(result.body.requestId);
+  }
+  const corrected = await add('correction'),
+    closed = await add('finished'),
+    held = await add('preserve');
+  const actor = 'steward',
+    dest = 'partner-fixture',
+    key = randomBytes(32).toString('hex');
+  for (const request of [id, corrected]) {
+    const original = db.localAction(request, actor, 'access');
+    db.bindImport(request, actor, dest, createHash('sha256').update(JSON.stringify(original)).digest('hex'));
+  }
+  const now = Date.now(),
+    old = now - 32 * 86400000;
+  // Simulate the original receipt dates before the snapshot and subsequent closure.
+  sql.prepare('UPDATE leads SET created=?,updated=?').run(old - 2000, old - 2000);
+  const base = join(dir, 'fyter-' + (old - 1000) + '.sqlite');
+  const hash = await snapshot(db, env, process.cwd(), old - 1000);
+  const added = await add('later');
+  db.privacy(corrected, actor, 'correct', 'PR-19801', { name: 'Revised', email: 'new@example.org' });
+  db.privacy(id, actor, 'erase', 'PR-19802');
+  for (const request of [corrected, id]) {
+    const body = db.claimChange(request, dest, actor);
+    const { requestId, destination, operationId, revision } = JSON.parse(body.toString());
+    const raw = Buffer.from(
+      JSON.stringify({
+        schema: 'fyter.change-receipt/1',
+        requestId,
+        destination,
+        operationId,
+        revision,
+        digest: createHash('sha256').update(body).digest('hex'),
+        result: 'applied',
+        challenge: db.changes().find((x) => x.id === request)!.challenge,
+      }),
+    );
+    db.confirmChange(raw, new Headers(signWebhook(raw, key)), key, actor);
+  }
+  assert.ok(db.claimNotice(corrected, 'worker'));
+  db.finishNotice(corrected, 'accepted');
+  const token = exportRecord(db, closed, actor, process.cwd(), env.FYTER_EXPORT_PATH);
+  for (const request of [closed, held]) {
+    db.localAction(request, actor, 'review', old);
+    db.transition(request, actor, 1, 'follow', 'contacted', old + 50000, old);
+    db.transition(request, actor, 2, 'close', 'contacted', undefined, old);
+  }
+  db.privacy(held, actor, 'hold', 'PR-19803');
+  const cut = captureCut(cli, dir, base, hash);
+  const target = join(dir, 'recovered.sqlite');
+  const restore = (extra = {}) =>
+    cli(['restore', base, '--offline'], { ...cut, FYTER_LEDGER_PATH: target, ...extra });
+  for (const refused of [
+    { FYTER_RECOVERY_APPROVED: 'false' },
+    { FYTER_RECOVERY_THROUGH: '1' },
+    { FYTER_DELTA_SHA256: 'a'.repeat(64) },
+    { FYTER_RESOLVED_DAYS: '365' },
+    { FYTER_INTAKE_ENABLED: 'true' },
+    { FYTER_RECOVERY_CASE: 'PR-19809' },
+  ]) {
+    assert.notEqual(restore(refused).status, 0);
+    assert.equal(existsSync(target), false);
+  }
+  // A correctly transmitted but incomplete delta must fail the per-table reconciliation too.
+  const truncated = JSON.parse(readFileSync(cut.FYTER_RECOVERY_DELTA, 'utf8'));
+  truncated.changes.custody.put = [];
+  const bad = join(dir, 'missing-custody.json');
+  writeFileSync(bad, JSON.stringify(truncated), {mode: 0o600});
+  assert.notEqual(restore({
+    FYTER_RECOVERY_DELTA: bad,
+    FYTER_DELTA_SHA256: createHash('sha256').update(readFileSync(bad)).digest('hex'),
+  }).status, 0);
+  assert.equal(existsSync(target), false);
+  const result = restore();
+  assert.equal(result.status, 0, result.stderr);
+  assert.notEqual(restore().status, 0);
+  const copy = new Ledger(target, retentionPolicy(env));
+  t.after(() => copy.close());
+  assert.throws(() => copy.localAction(id, actor, 'access'));
+  assert.equal(copy.localAction(corrected, actor, 'access').fields.email, 'new@example.org');
+  assert.deepEqual(copy.changes(), []);
+  assert.throws(() => copy.claimChange(id, dest, actor));
+  assert.equal(copy.notice(corrected)?.status, 'accepted');
+  assert.equal(copy.notice(added)?.status, 'uncertain');
+  assert.equal(copy.claimNotice(corrected, actor), undefined);
+  assert.deepEqual(copy.due(), []);
+  assert.equal(copy.exports()[0].token, token);
+  assert.throws(() => copy.localAction(closed, actor, 'access'));
+  assert.ok(copy.history(closed, actor).some((a) => a.event === 'close:3:contacted:'));
+  assert.ok(copy.outstanding().find((x) => x.id === held)?.held);
+  assert.ok(copy.localAction(held, actor, 'access'));
+  const recovered = createInquiryHandler({ env: { ...env, FYTER_LEDGER_PATH: target } });
+  t.after(() => recovered.close());
+  const retry = await recovered.handlePost({
+    method: 'POST',
+    path: '/api/inquiries',
+    headers: { host: 'example.org', origin: 'https://example.org', 'content-type': 'application/json' },
+    body: {
+      kind: 'contact',
+      name: 'Sample',
+      email: 'sample@example.org',
+      intent: 'inquiry',
+      message: 'Synthetic data only',
+      idempotencyKey: 'req_practice_test',
+    },
+  });
+  assert.equal(retry.status, 409);
+  copy.purge(now + 100 * 86400000);
+  assert.equal(copy.exports()[0].token, token);
+  copy.transfer(closed, token, actor, 'disposed');
+  assert.equal(copy.purge(now + 100 * 86400000).removed, 1);
 });

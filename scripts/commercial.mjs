@@ -174,6 +174,32 @@ export const stages = [
   'management',
   'renewal',
 ];
+const dates = z.strictObject({ start: z.iso.date(), end: z.iso.date(), asOf: z.iso.date() });
+const instrument = { id: ref, approval: ref, date: z.iso.date() };
+const nextTerm = {
+  renewal: z.iso.date(),
+  notice: z.iso.date(),
+  optionalRenewalCents: money.default(0),
+};
+const adjustment = z.discriminatedUnion('kind', [
+  z.strictObject({ ...instrument, kind: z.literal('refund'), paymentId: ref, cents: money.positive() }),
+  z.strictObject({ ...instrument, kind: z.literal('credit'), cents: money.positive() }),
+  z.strictObject({ ...instrument, kind: z.literal('cancel'), retainedCents: money }),
+  z.strictObject({
+    ...instrument,
+    kind: z.literal('amend'),
+    deltaCents: z.number().int().min(-1e12).max(1e12),
+    annualCommittedCents: money,
+  }),
+  z.strictObject({
+    ...instrument,
+    kind: z.literal('renew'),
+    term: z.iso.date(),
+    cents: money.positive(),
+    annualCommittedCents: money,
+    ...nextTerm,
+  }),
+]);
 const item = z.strictObject({
   synthetic: z.boolean(),
   requestId: ref,
@@ -195,91 +221,196 @@ const item = z.strictObject({
       id: ref,
       signedCents: money.positive(),
       annualCommittedCents: money,
-      renewal: z.iso.date(),
-      notice: z.iso.date(),
+      ...nextTerm,
       supportHoursRemaining: units,
     })
     .nullable(),
   payments: z.array(z.strictObject({ id: ref, cents: money.positive(), date: z.iso.date() })),
+  adjustments: z.array(adjustment).default([]),
+  costAsOf: z.iso.date().nullable().default(null),
   actualCostCents: money.nullable(),
   costEvidence: ref.nullable(),
 });
-export function reconcile(data) {
+// Flow measures are inclusive period movements. Balances and target progress are snapshots, never additive.
+export function reconcile(data, window) {
   const rows = z.array(item).min(1).parse(data);
+  const period = dates.parse(window);
+  const through = period.asOf < period.end ? period.asOf : period.end;
+  if (period.start > through || (!rows[0].synthetic && period.asOf > new Date().toISOString().slice(0, 10)))
+    throw Error('Invalid or future reporting cutoff');
+  const included = (date) => date >= period.start && date <= through;
   const seen = new Set();
-  const unique = (key) => {
+  const unique = (...parts) => {
+    const key = JSON.stringify(parts);
     if (seen.has(key)) throw Error('Duplicate record');
     seen.add(key);
   };
-  const results = rows.map((r) => {
-    const q = quote(r.scope),
-      e = r.events,
-      c = r.contract;
-    if (r.synthetic !== rows[0].synthetic) throw Error('Separate drills from actual results');
-    unique('opportunity-' + q.id);
-    unique('request-' + r.requestId);
-    e.forEach((event, i) => {
-      if (event.stage !== stages[i] || event.date < e[i - 1]?.date) throw Error('Missing or unordered stage');
-      unique('activity-' + q.id + '-' + event.proof);
-    });
-    const reached = (stage) => e.length > stages.indexOf(stage);
-    if (reached('proposal') && !q.proposalDraft) throw Error('Scope and pricing approval required');
-    if (reached('signed') !== !!c || (r.payments.length && !c)) throw Error('Executed contract required');
-    if (c) {
-      unique('contract-' + c.id);
-      if (c.notice > c.renewal || c.renewal <= e[7].date) throw Error('Invalid renewal');
-    }
-    if ((r.actualCostCents !== null) !== !!r.costEvidence) throw Error('Document realized costs');
-    const cash = r.payments.reduce((total, p) => {
-      unique('payment-' + p.id);
-      if (p.date < e[7].date) throw Error('Payment predates agreement');
-      return total + p.cents;
-    }, 0);
-    const signed = c?.signedCents ?? 0;
-    return {
-      mapping: {
-        'LIVE LEAD INBOX': { 'Lead ID': r.requestId, 'Dedupe Key': r.requestId },
-        'MONEY PIPELINE': {
-          ID: q.id,
-          Offer: r.scope.tier,
-          Stage: e.at(-1).stage,
-          'Next Touch': r.nextTouch,
-          'Quote $': reached('proposal') ? q.proposedSetup : null,
-          'Collected $': cash / 100,
-          'Next Action': stages[e.length] ?? 'review new term',
+  const results = rows
+    .map((r) => {
+      const q = quote(r.scope),
+        e = r.events,
+        c = r.contract;
+      if (r.synthetic !== rows[0].synthetic) throw Error('Separate drills from actual results');
+      unique('opportunity', q.id);
+      unique('request', r.requestId);
+      e.forEach((event, i) => {
+        if (event.stage !== stages[i] || event.date < e[i - 1]?.date)
+          throw Error('Missing or unordered stage');
+        unique('activity', q.id, event.proof);
+      });
+      const signedOn = e[stages.indexOf('signed')]?.date;
+      if (e.length > stages.indexOf('proposal') && !q.proposalDraft)
+        throw Error('Scope and pricing approval required');
+      if (!!signedOn !== !!c || ((r.payments.length || r.adjustments.length) && !c))
+        throw Error('Executed contract required');
+      if (c) {
+        unique('contract', c.id);
+        unique('instrument', e[stages.indexOf('signed')].proof);
+        if (c.notice > c.renewal || c.renewal <= signedOn || c.annualCommittedCents > c.signedCents)
+          throw Error('Invalid renewal');
+      }
+      if ((r.actualCostCents !== null) !== !!r.costEvidence || !!r.costEvidence !== !!r.costAsOf)
+        throw Error('Document and date realized costs');
+      const payments = new Map();
+      let collectedCents = 0,
+        cashBalanceCents = 0,
+        refundedCents = 0;
+      for (const p of r.payments) {
+        unique('transaction', p.id);
+        if (p.date < signedOn) throw Error('Payment predates agreement');
+        payments.set(p.id, { ...p });
+        if (included(p.date)) collectedCents += p.cents;
+        if (p.date <= through) cashBalanceCents += p.cents;
+      }
+      let value = c?.signedCents ?? 0,
+        term = c,
+        cancelled = false;
+      let signedCents = included(signedOn) ? value : 0,
+        eligibleByTargetCents = 0;
+      const target = '2027-03-31';
+      if (signedOn <= through && signedOn <= target) eligibleByTargetCents = value;
+      let balance = signedOn <= through ? value : 0,
+        current = signedOn <= through ? c : null;
+      let cancelledAtCut = false,
+        last = signedOn,
+        lastCommitment = signedOn;
+      for (const a of r.adjustments) {
+        unique('transaction', a.id);
+        unique('instrument', a.approval);
+        if (a.date < last) throw Error('Unordered instrument');
+        last = a.date;
+        if (a.kind === 'refund') {
+          const p = payments.get(a.paymentId);
+          if (!p || a.date < p.date || a.cents > p.cents) throw Error('Unmatched or excessive refund');
+          p.cents -= a.cents;
+          if (included(a.date)) {
+            collectedCents -= a.cents;
+            refundedCents += a.cents;
+          }
+          if (a.date <= through) cashBalanceCents -= a.cents;
+          continue;
+        }
+        const prior = value;
+        if (a.kind === 'credit') value -= a.cents;
+        else if (cancelled) throw Error('Contract cancelled');
+        else if (a.kind === 'cancel') {
+          if (a.retainedCents > value) throw Error('Invalid retained amount');
+          value = a.retainedCents;
+          cancelled = true;
+          term = null;
+        } else if (a.kind === 'amend') {
+          value += a.deltaCents;
+          term = { ...term, annualCommittedCents: a.annualCommittedCents };
+        } else {
+          if (
+            a.term !== term.renewal ||
+            a.renewal <= a.term ||
+            a.notice > a.renewal ||
+            a.renewal <= a.date ||
+            a.annualCommittedCents > a.cents
+          )
+            throw Error('Invalid or duplicate term');
+          value += a.cents;
+          term = a;
+        }
+        if (!Number.isSafeInteger(value) || value < 0 || (term && term.annualCommittedCents > value))
+          throw Error('Invalid net commitment');
+        const delta = value - prior;
+        if (included(a.date)) signedCents += delta;
+        if (a.date <= through) {
+          lastCommitment = a.date;
+          balance = value;
+          current = term;
+          cancelledAtCut = cancelled;
+          // Later reductions offset the target, later additions cannot improve it.
+          if (a.date <= target || delta < 0)
+            eligibleByTargetCents = Math.max(0, eligibleByTargetCents + delta);
+        }
+      }
+      if (![cashBalanceCents, collectedCents, refundedCents].every(Number.isSafeInteger))
+        throw Error('Unsafe cents');
+      const visible = e.filter((x) => x.date <= through);
+      if (!visible.length) return null;
+      const count = (stage) => Number(included(e[stages.indexOf(stage)]?.date));
+      const active = current && through <= current.renewal;
+      const cost = r.costAsOf && r.costAsOf <= through ? r.actualCostCents : null;
+      return {
+        opportunityId: q.id,
+        contractId: signedOn <= through ? c.id : null,
+        mapping: {
+          'LIVE LEAD INBOX': { 'Lead ID': r.requestId, 'Dedupe Key': r.requestId },
+          'MONEY PIPELINE': {
+            ID: q.id,
+            Offer: r.scope.tier,
+            Stage: cancelledAtCut ? 'cancelled' : visible.at(-1).stage,
+            'Next Touch': cancelledAtCut ? null : r.nextTouch,
+            'Quote $': visible.length > stages.indexOf('proposal') ? q.proposedSetup : null,
+            'Collected $': cashBalanceCents / 100,
+            'Next Action': cancelledAtCut
+              ? 'reconcile closure'
+              : (stages[visible.length] ?? 'review new term'),
+          },
         },
-      },
-      qualified: 1,
-      demonstrations: Number(reached('demo')),
-      opportunities: 1,
-      proposals: Number(reached('proposal')),
-      signedCents: signed,
-      eligibleByTargetCents: c && e[7].date <= '2027-03-31' ? signed : 0,
-      collectedCents: cash,
-      annualCommittedCents: c?.annualCommittedCents ?? 0,
-      estimatedSetupCents: Math.round(q.direct * 100),
-      estimatedAnnualCents: Math.round(q.annualCost * 100),
-      actualCostCents: r.actualCostCents,
-      contractMarginPercent:
-        reached('renewal') && r.actualCostCents !== null
-          ? Math.round(((signed - r.actualCostCents) * 10000) / signed) / 100
-          : null,
-      renewal: c?.renewal ?? null,
-      notice: c?.notice ?? null,
-      supportHoursRemaining: c?.supportHoursRemaining ?? null,
-    };
-  });
+        qualified: count('qualified'),
+        demonstrations: count('demo'),
+        opportunities: count('qualified'),
+        proposals: count('proposal'),
+        signedCents,
+        collectedCents,
+        refundedCents,
+        contractBalanceCents: balance,
+        cashBalanceCents,
+        eligibleByTargetCents,
+        annualCommittedCents: active ? current.annualCommittedCents : 0,
+        optionalRenewalCents: active ? current.optionalRenewalCents : 0,
+        estimatedSetupCents: Math.round(q.direct * 100),
+        estimatedAnnualCents: Math.round(q.annualCost * 100),
+        actualCostCents: cost,
+        contractMarginPercent:
+          visible.length === stages.length && cost !== null && balance > 0 && r.costAsOf >= lastCommitment
+            ? Math.round(((balance - cost) * 10000) / balance) / 100
+            : null,
+        renewal: current?.renewal ?? null,
+        notice: current?.notice ?? null,
+        supportHoursRemaining: current ? c.supportHoursRemaining : null,
+      };
+    })
+    .filter(Boolean);
+  const targetTotal = results.reduce((n, r) => n + r.eligibleByTargetCents, 0);
+  if (!Number.isSafeInteger(targetTotal)) throw Error('Unsafe target total');
   return {
+    period: { ...period, through },
     classification: rows[0].synthetic
       ? 'SYNTHETIC ONLY'
       : 'Requires human reconciliation to signed documents',
     results,
-    remainingTargetCents: rows[0].synthetic
-      ? null
-      : Math.max(0, 10000000 - results.reduce((n, r) => n + r.eligibleByTargetCents, 0)),
+    remainingTargetCents: rows[0].synthetic ? null : Math.max(0, 10000000 - targetTotal),
   };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const data = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-  console.log(JSON.stringify(Array.isArray(data) ? reconcile(data) : quote(data), null, 2));
+  const [start, end, asOf] = process.argv.slice(3);
+  console.log(
+    JSON.stringify(Array.isArray(data) ? reconcile(data, { start, end, asOf }) : quote(data), null, 2),
+  );
 }

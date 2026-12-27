@@ -39,7 +39,10 @@ jobs:
       - run: sudo systemd-analyze verify deployment/flagship/*.service deployment/flagship/*.timer
       - run: sudo visudo -cf deployment/flagship/sudoers
       - run: node scripts/handoff.mjs
-      - run: node scripts/intelligence.mjs
+      - name: Verify sanitized integration package for this checkout
+        run: |
+          node scripts/intelligence.mjs "$RUNNER_TEMP/FYTER-partner"
+          (cd "$RUNNER_TEMP/FYTER-partner" && sha256sum --check --quiet SHA256SUMS)
       - run: npm exec --yes --package=bun@1.5.0 -- bun audit --production
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: npx playwright install --with-deps chromium firefox webkit

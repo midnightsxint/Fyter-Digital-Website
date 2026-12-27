@@ -6,12 +6,28 @@
   "amendment": "fyter.change/1",
   "receipt": "fyter.change-receipt/1",
   "routes": ["general", "commercial", "government", "enterprise", "audit"],
+  "signedProfile": {
+    "transport": "HTTPS POST, JSON, approved host, bearer, no redirects",
+    "identity": ["Idempotency-Key","X-FYTER-Request-Id","requestId"],
+    "schemaHeader": "X-FYTER-Schema-Version",
+    "signature": "X-FYTER-Signature v1 HMAC-SHA256 over v1.<X-FYTER-Timestamp>.<raw bytes>",
+    "clockToleranceSeconds": 300,
+    "maxBytes": 65536,
+    "readBack": "Separate key, original request, destination, operation, revision, digest, fresh one-use challenge and applied or verified_absent. Refresh challenges on recovery."
+  },
+  "financialReporting": {
+    "window": "Inclusive ISO dates start to min(end, asOf). Use UTC. Signed and collected are net period movements in integer USD cents.",
+    "balances": "Never sum snapshots across periods. Optional renewals remain outside signed value. A refund reverses cash and a credit reduces commitment.",
+    "authority": "Read-only mapping pending approval"
+  },
   "records": [
     {"key":"requestId","source":"FYTER ledger","partner":"deduplicate original and map exactly once"},
     {"key":"operationId","source":"FYTER privacy decision","partner":"apply ordered changes and return signed read-back"},
-    {"key":"requestId:staff","source":"one approved sender","partner":"suppress historical notifications"},
+    {"key":"requestId:staff","source":"first-party notice worker","partner":"reconcile with requestId:team as one logical alert before cutover. Suppress all historical notifications"},
     {"key":"opportunityId","source":"approved sales system","partner":"map stable request identity to the authoritative opportunity"},
     {"key":"contractId","source":"human executed instrument","partner":"never infer revenue from acceptance, forecasts or collections"},
+    {"key":"paymentId","source":"verified payment record","partner":"preserve transaction identity and link each approved refund"},
+    {"key":"adjustmentId","source":"approved dated instrument","partner":"apply once under its original contract and preserve approval evidence"},
     {"key":"taskId + revision","source":"human-reviewed exchange","partner":"compare base revision before transfer"}
   ],
   "conflicts": "Stop on changed body, stale revision, destination mismatch or duplicate responsibility. Reconcile with the named owner.",

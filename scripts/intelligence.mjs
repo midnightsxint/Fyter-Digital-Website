@@ -7,6 +7,7 @@ import {
 } from "node:fs";
 import { join, resolve, relative } from "node:path";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { estimate, gate } from "./procurement.mjs";
 
@@ -66,6 +67,10 @@ console.log(
   "public text assets checked",
 );
 if (process.argv[2]) {
+  const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
+  const revision = git("rev-parse", "HEAD");
+  assert.equal(git("status", "--porcelain"), "", "Export from a clean release checkout");
+  assert.equal(JSON.parse(readFileSync("dist/build-info.json", "utf8")).revision, revision);
   const out = resolve(process.argv[2]);
   assert.ok(
     relative(process.cwd(), out).startsWith("../"),
@@ -87,6 +92,13 @@ if (process.argv[2]) {
     files[name] = readFileSync(join("src","shared",name),"utf8");
   }
   for (const name of ["webhook.ts","amendment.ts"]) files[name]=readFileSync(join("server",name),"utf8");
+  files["release.json"] = JSON.stringify({
+    revision, contract: "interface.json", integrity: "SHA256SUMS",
+    activation: "Disabled. Synthetic evaluation only.",
+    requires: ["authorized sandbox and tenant", "credential and rotation profile", "destination aliases",
+      "idempotency horizon", "receipt and read-back semantics", "privacy and retention approval",
+      "notification ownership", "named escalation owner"]
+  }, null, 2) + "\n";
   files["context.json"] =
     JSON.stringify(
       {

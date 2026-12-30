@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  DEFAULT_THEME_MODE,
   HAPTIC_PATTERNS,
   THEME_MODES,
   computeCaliperMetrics,
@@ -11,6 +12,7 @@ import {
   getSkyProfile,
   isThemeMode,
   parseRgbColor,
+  resolveInitialTheme,
 } from './sensoryCore';
 
 test('getSkyProfile maps all 24 hours cleanly to lighting phases', () => {
@@ -79,14 +81,26 @@ test('parseRgbColor, computeContrastRatio and getContrastGrade calculate WCAG lu
   assert.equal(getContrastGrade(2.1), 'Low');
 });
 
-test('THEME_MODES includes Obsidian, Greenville Reedy River, Blue Ridge, and Civic Paper', () => {
-  assert.equal(THEME_MODES.length, 4);
+test('THEME_MODES includes Obsidian, Greenville Reedy River, Blue Ridge, 90s Deep House, and Civic Paper', () => {
+  assert.equal(THEME_MODES.length, 5);
   assert.deepEqual(
     THEME_MODES.map((m) => m.id),
-    ['obsidian', 'greenville-twilight', 'blue-ridge', 'civic-paper'],
+    ['obsidian', 'greenville-twilight', 'blue-ridge', 'retro-house', 'civic-paper'],
   );
   assert.equal(isThemeMode('blue-ridge'), true);
   assert.equal(isThemeMode('greenville-twilight'), true);
+  assert.equal(isThemeMode('retro-house'), true);
   assert.equal(isThemeMode('invalid-theme'), false);
   assert.equal(isThemeMode(null), false);
+});
+
+test('DEFAULT_THEME_MODE is civic-paper and resolveInitialTheme honors valid saved prefs safely', () => {
+  assert.equal(DEFAULT_THEME_MODE, 'civic-paper');
+  assert.equal(resolveInitialTheme(null, true), 'civic-paper');
+  assert.equal(resolveInitialTheme(undefined, true), 'civic-paper');
+  assert.equal(resolveInitialTheme('bogus-theme', true), 'civic-paper');
+  assert.equal(resolveInitialTheme('obsidian', true), 'obsidian');
+  assert.equal(resolveInitialTheme('blue-ridge', true), 'blue-ridge');
+  assert.equal(resolveInitialTheme('civic-paper', true), 'civic-paper');
+  assert.equal(resolveInitialTheme('obsidian', false), 'civic-paper');
 });

@@ -8,13 +8,12 @@
     "build": "vite build && tsx scripts/prerender.ts && esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.js",
     "start": "node dist/server.js",
     "preview": "node dist/server.js",
-    "test": "tsx --test src/shared/inquirySchema.test.ts src/content/municipalDemo.test.ts src/config/routes.test.ts src/config/soundtrack.test.ts src/sensory/sensoryCore.test.ts server/handler.test.ts",
+    "test": "tsx --test src/shared/inquirySchema.test.ts src/content/municipalDemo.test.ts src/content/process.test.ts src/config/routes.test.ts src/config/pricing.test.ts src/config/soundtrack.test.ts src/sensory/sensoryCore.test.ts src/lib/unveilProgress.test.ts src/lib/proposalPreset.test.ts src/lib/inquiryDeliveryState.test.ts src/lib/serviceFilters.test.ts server/handler.test.ts server/ledger.test.ts server/crm.test.ts server/firstParty.test.ts",
     "clean": "rm -rf dist dist-ssr",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
     "dotenv": "^17.2.3",
@@ -29,7 +28,6 @@
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",

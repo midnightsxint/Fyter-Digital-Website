@@ -1,9 +1,11 @@
+import { rememberInterface } from '../lib/preferences';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  DEFAULT_THEME_MODE,
   HAPTIC_PATTERNS,
   getGreenvilleHour,
   getSkyProfile,
-  isThemeMode,
+  resolveInitialTheme,
   type HapticKind,
   type SkyProfile,
   type ThemeMode,
@@ -94,7 +96,7 @@ function initAudioGraph(): AudioGraph | null {
 export function SensoryProvider({ children }: { children: React.ReactNode }) {
   // Audio ALWAYS starts muted by default per strict WCAG accessibility guidelines
   const [audioEnabled, setAudioEnabledState] = useState(false);
-  const [themeMode, setThemeMode] = useState<ThemeMode>('obsidian');
+  const [themeMode, setThemeMode] = useState<ThemeMode>(DEFAULT_THEME_MODE);
   const [specView, setSpecView] = useState(false);
   const [tabXRay, setTabXRay] = useState(false);
   const [rainEnabled, setRainEnabled] = useState(false);
@@ -102,7 +104,10 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
   const [dossierOpen, setDossierOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [skyProfile, setSkyProfile] = useState<SkyProfile>(DEFAULT_SKY);
+  // The sky label is only rendered inside the closed studio. Avoid a second tree-wide update on mount.
+  const [skyProfile] = useState<SkyProfile>(() =>
+    typeof window === 'undefined' ? DEFAULT_SKY : getSkyProfile(getGreenvilleHour()),
+  );
 
   const audioRef = useRef<AudioGraph | null>(null);
   const audioEnabledRef = useRef(false);
@@ -112,18 +117,21 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
   const themeModeRef = useRef<ThemeMode>(themeMode);
   themeModeRef.current = themeMode;
 
+  const [themeHydrated, setThemeHydrated] = useState(false);
+
   // Detect prefers-reduced-motion, restore saved appearance mode & sync Greenville sky temperature
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    setSkyProfile(getSkyProfile(getGreenvilleHour()));
 
     try {
-      const savedTheme = window.localStorage.getItem('fyter-theme-mode');
-      if (savedTheme && isThemeMode(savedTheme)) {
-        setThemeMode(savedTheme);
-      }
+      const remember = rememberInterface();
+      const savedTheme = remember ? window.localStorage.getItem('fyter-theme-mode') : null;
+      const resolved = resolveInitialTheme(savedTheme, remember);
+      setThemeMode(resolved);
     } catch {
-      // Ignore storage access errors in restricted iframes
+      setThemeMode(DEFAULT_THEME_MODE);
+    } finally {
+      setThemeHydrated(true);
     }
 
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -133,9 +141,10 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
     return () => mq.removeEventListener?.('change', syncMotion);
   }, []);
 
-  // Apply root data attributes & sky temperature variables
+  // Apply root data attributes, theme-color meta & sky temperature variables
   useEffect(() => {
     if (typeof document === 'undefined') return;
+    if (!themeHydrated) return;
     const root = document.documentElement;
     root.dataset.theme = themeMode;
     root.dataset.sky = skyProfile.phase;
@@ -143,17 +152,21 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
     root.dataset.rain = rainEnabled && themeMode !== 'civic-paper' && !reducedMotion ? 'true' : 'false';
     root.style.setProperty('--sky-glow', skyProfile.ambientGlow);
     root.style.setProperty('--sky-accent', skyProfile.accentTint);
-  }, [themeMode, skyProfile, specView, rainEnabled, reducedMotion]);
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', themeMode === 'civic-paper' ? '#ffffff' : '#071B3A');
+    }
+  }, [themeMode, themeHydrated, skyProfile, specView, rainEnabled, reducedMotion]);
 
-  // Persist chosen appearance mode cleanly
+  // Persist chosen appearance mode cleanly (only after hydration so saved dark themes are never overwritten on mount)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !themeHydrated) return;
     try {
-      window.localStorage.setItem('fyter-theme-mode', themeMode);
+      if (rememberInterface()) window.localStorage.setItem('fyter-theme-mode', themeMode);
     } catch {
       // Ignore storage access errors
     }
-  }, [themeMode]);
+  }, [themeMode, themeHydrated]);
 
   // Ensure AudioContext resumes/fades cleanly strictly on user toggle (zero background hum)
   const setAudioEnabled = useCallback((next: boolean) => {

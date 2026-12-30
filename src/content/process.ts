@@ -81,28 +81,210 @@ export const HOME_PROCESS_STEPS = [
 
 export interface ProcurementStep {
   number: number;
+  phase: 'Discovery & inventory' | 'Design & build' | 'Migration & review' | 'Launch & support';
   stage: string;
   output: string;
+  acceptedBy: string;
+  blocker: string;
 }
 
 export const PROCUREMENT_STEPS: readonly ProcurementStep[] = [
-  { number: 1, stage: 'Stakeholder discovery', output: 'goals, decision owners and signoff points.' },
-  { number: 2, stage: 'Existing site assessment', output: 'task failures and platform constraints.' },
-  { number: 3, stage: 'Inventory', output: 'pages, files, forms, owners and migration counts.' },
-  { number: 4, stage: 'Resident navigation', output: 'task map and tested labels.' },
-  { number: 5, stage: 'Design', output: 'desktop and mobile prototypes for approval.' },
-  { number: 6, stage: 'Engineering', output: 'responsive templates and searchable content.' },
-  { number: 7, stage: 'CMS configuration', output: 'role matrix and editorial workflow.' },
+  {
+    number: 1,
+    phase: 'Discovery & inventory',
+    stage: 'Stakeholder discovery',
+    output: 'Written goals, decision owners and signoff points.',
+    acceptedBy: 'Town manager / project sponsor',
+    blocker: 'Unnamed final approver or conflicting department priorities.',
+  },
+  {
+    number: 2,
+    phase: 'Discovery & inventory',
+    stage: 'Existing site assessment',
+    output: 'Resident task failures and current platform constraints.',
+    acceptedBy: 'Clerk & communications lead',
+    blocker: 'No read access to current site or unconfirmed priority tasks.',
+  },
+  {
+    number: 3,
+    phase: 'Discovery & inventory',
+    stage: 'Inventory',
+    output: 'Pages, files, forms, owners and migration counts.',
+    acceptedBy: 'Department owners & Clerk',
+    blocker: 'Unassigned legacy pages, forms or orphaned PDF archives.',
+  },
+  {
+    number: 4,
+    phase: 'Design & build',
+    stage: 'Resident navigation',
+    output: 'Task map and tested plain-language labels.',
+    acceptedBy: 'Clerk & department representatives',
+    blocker: 'Unresolved naming conflicts between resident tasks and departments.',
+  },
+  {
+    number: 5,
+    phase: 'Design & build',
+    stage: 'Design',
+    output: 'Desktop and mobile prototypes for approval.',
+    acceptedBy: 'Project sponsor & communications lead',
+    blocker: 'Open brand, contrast or mobile layout feedback.',
+  },
+  {
+    number: 6,
+    phase: 'Design & build',
+    stage: 'Engineering',
+    output: 'Responsive templates and searchable content structure.',
+    acceptedBy: 'FYTER engineering lead & agency IT reviewer',
+    blocker: 'Unapproved external embeds or missing template fields.',
+  },
+  {
+    number: 7,
+    phase: 'Design & build',
+    stage: 'CMS configuration',
+    output: 'Role matrix and editorial draft/review/publish workflow.',
+    acceptedBy: 'Clerk & IT director',
+    blocker: 'Unconfirmed approval chain, MFA/SSO policy or backup approver.',
+  },
   {
     number: 8,
+    phase: 'Migration & review',
     stage: 'Migration',
-    output: 'retain, rewrite, archive or retire by agency decision. Map legacy URLs and verify representative files.',
+    output: 'Retain, rewrite, archive or retire by agency decision. Map legacy URLs and verify representative files.',
+    acceptedBy: 'Department owners & Clerk',
+    blocker: 'Reconciliation mismatches, missing files or unapproved deletions.',
   },
-  { number: 9, stage: 'Integrations', output: 'dependency register, test cases and fallback routes.' },
-  { number: 10, stage: 'Accessibility and security review', output: 'issue log, fixes and retest evidence.' },
-  { number: 11, stage: 'Staff training', output: 'editor exercises, guides and escalation contacts.' },
-  { number: 12, stage: 'Deployment', output: 'final content sync, DNS plan, rollback and launch checks.' },
-  { number: 13, stage: 'Ongoing support', output: 'agreed patch cycle, restore checks and reporting.' },
+  {
+    number: 9,
+    phase: 'Migration & review',
+    stage: 'Integrations',
+    output: 'Dependency register, test cases and non-digital fallback routes.',
+    acceptedBy: 'IT director & third-party vendor contacts',
+    blocker: 'Missing vendor credentials, licensing terms or API test access.',
+  },
+  {
+    number: 10,
+    phase: 'Migration & review',
+    stage: 'Accessibility and security review',
+    output: 'Issue log, fixes, keyboard checks and retest evidence.',
+    acceptedBy: 'Accessibility lead & IT director',
+    blocker: 'Unresolved critical keyboard, contrast or document access defects.',
+  },
+  {
+    number: 11,
+    phase: 'Launch & support',
+    stage: 'Staff training',
+    output: 'Editor exercises, job aids and escalation contacts.',
+    acceptedBy: 'Department editors & Clerk',
+    blocker: 'Role owners unable to complete draft, review and publish exercises.',
+  },
+  {
+    number: 12,
+    phase: 'Launch & support',
+    stage: 'Deployment',
+    output: 'Final content delta sync, DNS plan, rollback check and launch verification.',
+    acceptedBy: 'Town manager, Clerk & IT director',
+    blocker: 'Failed redirect check, untested rollback or unaccepted domain access.',
+  },
+  {
+    number: 13,
+    phase: 'Launch & support',
+    stage: 'Ongoing support',
+    output: 'Agreed patch cycle, witnessed restore checks and periodic reporting.',
+    acceptedBy: 'IT director & contract administrator',
+    blocker: 'Undefined support hours, recovery targets or exit export schedule.',
+  },
+] as const;
+
+export interface MigrationSampleRow {
+  sourcePath: string;
+  owner: string;
+  decision: 'retain and rewrite' | 'archive with notice' | 'retire with redirect';
+  destination: string;
+  accessibilityAction: string;
+  redirectTest: string;
+  status: 'pending' | 'reviewed';
+}
+
+export const MIGRATION_SAMPLE_ROWS: readonly MigrationSampleRow[] = [
+  {
+    sourcePath: '/old/council-agenda',
+    owner: 'Clerk',
+    decision: 'retain and rewrite',
+    destination: 'Dated meeting record',
+    accessibilityAction: 'HTML alternative and file review',
+    redirectTest: 'Verify 301 destination before cutover',
+    status: 'pending',
+  },
+  {
+    sourcePath: '/old/files/2021-budget-draft.pdf',
+    owner: 'Finance & Clerk',
+    decision: 'archive with notice',
+    destination: 'Dated archive record (agency retention rule)',
+    accessibilityAction: 'Documented exemption check or tagged summary',
+    redirectTest: 'Preserve reference link or archive index',
+    status: 'pending',
+  },
+  {
+    sourcePath: '/old/summer-movie-flyer-2022',
+    owner: 'Parks & Recreation',
+    decision: 'retire with redirect',
+    destination: 'Current Parks events page',
+    accessibilityAction: 'No image-only flyer carried forward',
+    redirectTest: 'Confirm redirect target and remove internal links',
+    status: 'pending',
+  },
+] as const;
+
+export interface OwnershipMatrixRow {
+  area: string;
+  agencySupplies: string;
+  fyterScopes: string;
+  evidenceBeforeAcceptance: string;
+}
+
+export const OWNERSHIP_RESPONSIBILITY_MATRIX: readonly OwnershipMatrixRow[] = [
+  {
+    area: 'Legacy export',
+    agencySupplies: 'Current CMS export rights, URL list and retention rules.',
+    fyterScopes: 'Sample import, count reconciliation and exception log.',
+    evidenceBeforeAcceptance: 'Pilot import totals, missing-file list and signed delta plan.',
+  },
+  {
+    area: 'Documents & PDFs',
+    agencySupplies: 'Original source files, archive decisions and remediation priority.',
+    fyterScopes: 'HTML-first templates, accessible companion workflow and pre-publish checks.',
+    evidenceBeforeAcceptance: 'Representative document review log (HTML + file check) with no blanket claim.',
+  },
+  {
+    area: 'External portals',
+    agencySupplies: 'Vendor contacts, active licenses (GIS, payments, 311, codes) and policy links.',
+    fyterScopes: 'Link, embed or API decision record with non-digital phone/counter fallback.',
+    evidenceBeforeAcceptance: 'Tested link/embed behavior, fallback contact and vendor fee register.',
+  },
+  {
+    area: 'Forms & requests',
+    agencySupplies: 'Department recipients, approval chains, fee rules and retention policy.',
+    fyterScopes: 'Accessible validation, routing logic and plain-text receipt wording.',
+    evidenceBeforeAcceptance: 'End-to-end test receipt at the receiving inbox with failure fallback verified.',
+  },
+  {
+    area: 'Site search',
+    agencySupplies: 'Priority resident queries, synonyms and excluded archive folders.',
+    fyterScopes: 'Indexing boundaries across pages, records and approved downloads.',
+    evidenceBeforeAcceptance: 'Query test pass across top tasks (e.g. agenda, sidewalk, hours).',
+  },
+  {
+    area: 'Hosting & security',
+    agencySupplies: 'Domain registrar account, DNS authority and security/SSO policy.',
+    fyterScopes: 'Least-privilege roles, TLS/security headers, preview separation and patch cadence.',
+    evidenceBeforeAcceptance: 'Role-matrix signoff, preview/production split and agreed recovery objectives.',
+  },
+  {
+    area: 'Exit & portability',
+    agencySupplies: 'Authorized receiving contact and offboarding notice window.',
+    fyterScopes: 'Portable export format, account transfer checklist and licensing disclosures.',
+    evidenceBeforeAcceptance: 'Sample export reimport test and confirmed domain/repository transfer steps.',
+  },
 ] as const;
 
 export const PROCUREMENT_SCOPE_QUESTIONS = [

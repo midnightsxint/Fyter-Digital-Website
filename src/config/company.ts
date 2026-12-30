@@ -2,25 +2,42 @@
  * Public company identity configuration.
  * Values absent for publication are explicitly left null — never infer them.
  */
+const phone = '(864) 254-8706';
 export const COMPANY = {
   brandName: 'FYTER Digital',
   legalName: 'FYTER Digital LLC',
-  founder: 'Michael Bardsley',
+  founder: 'Michael Bardsley & Stefan Dann',
+  coFounders: [
+    {
+      name: 'Michael Bardsley',
+      initials: 'MB',
+      role: 'Co-Founder',
+      portrait: null as { src: string; alt: string } | null,
+    },
+    {
+      name: 'Stefan Dann',
+      initials: 'SD',
+      role: 'Co-Founder',
+      portrait: null as { src: string; alt: string } | null,
+    },
+  ] as const,
   locationShort: 'Greenville, SC',
   locationFull: 'Greenville, South Carolina',
   serviceArea: 'Greenville and the Upstate, with projects nationwide by scope',
-  email: 'fyterdigital@gmail.com',
+  email: 'hello@fyterdigital.com',
+  productionOrigin: 'https://fyterdigital.com',
   logo: {
-    src: '/assets/aistudio/FYTER_Digital_Tech_Logo_5ea4b1a0.png',
-    width: 2172,
-    height: 724,
+    src: '/assets/aistudio/fyter-brand.webp',
+    width: 720,
+    height: 240,
     alt: 'FYTER Digital logo',
   },
   // Explicitly unprovided values — replace null with verified details before launch.
-  // e.g. email: 'hello@fyterdigital.com', phone: '(864) 555-0199', streetAddress: 'PO Box 1234, Greenville, SC 29601'
+  founderPortrait: null as { src: string; alt: string } | null,
   streetAddress: null as string | null,
   mapPin: null as string | null,
-  phone: null as string | null,
+  phone,
+  phoneHref: 'tel:+1' + phone.replace(/\D/g, ''),
   calendarUrl: null as string | null,
   socialUrls: null as {
     linkedin?: string;
@@ -30,6 +47,5 @@ export const COMPANY = {
     [key: string]: string | undefined;
   } | null,
   capabilityPdfUrl: '/fyter-digital-capability-statement.pdf' as string | null,
-  productionOrigin: null as string | null,
   accessibilityLastReviewDate: null as string | null,
 } as const;

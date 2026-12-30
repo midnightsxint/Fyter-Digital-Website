@@ -16,6 +16,7 @@ import {
   buildYouTubeEmbedUrl,
   getNextTrackIndex,
 } from '../config/soundtrack';
+import { useSensory } from '../sensory/SensoryEngine';
 
 /**
  * Event dispatched when the FYTER vault gates unlock so soundtrack playback
@@ -62,6 +63,7 @@ const YOUTUBE_ORIGIN = 'https://www.youtube-nocookie.com';
  * - Unmounts completely on "Enter silently" or Stop.
  */
 export function SoundtrackPlayer() {
+  const { themeMode } = useSensory();
   const [isPrewarmed, setIsPrewarmed] = useState(false);
   const [hasActivated, setHasActivated] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -70,6 +72,9 @@ export function SoundtrackPlayer() {
   const [trackIndex, setTrackIndex] = useState(0);
   const [embedNonce, setEmbedNonce] = useState(0);
   const [announcement, setAnnouncement] = useState('');
+  const themeMatchedIndex = themeMode === 'retro-house'
+    ? SOUNDTRACK_TRACKS.findIndex((t) => t.id === 'denz1000-deep-house-90s')
+    : -1;
 
   // Store initial iframe options per mount so toggling mute/play never reloads the iframe
   const [iframeInit, setIframeInit] = useState<{ autoplay: boolean; muted: boolean }>({
@@ -316,6 +321,7 @@ export function SoundtrackPlayer() {
   // Close/minimize drawer on Escape and return focus to toggle trigger
   useEffect(() => {
     if (!isOpen) return;
+    panelWrapperRef.current?.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsOpen(false);
@@ -437,7 +443,7 @@ export function SoundtrackPlayer() {
           aria-hidden={!isOpen}
           className={
             isOpen
-              ? 'fixed bottom-[72px] right-3 sm:absolute sm:bottom-[56px] sm:right-0 w-[340px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#2c5286] bg-[#040d1a]/96 backdrop-blur-xl text-white shadow-[0_24px_60px_-18px_rgba(0,0,0,0.88),0_0_0_1px_rgba(102,163,255,0.18)] overflow-hidden'
+              ? 'fixed bottom-[76px] right-3 max-h-[calc(100dvh-6rem)] overflow-y-auto w-[340px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-[#2c5286] bg-[#040d1a]/96 backdrop-blur-xl text-white shadow-[0_24px_60px_-18px_rgba(0,0,0,0.88),0_0_0_1px_rgba(102,163,255,0.18)]'
               : 'pointer-events-none fixed bottom-0 right-0 z-[-1] h-[200px] w-[200px] overflow-hidden opacity-[0.001]'
           }
         >
@@ -545,10 +551,23 @@ export function SoundtrackPlayer() {
             </div>
           </div>
 
+          {/* Theme-matched soundtrack cue (non-autoplaying) */}
+          {isOpen && themeMatchedIndex >= 0 && trackIndex !== themeMatchedIndex && (
+            <button
+              type="button"
+              onClick={() => handleSelectTrack(themeMatchedIndex)}
+              className="w-full px-4 py-2 text-left text-[11px] font-medium bg-[#2a1c08] text-[#fcd384] border-b border-[#5c3d10] hover:bg-[#3a260a] flex items-center justify-between gap-2 cursor-pointer"
+            >
+              <span>Theme match: <strong>Deep House + 90s Combo</strong></span>
+              <span className="font-mono uppercase tracking-[0.05em]">Play →</span>
+            </button>
+          )}
+
           {/* Playlist track selector */}
           <ul className={isOpen ? 'divide-y divide-[var(--ink-border)] max-h-40 overflow-y-auto' : 'hidden'} aria-label="Soundtrack playlist">
             {SOUNDTRACK_TRACKS.map((track, idx) => {
               const selected = idx === trackIndex;
+              const isThemeMatch = idx === themeMatchedIndex;
               return (
                 <li key={track.id}>
                   <button
@@ -563,9 +582,11 @@ export function SoundtrackPlayer() {
                   >
                     <div className="min-w-0">
                       <span className="block text-xs font-semibold truncate">{track.title}</span>
-                      <span className="block text-[11px] text-[#9eb6d4] truncate">{track.artist}</span>
+                      <span className="block text-[11px] text-[#9eb6d4] truncate">
+                        {track.artist}{isThemeMatch ? ' · Theme match' : ''}
+                      </span>
                     </div>
-                    <span className="font-mono text-[10px] text-[#82b5ff] shrink-0">
+                    <span className={`font-mono text-[10px] shrink-0 ${isThemeMatch ? 'text-[#fcd384]' : 'text-[#82b5ff]'}`}>
                       {selected && isPlaying ? 'NOW' : String(idx + 1).padStart(2, '0')}
                     </span>
                   </button>
@@ -593,7 +614,7 @@ export function SoundtrackPlayer() {
               : `Open soundtrack player — ${activeTrack.title}`
             : 'Play FYTER Digital soundtrack'
         }
-        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2.5 rounded-full border border-[#345d96] bg-[#040d1a]/92 backdrop-blur-md px-0 sm:px-4 py-2 text-sm font-semibold text-white shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85),0_0_0_1px_rgba(102,163,255,0.2)] transition-all hover:border-[#66a3ff] hover:bg-[#091c36] cursor-pointer"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2.5 rounded-full border border-[#345d96] bg-[#040d1a]/92 backdrop-blur-md px-3 sm:px-4 py-2 text-sm font-semibold text-white shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85),0_0_0_1px_rgba(102,163,255,0.2)] transition-all hover:border-[#66a3ff] hover:bg-[#091c36] cursor-pointer"
       >
         {hasActivated && isPlaying && !isMuted ? (
           <span className="eq-bars" aria-hidden="true">
@@ -604,7 +625,7 @@ export function SoundtrackPlayer() {
         ) : (
           <Music2 size={16} aria-hidden="true" className="text-[#66a3ff] shrink-0" />
         )}
-        <span className="hidden sm:inline max-w-[160px] truncate text-xs sm:text-sm">
+        <span className="inline max-w-[108px] sm:max-w-[160px] truncate text-xs sm:text-sm">
           {hasActivated ? activeTrack.title : 'Soundtrack'}
         </span>
       </button>

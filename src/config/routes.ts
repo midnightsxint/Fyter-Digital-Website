@@ -15,6 +15,8 @@ export type RouteId =
   | 'service-municipal-websites'
   | 'service-multi-location'
   | 'work'
+  | 'work-flagship'
+  | 'work-one-house'
   | 'work-service-estimate'
   | 'work-municipal-services'
   | 'demo-service'
@@ -240,13 +242,31 @@ export const ROUTES: readonly RouteMeta[] = [
     navLabel: 'Our Work',
     title: 'Our Work & Working Demonstrations | FYTER Digital',
     description:
-      'Test original FYTER Digital working demonstrations for commercial service requests and municipal public record search.',
+      'Explore four FYTER projects, from a commercial estimate and Alder Crossing municipal pilot to ONE HOUSE and our own website.',
     indexable: true,
     includeInSitemap: true,
     breadcrumb: [
       { label: 'Home', path: '/' },
       { label: 'Our Work', path: '/work' },
     ],
+  },
+  {
+    id: 'work-flagship',
+    path: '/work/fyter-digital',
+    navLabel: 'FYTER Digital flagship',
+    title: 'FYTER Digital Flagship | Website Engineering Case Study',
+    description: 'Explore FYTER’s own website engineering, mobile navigation, accessible forms, secure first-party intake and release testing.',
+    indexable: true, includeInSitemap: true,
+    breadcrumb: [{label:'Home',path:'/'},{label:'Our Work',path:'/work'},{label:'FYTER Digital',path:'/work/fyter-digital'}],
+  },
+  {
+    id: 'work-one-house',
+    path: '/work/one-house',
+    navLabel: 'ONE HOUSE',
+    title: 'ONE HOUSE | Multi-Location Operations Concept by FYTER Digital',
+    description: 'Try a fictional three-location review workflow and explore FYTER’s proposed 24-module architecture for distributed operations.',
+    indexable: true, includeInSitemap: true,
+    breadcrumb: [{label:'Home',path:'/'},{label:'Our Work',path:'/work'},{label:'ONE HOUSE',path:'/work/one-house'}],
   },
   {
     id: 'work-service-estimate',
@@ -267,9 +287,9 @@ export const ROUTES: readonly RouteMeta[] = [
     id: 'work-municipal-services',
     path: '/work/municipal-services',
     navLabel: 'Municipal services demo',
-    title: 'Case Overview: Municipal Services Demonstration | FYTER Digital',
+    title: 'Alder Crossing | Municipal CMS Demonstration | FYTER Digital',
     description:
-      'Original government FYTER demonstration showing normalized public record search, department browsing and linked meeting agendas and minutes.',
+      'Review the fictional Alder Crossing pilot, resident search, protected publishing, document alternatives, migration and recovery evidence.',
     indexable: true,
     includeInSitemap: true,
     breadcrumb: [
@@ -328,7 +348,7 @@ export const ROUTES: readonly RouteMeta[] = [
     navLabel: 'About',
     title: 'About FYTER Digital | Greenville, South Carolina',
     description:
-      'FYTER Digital LLC is a website engineering and digital infrastructure firm founded by Michael Bardsley in Greenville, South Carolina.',
+      'FYTER Digital LLC is a website engineering and digital infrastructure firm co-founded by Michael Bardsley and Stefan Dann in Greenville, South Carolina, built on martial arts discipline.',
     indexable: true,
     includeInSitemap: true,
     breadcrumb: [
@@ -381,8 +401,8 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     id: 'audit',
     path: '/audit',
-    navLabel: 'Get a Website Audit',
-    title: 'Request a Free Website Audit | FYTER Digital',
+    navLabel: 'Request a website review',
+    title: 'Request a Website Review | FYTER Digital',
     description:
       'Request a manual review of your public website covering mobile usability, page speed, search basics, accessibility barriers and contact paths.',
     indexable: true,
@@ -465,14 +485,41 @@ export function getSitemapRoutes(): RouteMeta[] {
 }
 
 /**
- * Header navigation groups — single source of truth matching section 03.
+ * Header navigation groups — Phase 6R corporate architecture preserving every route.
  */
 export const HEADER_NAV = {
   solutions: {
     label: 'Solutions',
+    overview: { label: 'Services Overview', path: '/services' },
+    audit: { label: 'Get a Website Audit', path: '/audit' },
+    groups: [
+      {
+        heading: 'Websites & growth',
+        items: [
+          { label: 'Website design & redesign', path: '/services/website-design' },
+          { label: 'Local search & listings', path: '/services/local-search' },
+          { label: 'Inquiry routing & automation', path: '/services/automation' },
+        ],
+      },
+      {
+        heading: 'Public sector & quality',
+        items: [
+          { label: 'Municipal CMS & migration', path: '/services/municipal-websites' },
+          { label: 'Accessibility', path: '/services/accessibility' },
+        ],
+      },
+      {
+        heading: 'Operations & scale',
+        items: [
+          { label: 'Hosting & maintenance', path: '/services/hosting' },
+          { label: 'Multi-location systems', path: '/services/multi-location' },
+        ],
+      },
+    ],
     items: [
       { label: 'Commercial', description: 'Local businesses, trades, retail and regional teams', path: '/commercial' },
       { label: 'Government', description: 'Municipalities, counties and public agencies', path: '/government' },
+      { label: 'Procurement & Qualifications', description: '13-step implementation and printable overview', path: '/government/procurement' },
       { label: 'Enterprise', description: 'Multi-location standards and local workflows', path: '/enterprise' },
       { label: 'Get a Website Audit', description: 'Request a manual review of your public website', path: '/audit' },
     ],
@@ -482,24 +529,24 @@ export const HEADER_NAV = {
     overview: { label: 'Services Overview', path: '/services' },
     groups: [
       {
-        heading: 'Business',
+        heading: 'Creating a site',
         items: [
           { label: 'Website design & redesign', path: '/services/website-design' },
           { label: 'Local search & listings', path: '/services/local-search' },
-          { label: 'Inquiry routing & automation', path: '/services/automation' },
         ],
       },
       {
-        heading: 'Public sector',
+        heading: 'Running & hardening',
         items: [
-          { label: 'Municipal CMS & migration', path: '/services/municipal-websites' },
+          { label: 'Inquiry routing & automation', path: '/services/automation' },
+          { label: 'Hosting & maintenance', path: '/services/hosting' },
           { label: 'Accessibility', path: '/services/accessibility' },
         ],
       },
       {
-        heading: 'Shared infrastructure',
+        heading: 'Public & multi-location',
         items: [
-          { label: 'Hosting & maintenance', path: '/services/hosting' },
+          { label: 'Municipal CMS & migration', path: '/services/municipal-websites' },
           { label: 'Multi-location systems', path: '/services/multi-location' },
         ],
       },
@@ -509,12 +556,38 @@ export const HEADER_NAV = {
       { label: 'Commercial pricing', path: '/pricing' },
     ],
   },
-  government: {
-    label: 'Government',
+  work: {
+    label: 'Work',
     items: [
-      { label: 'Government Overview', description: 'Resident services, editing roles and accessibility', path: '/government' },
-      { label: 'Municipal Demonstration', description: 'Explore the fictional Town of Alder Crossing', path: '/demo/municipal' },
-      { label: 'Procurement & Qualifications', description: '13-step implementation and printable overview', path: '/government/procurement' },
+      { label: 'Our Work', description: 'Case studies, internal work and fictional examples', path: '/work' },
+      { label: 'Service estimate demo', description: 'Interactive fictional appliance repair request flow', path: '/demo/service' },
+      { label: 'Municipal resident demo', description: 'Explore the fictional Town of Alder Crossing', path: '/demo/municipal' },
+      { label: 'Municipal staff publishing', description: 'Simulated draft, review and release workflow', path: '/demo/municipal?view=publishing' },
+      { label: 'ONE HOUSE owner preview', description: 'Multi-location concept and 24 proposed modules', path: '/enterprise#owner-preview' },
+      { label: 'FYTER Digital flagship', description: 'How this website itself was built and tested', path: '/work/fyter-digital' },
+    ],
+  },
+  resources: {
+    label: 'Resources',
+    items: [
+      { label: 'Commercial pricing', description: 'Essential, Growth, Advanced and Enterprise options', path: '/pricing' },
+      { label: 'Procurement & Qualifications', description: '13-step municipal sequence and evaluation guide', path: '/government/procurement' },
+      { label: 'Delivery process', description: 'Six stages from written scope to launch handoff', path: '/process' },
+      { label: 'Account & content ownership', description: 'Domains, source code, exports and access roles', path: '/process#ownership' },
+      { label: 'Maintenance & support', description: 'Optional patching, restore checks and offboarding', path: '/process#support' },
+      { label: 'Accessibility statement', description: 'Keyboard, contrast and public-sector testing scope', path: '/accessibility' },
+      { label: 'Get a Website Audit', description: 'Request a manual review of your public site', path: '/audit' },
+      { label: 'Contact FYTER Digital', description: 'Inquiries, solicitation questions and direct phone', path: '/contact' },
+    ],
+  },
+  process: {
+    label: 'Process',
+    items: [
+      { label: 'Delivery process', description: 'Six stages from written scope to launch handoff', path: '/process' },
+      { label: 'Account & content ownership', description: 'Domains, source code, exports and access roles', path: '/process#ownership' },
+      { label: 'Maintenance & support', description: 'Optional patching, restore checks and offboarding', path: '/process#support' },
+      { label: 'Procurement & Qualifications', description: '13-step municipal sequence and evaluation guide', path: '/government/procurement' },
+      { label: 'Accessibility statement', description: 'Keyboard, contrast and public-sector testing scope', path: '/accessibility' },
     ],
   },
 } as const;
@@ -527,36 +600,41 @@ export const FOOTER_GROUPS = [
       { label: 'Government', path: '/government' },
       { label: 'Enterprise', path: '/enterprise' },
       { label: 'Services Overview', path: '/services' },
-      { label: 'Get a Website Audit', path: '/audit' },
-    ],
-  },
-  {
-    heading: 'Work & process',
-    links: [
-      { label: 'Our Work', path: '/work' },
-      { label: 'Service estimate demo', path: '/demo/service' },
-      { label: 'Municipal demonstration', path: '/demo/municipal' },
-      { label: 'Process', path: '/process' },
-      { label: 'Commercial pricing', path: '/pricing' },
-    ],
-  },
-  {
-    heading: 'Start a project',
-    links: [
-      { label: 'Request a Proposal', path: '/proposal' },
-      { label: 'Contact', path: '/contact' },
-      { label: 'Procurement & Qualifications', path: '/government/procurement' },
+      { label: 'Website design & redesign', path: '/services/website-design' },
+      { label: 'Local search & listings', path: '/services/local-search' },
+      { label: 'Inquiry routing & automation', path: '/services/automation' },
+      { label: 'Municipal CMS & migration', path: '/services/municipal-websites' },
       { label: 'Accessibility', path: '/services/accessibility' },
+      { label: 'Hosting & maintenance', path: '/services/hosting' },
+      { label: 'Multi-location systems', path: '/services/multi-location' },
     ],
   },
   {
     heading: 'Company',
     links: [
       { label: 'About FYTER Digital', path: '/about' },
+      { label: 'Our Work', path: '/work' },
+      { label: 'FYTER Digital flagship', path: '/work/fyter-digital' },
+      { label: 'ONE HOUSE concept', path: '/work/one-house' },
+      { label: 'ONE HOUSE preview', path: '/enterprise#owner-preview' },
+      { label: 'Service estimate demo', path: '/demo/service' },
+      { label: 'Municipal demonstration', path: '/demo/municipal' },
+      { label: 'Delivery process', path: '/process' },
+      { label: 'Contact', path: '/contact' },
+      { label: 'Request a Proposal', path: '/proposal' },
+    ],
+  },
+  {
+    heading: 'Resources',
+    links: [
+      { label: 'Commercial pricing', path: '/pricing' },
+      { label: 'Procurement & Qualifications', path: '/government/procurement' },
+      { label: 'Get a Website Audit', path: '/audit' },
+      { label: 'Account ownership', path: '/process#ownership' },
+      { label: 'Maintenance & support', path: '/process#support' },
       { label: 'Accessibility Statement', path: '/accessibility' },
       { label: 'Privacy Policy', path: '/privacy' },
       { label: 'Terms of Service', path: '/terms' },
-      { label: COMPANY.email, path: `mailto:${COMPANY.email}`, external: true },
     ],
   },
 ] as const;
@@ -570,11 +648,12 @@ export function buildJsonLd(route: RouteMeta, productionOrigin: string | null): 
     '@type': 'Organization',
     name: COMPANY.legalName,
     alternateName: COMPANY.brandName,
-    email: COMPANY.email,
-    founder: {
+    telephone: COMPANY.phoneHref.slice(4),
+    ...(COMPANY.email ? { email: COMPANY.email } : {}),
+    founder: COMPANY.coFounders.map((person) => ({
       '@type': 'Person',
-      name: COMPANY.founder,
-    },
+      name: person.name,
+    })),
     areaServed: [
       { '@type': 'City', name: 'Greenville', containedInPlace: { '@type': 'State', name: 'South Carolina' } },
       { '@type': 'City', name: 'Spartanburg', containedInPlace: { '@type': 'State', name: 'South Carolina' } },

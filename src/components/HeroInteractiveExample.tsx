@@ -11,24 +11,18 @@ export function HeroInteractiveExample() {
   const { playToggle, triggerHaptic } = useSensory();
 
   return (
-    <div className="rounded-xl border border-[#2c4e7c] bg-[var(--paper)] text-[var(--text)] overflow-hidden shadow-[0_28px_70px_-24px_rgba(0,0,0,0.82),0_0_0_1px_rgba(102,163,255,0.18)]">
-      {/* Electric-blue top registration hairline */}
-      <div
-        aria-hidden="true"
-        className="h-[3px] w-full bg-gradient-to-r from-[#155eef] via-[#66a3ff] to-[#155eef]"
-      />
-
+    <div className="branded-panel text-[var(--text)] shadow-[0_28px_70px_-24px_rgba(0,0,0,0.82)]">
       {/* Slim caption rail with deliberate Business / Community toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hairline)] bg-[#f4f7fc] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hairline)] bg-[var(--card-surface-alt)] px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[var(--primary)]" aria-hidden="true" />
+          <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[var(--theme-accent)]" aria-hidden="true" />
           <span className="figure-label text-[var(--text)]">Interactive example</span>
         </div>
 
         <div
           role="group"
           aria-label="Choose interactive example path"
-          className="inline-flex rounded-md border border-[var(--control-border)] bg-[var(--paper)] p-0.5"
+          className="inline-flex rounded-md border border-[var(--control-border)] bg-[var(--input-surface)] p-0.5"
         >
           <button
             type="button"
@@ -38,10 +32,10 @@ export function HeroInteractiveExample() {
               playToggle(-0.25);
               triggerHaptic('select');
             }}
-            className={`min-h-[36px] rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`min-h-[44px] rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
               mode === 'business'
-                ? 'bg-[var(--obsidian)] text-white'
-                : 'text-[var(--text)] hover:bg-[var(--wash)]'
+                ? 'bg-[var(--primary)] text-white'
+                : 'text-[var(--text)] hover:bg-[var(--card-surface)]'
             }`}
           >
             Business
@@ -54,10 +48,10 @@ export function HeroInteractiveExample() {
               playToggle(0.25);
               triggerHaptic('select');
             }}
-            className={`min-h-[36px] rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`min-h-[44px] rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
               mode === 'community'
                 ? 'bg-[var(--municipal-accent)] text-white'
-                : 'text-[var(--text)] hover:bg-[var(--wash)]'
+                : 'text-[var(--text)] hover:bg-[var(--card-surface)]'
             }`}
           >
             Community

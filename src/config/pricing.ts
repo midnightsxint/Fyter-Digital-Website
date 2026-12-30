@@ -2,15 +2,29 @@
  * Centralized commercial pricing tier metadata.
  * No dollar amounts are published until separately supplied and approved.
  */
+import type { Division, ServiceSlugOption } from '../shared/inquirySchema';
+
 export type CommercialTierSlug = 'essential' | 'growth' | 'advanced' | 'enterprise';
+export type PricingGoalId = 'launch' | 'inquiries' | 'systems' | 'locations';
 
 export interface PricingTier {
   slug: CommercialTierSlug;
+  goalId: PricingGoalId;
+  goalLabel: string;
   name: string;
   tagline: string;
+  goodFitWhen: string;
   scopeSummary: string;
   deliverables: string[];
+  customerInput: string;
   dependencies: string;
+  separateOptions: string[];
+  example: {
+    label: string;
+    path: string;
+  };
+  defaultDivision: Exclude<Division, 'government'>;
+  defaultService: Exclude<ServiceSlugOption, 'general-scope'>;
   // Centralized pricing slots — null until approved for publication.
   amount: number | null;
   currency: 'USD';
@@ -22,16 +36,32 @@ export interface PricingTier {
 export const COMMERCIAL_TIERS: readonly PricingTier[] = [
   {
     slug: 'essential',
+    goalId: 'launch',
+    goalLabel: 'Launch a site',
     name: 'Essential',
-    tagline: 'Establish a professional presence.',
-    scopeSummary: 'Core service and contact pages, mobile layout, inquiry form and search foundations.',
+    tagline: 'Establish a clear mobile presence.',
+    goodFitWhen:
+      'Good fit when you need a dependable, phone-friendly site covering core services, hours and contact details.',
+    scopeSummary: 'Which services and areas should customers find first?',
     deliverables: [
-      'Core service and contact pages structured around customer questions',
-      'Responsive mobile and desktop layout with keyboard-accessible navigation',
-      'Validated inquiry form with clear routing destination',
-      'Search foundations: titles, descriptions, headings and internal links',
+      'Responsive service and contact pages',
+      'Navigation and search titles',
+      'Accessible inquiry errors',
+      'Launch checks and editing guide',
     ],
-    dependencies: 'Approved business copy, logo files, service area list, domain registrar access by invitation and authorized photos.',
+    customerInput: 'Services, coverage area, photos and contact',
+    dependencies: 'Confirm domain registrar access and who approves final text before launch.',
+    separateOptions: [
+      'Ongoing hosting, backups and update plans',
+      'Additional service or location pages beyond initial outline',
+      'Photography, video or digital signage scoped separately',
+    ],
+    example: {
+      label: 'Preview service site design',
+      path: '/services/website-design',
+    },
+    defaultDivision: 'commercial',
+    defaultService: 'website-design',
     amount: null,
     currency: 'USD',
     cadence: null,
@@ -40,16 +70,32 @@ export const COMMERCIAL_TIERS: readonly PricingTier[] = [
   },
   {
     slug: 'growth',
+    goalId: 'inquiries',
+    goalLabel: 'Get more inquiries',
     name: 'Growth',
-    tagline: 'Connect customer interest to your team.',
-    scopeSummary: 'Expanded service pages, landing pages, lead routing and scoped booking or CRM connection.',
+    tagline: 'Turn local searches into routed requests.',
+    goodFitWhen:
+      'Good fit when you want dedicated service or area pages and clear inquiry ownership for one team or owner.',
+    scopeSummary: 'Where should new requests go, and who follows up?',
     deliverables: [
-      'Expanded individual service and service-area pages',
-      'Campaign or referral landing pages with clear conversion paths',
-      'Structured lead routing to the responsible person or shared inbox',
-      'Scoped booking request or CRM integration following vendor access review',
+      'Service and location pages',
+      'Search descriptions and internal links',
+      'Quote routing',
+      'Editing practice',
     ],
-    dependencies: 'All Essential inputs plus CRM or booking platform access, provider licensing approval and lead ownership rules.',
+    customerInput: 'Request owner and content approver',
+    dependencies: 'Assign the inbox or owner handling incoming requests and verify listing access if included.',
+    separateOptions: [
+      'Listing reconciliation and QR/NFC review materials',
+      'Optional ongoing maintenance and content updates',
+      'CRM connectors or multi-step conditional quote workflows',
+    ],
+    example: {
+      label: 'Try the service estimate demo',
+      path: '/demo/service',
+    },
+    defaultDivision: 'commercial',
+    defaultService: 'website-design',
     amount: null,
     currency: 'USD',
     cadence: null,
@@ -58,16 +104,32 @@ export const COMMERCIAL_TIERS: readonly PricingTier[] = [
   },
   {
     slug: 'advanced',
+    goalId: 'systems',
+    goalLabel: 'Connect systems',
     name: 'Advanced',
-    tagline: 'Support a more complex workflow.',
-    scopeSummary: 'Custom content structure, conditional forms, migration and selected integrations following discovery.',
+    tagline: 'Connect multi-step requests to approved tools.',
+    goodFitWhen:
+      'Good fit when you are migrating content or connecting conditional forms to an authorized calendar or CRM.',
+    scopeSummary: 'Which existing systems and content need to move?',
     deliverables: [
-      'Custom content collections and editorial templates',
-      'Conditional multi-step inquiry or intake forms',
-      'Content migration planning and URL redirect mapping from an existing site',
-      'Selected third-party integrations documented with failure fallbacks',
+      'Inventory and redirects',
+      'Conditional forms',
+      'An approved business-tool connection',
+      'Recovery checks',
     ],
-    dependencies: 'Discovery review of legacy exports, third-party API permissions, data retention rules and acceptance criteria.',
+    customerInput: 'Vendor access, permission and fee confirmation',
+    dependencies: 'Third-party API credentials, license fees and vendor permissions must be confirmed in writing.',
+    separateOptions: [
+      'External CRM, booking or middleware subscription fees',
+      'Additional integrations beyond the agreed connection',
+      'Ongoing monitoring, patching and restore testing',
+    ],
+    example: {
+      label: 'Read the estimate flow case study',
+      path: '/work/service-estimate',
+    },
+    defaultDivision: 'commercial',
+    defaultService: 'automation',
     amount: null,
     currency: 'USD',
     cadence: null,
@@ -76,16 +138,32 @@ export const COMMERCIAL_TIERS: readonly PricingTier[] = [
   },
   {
     slug: 'enterprise',
+    goalId: 'locations',
+    goalLabel: 'Coordinate locations',
     name: 'Enterprise',
-    tagline: 'Coordinate multiple locations.',
-    scopeSummary: 'Shared templates, location records, access roles and a phased rollout proposal.',
+    tagline: 'Coordinate standards across branches.',
+    goodFitWhen:
+      'Good fit when multiple locations share brand rules while local managers update approved branch details.',
+    scopeSummary: 'What should local managers control across your locations?',
     deliverables: [
-      'Shared brand and page templates governed from one standard',
-      'Structured location records for hours, services, signage and contact details',
-      'Role-based editing boundaries between central owners and branch managers',
-      'Pilot-first rollout plan starting with one location before expansion',
+      'Shared design',
+      'Local roles',
+      'Integration and export plan',
+      'Pilot and training',
     ],
-    dependencies: 'Location roster, listing ownership verification, brand governance rules and branch manager review process.',
+    customerInput: 'Pilot location and access and support owners',
+    dependencies: 'Select one pilot branch and confirm security, access and support owners before rollout.',
+    separateOptions: [
+      'Per-location rollout waves beyond the pilot',
+      'Separate signage hardware, player software and licenses',
+      'Custom SLA, uptime monitoring or external system fees',
+    ],
+    example: {
+      label: 'Inspect the ONE HOUSE owner preview',
+      path: '/enterprise#owner-preview',
+    },
+    defaultDivision: 'enterprise',
+    defaultService: 'multi-location',
     amount: null,
     currency: 'USD',
     cadence: null,
@@ -94,7 +172,39 @@ export const COMMERCIAL_TIERS: readonly PricingTier[] = [
   },
 ] as const;
 
+export const COST_CATEGORIES = [
+  {
+    id: 'one-time',
+    title: 'One-time build work',
+    detail: 'Discovery, page structure, responsive templates, forms, content setup, redirect mapping, testing and launch handoff defined in your written proposal.',
+  },
+  {
+    id: 'ongoing',
+    title: 'Optional ongoing maintenance',
+    detail: 'Separately quoted hosting, software updates, backups, periodic restore checks, accessibility reviews and requested content edits.',
+  },
+  {
+    id: 'external',
+    title: 'External and third-party costs',
+    detail: 'Domain registration, email accounts, CRM or booking licenses, paid stock media, photography, video production, signage hardware and player software billed by their respective providers.',
+  },
+] as const;
+
+export const PRICE_DRIVERS = [
+  'Content volume and number of unique page layouts',
+  'Number of locations or service areas needing individual pages',
+  'Existing documents, PDFs and migration/redirect work',
+  'Integrations with calendars, CRM or external systems',
+  'Staff training, approval roles and handoff workshops',
+  'Ongoing support scope, backups and restore testing cadence',
+] as const;
+
 export function getCommercialTier(slug: string | null | undefined): PricingTier | undefined {
   if (!slug) return undefined;
   return COMMERCIAL_TIERS.find((tier) => tier.slug === slug);
+}
+
+export function getCommercialTierByGoal(goalId: string | null | undefined): PricingTier | undefined {
+  if (!goalId) return undefined;
+  return COMMERCIAL_TIERS.find((tier) => tier.goalId === goalId);
 }

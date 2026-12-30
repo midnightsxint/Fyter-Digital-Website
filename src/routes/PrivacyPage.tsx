@@ -1,3 +1,4 @@
+import { DirectContact } from '../components/DirectContact';
 import React from 'react';
 import { DarkPageHero, SectionRule } from '../components/EditorialPrimitives';
 import { COMPANY } from '../config/company';
@@ -26,10 +27,8 @@ export function PrivacyPage() {
               Proposal, contact and audit forms ask only for the fields needed to understand your project—such as your
               name, organization, email address, website URL (if provided), requested service and project notes. No file
               uploads are accepted. When online delivery is unavailable in this environment, forms do not submit or
-              store your entries on a server; you can email{' '}
-              <a href={`mailto:${COMPANY.email}`} className="inline-link font-medium">
-                {COMPANY.email}
-              </a>{' '}
+              store your entries on a server. You can reach us at{' '}
+              <DirectContact className="inline-link font-medium" />{' '}
               directly instead.
             </p>
           </div>
@@ -48,7 +47,9 @@ export function PrivacyPage() {
               Standard hosting infrastructure may record brief request metadata (such as timestamp, route path and
               HTTP status code) to operate and protect the site. The application server does not log inquiry form
               bodies. If an external intake relay or CRM connector is configured for production, submissions are routed
-              exclusively over authenticated HTTPS to that designated FYTER Digital intake destination.
+              over HTTPS to the designated intake destination. We include the form type and a limited campaign code,
+              without the full referring URL. We use these details to respond to your request. A request does not
+              subscribe you to marketing emails.
             </p>
           </div>
 
@@ -67,12 +68,18 @@ export function PrivacyPage() {
           <div className="space-y-2">
             <h2 className="text-xl font-bold text-[var(--text)]">Retention &amp; requests</h2>
             <p className="text-[var(--secondary)] leading-relaxed">
-              Project inquiries are kept only as long as reasonably needed to respond, evaluate scope or manage an
+              When intake is enabled, authorized operators can review a request in our private queue.
+              We flag overdue requests for review. We remove closed requests on a retention schedule unless a legal or contractual hold applies.
+              We verify identity before acting on privacy requests. Copies in restricted exports and backups have separate deletion schedules.
+              To limit repeated submissions, we temporarily store a code derived from the network address.
+              When an external receiver is used, the recovery copy is removed after verified delivery.
+              A staff alert may include a request reference. It does not include form contents.
+              We keep a temporary duplicate-prevention record. Your browser history entry may hold a random
+              retry code or receipt reference, without your form contents, to protect against duplicate submissions on reload.
+              We retain separate correspondence and project inquiries only as needed to respond, evaluate scope or manage an
               active agreement, subject to legal obligations and owner-confirmed retention schedules. To ask about
-              access, correction or deletion of information you previously emailed or submitted, write to{' '}
-              <a href={`mailto:${COMPANY.email}`} className="inline-link font-medium">
-                {COMPANY.email}
-              </a>
+              access, correction or deletion of information you previously emailed or submitted, contact us at{' '}
+              <DirectContact className="inline-link font-medium" />
               .
             </p>
           </div>

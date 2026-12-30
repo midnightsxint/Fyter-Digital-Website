@@ -1,8 +1,10 @@
+import { OwnerPreview } from '../components/OwnerPreview';
 import React, { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { DarkPageHero, DarkSectionRule, FigureCaption, SectionRule } from '../components/EditorialPrimitives';
 import { SITE_MEDIA } from '../config/media';
 import { findRoute } from '../config/routes';
+import { buildProposalHref } from '../lib/proposalPreset';
 import { Link } from '../lib/router';
 
 interface OneHouseNode {
@@ -84,7 +86,7 @@ export function EnterprisePage() {
         label="Concept architecture"
         title="One operating standard. Room for local decisions."
         description="ONE HOUSE is FYTER Digital’s design concept for managing digital work across locations. It grew from the practical challenge of coordinating a retail website, local listings and in-store media."
-        media={SITE_MEDIA.enterpriseNetwork}
+        media={SITE_MEDIA.p15WarehouseOps}
         footnote={
           <p className="text-sm font-medium text-[#d8e6f8] border-t border-[var(--ink-border)] pt-4 max-w-xl">
             This example illustrates a proposed workflow. It is not a live customer system.
@@ -181,21 +183,34 @@ export function EnterprisePage() {
         </div>
       </DarkSectionRule>
 
+      <div id="owner-preview"><OwnerPreview /></div>
       <SectionRule id="pilot" className="bg-[var(--paper)] text-[var(--text)]">
-        <div className="container-fyter grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8 space-y-3">
+        <div className="container-fyter grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7 space-y-4">
             <FigureCaption figure="Pilot" label="Scoped rollout" />
             <h2 className="section-heading">Start with one location.</h2>
             <p className="text-[var(--secondary)] prose-measure">
               Identify a repeatable task, confirm access and test the handoff before expanding. Loyalty, inventory,
               point-of-sale connections and automated reporting require separate feasibility and data reviews.
             </p>
+            <div className="pt-2">
+              <Link to={buildProposalHref({ division: 'enterprise', service: 'multi-location' })} className="btn-primary">
+                Discuss a Multi-Location Project
+              </Link>
+            </div>
           </div>
-          <div className="lg:col-span-4 lg:flex lg:justify-end">
-            <Link to="/proposal?division=enterprise" className="btn-primary">
-              Discuss a Multi-Location Project
-            </Link>
-          </div>
+          <figure className="lg:col-span-5 overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--wash)]">
+            <img
+              src={SITE_MEDIA.p17TeamReview.src}
+              alt={SITE_MEDIA.p17TeamReview.alt}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[4/3] w-full object-cover object-top"
+            />
+            <figcaption className="px-4 py-2.5 text-xs text-[var(--secondary)]">
+              {SITE_MEDIA.p17TeamReview.note}
+            </figcaption>
+          </figure>
         </div>
       </SectionRule>
     </div>

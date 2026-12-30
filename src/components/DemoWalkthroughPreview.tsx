@@ -32,7 +32,7 @@ export function DemoWalkthroughPreview({ variant }: { variant: 'commercial' | 'm
     ];
     const current = steps[step];
     return (
-      <div className="mt-4 rounded-lg border border-[var(--service-border)] bg-white overflow-hidden">
+      <div className="client-preview-surface mt-4 rounded-lg border border-[var(--service-border)] bg-white overflow-hidden">
         <div className="flex items-center justify-between gap-2 border-b border-[#E6E1D6] bg-[#FAF8F4] px-3.5 py-2">
           <div className="flex items-center gap-1.5" aria-hidden="true">
             <span className="h-2 w-2 rounded-full bg-[#C9C2B3]" />
@@ -80,7 +80,7 @@ export function DemoWalkthroughPreview({ variant }: { variant: 'commercial' | 'm
 
   const query = step === 0 ? 'side' : 'sidewalk';
   return (
-    <div className="mt-4 rounded-lg border border-[var(--municipal-border)] bg-white overflow-hidden">
+    <div className="client-preview-surface mt-4 rounded-lg border border-[var(--municipal-border)] bg-white overflow-hidden">
       <div className="flex items-center justify-between gap-2 border-b border-[var(--municipal-border)] bg-[#F2F7F6] px-3.5 py-2">
         <span className="font-mono text-[10px] uppercase tracking-[0.05em] text-[var(--municipal-accent)]">
           Public record search preview
@@ -106,7 +106,7 @@ export function DemoWalkthroughPreview({ variant }: { variant: 'commercial' | 'm
           className={`rounded-md border px-3 py-2 text-xs transition-all duration-300 ${
             step >= 1
               ? 'border-[var(--municipal-accent)]/40 bg-[#F4F9F8]'
-              : 'border-[var(--municipal-border)] bg-white opacity-70'
+              : 'border-[var(--municipal-border)] bg-white'
           }`}
         >
           <p className="font-semibold text-[var(--text)]">October 8, 2026 · Council Room</p>

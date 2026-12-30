@@ -1,11 +1,9 @@
 import React, { Suspense, lazy, useState } from 'react';
-import { CapabilityStatementModal } from './components/CapabilityStatementModal';
-import { CommandPalette } from './components/CommandPalette';
+import { BuyerDialogs } from './components/BuyerDialogs';
 import { CookiePreferences } from './components/CookiePreferences';
-import { SeoChecklistModal } from './components/SeoChecklistModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FyterUnveil, type UnveilPhase } from './components/FyterUnveil';
-import { ArchitecturalDossierModal } from './components/SensoryWidgets';
+import { useSensory } from './sensory/SensoryEngine';
 import { SoundtrackPlayer } from './components/SoundtrackPlayer';
 import { StudioControlsDock } from './components/StudioControlsDock';
 import { SiteLayout } from './layouts/SiteLayout';
@@ -13,28 +11,60 @@ import { RouterProvider, useRouter } from './lib/router';
 import { SensoryProvider } from './sensory/SensoryEngine';
 import { RainOverlay, SpecViewOverlay, TabOrderXRay, TopographicAtmosphere } from './sensory/SensoryOverlays';
 import { HomePage } from './routes/HomePage';
-import { CommercialPage } from './routes/CommercialPage';
-import { GovernmentPage } from './routes/GovernmentPage';
-import { ProcurementPage } from './routes/ProcurementPage';
-import { EnterprisePage } from './routes/EnterprisePage';
-import { ServicesPage } from './routes/ServicesPage';
-import { ServiceDetailPage } from './routes/ServiceDetailPage';
-import { WorkPage } from './routes/WorkPage';
-import { WorkCasePage } from './routes/WorkCasePage';
-import { ProcessPage } from './routes/ProcessPage';
-import { AboutPage } from './routes/AboutPage';
-import { PricingPage } from './routes/PricingPage';
-import { ProposalPage } from './routes/ProposalPage';
-import { ContactPage } from './routes/ContactPage';
-import { AuditPage } from './routes/AuditPage';
-import { AccessibilityPage } from './routes/AccessibilityPage';
-import { PrivacyPage } from './routes/PrivacyPage';
-import { TermsPage } from './routes/TermsPage';
-import { NotFoundPage } from './routes/NotFoundPage';
-
 // Lazy-load heavier standalone demonstrations in browser builds while keeping SSR clean
 const LazyServiceDemoPage = lazy(() => import('./routes/ServiceDemoPage'));
 const LazyMunicipalDemoPage = lazy(() => import('./routes/MunicipalDemoPage'));
+
+const SpecSheet = lazy(() => import('./components/SensoryWidgets').then(m => ({ default: m.ArchitecturalDossierModal })));
+function OptionalDossier() {
+  const { dossierOpen } = useSensory();
+  return dossierOpen ? <Suspense fallback={<p role="status">Loading spec sheet…</p>}><SpecSheet /></Suspense> : null;
+}
+
+export const OPEN_SOUNDTRACK_EVENT = 'fyter:open-soundtrack';
+export function triggerSoundtrackDock() {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(OPEN_SOUNDTRACK_EVENT));
+}
+
+function OptionalUtilityDock() {
+  const { controlsOpen, setControlsOpen } = useSensory();
+  const [soundtrackVisible, setSoundtrackVisible] = useState(false);
+
+  React.useEffect(() => {
+    const onOpenSoundtrack = () => setSoundtrackVisible(true);
+    const onStartSoundtrack = () => setSoundtrackVisible(true);
+    window.addEventListener(OPEN_SOUNDTRACK_EVENT, onOpenSoundtrack);
+    window.addEventListener('fyter:start-soundtrack', onStartSoundtrack);
+    return () => {
+      window.removeEventListener(OPEN_SOUNDTRACK_EVENT, onOpenSoundtrack);
+      window.removeEventListener('fyter:start-soundtrack', onStartSoundtrack);
+    };
+  }, []);
+
+  if (!controlsOpen && !soundtrackVisible) return null;
+
+  return (
+    <div
+      data-spec-chrome="true"
+      className="no-print studio-dock fixed bottom-4 right-4 z-[60] flex flex-wrap items-end justify-end gap-2 pointer-events-none"
+    >
+      {controlsOpen && <StudioControlsDock />}
+      {soundtrackVisible && <SoundtrackPlayer />}
+      <button
+        type="button"
+        onClick={() => {
+          setControlsOpen(false);
+          setSoundtrackVisible(false);
+        }}
+        aria-label="Hide optional studio tools bar"
+        className="pointer-events-auto inline-flex min-h-[44px] items-center rounded-full border border-[#345d96] bg-[#071b3a]/95 px-3 text-xs font-semibold text-white shadow-lg hover:bg-[#0e2d5c] cursor-pointer"
+      >
+        Hide
+      </button>
+    </div>
+  );
+}
 
 function DemoLoadingState({ label }: { label: string }) {
   return (
@@ -46,7 +76,15 @@ function DemoLoadingState({ label }: { label: string }) {
   );
 }
 
-function RouteSwitch() {
+export const isInquiry = (path: string) => ['/proposal', '/contact', '/audit'].includes(path);
+const LazyInquiries = lazy(() => import('./routes/Inquiries'));
+const LazyInterior = lazy(() => import('./routes/Interior'));
+type RouteProps = {
+  Forms?: React.ComponentType<{ path: string }>;
+  Interior?: React.ComponentType<{ path: string }>;
+};
+
+function RouteSwitch({ Forms, Interior }: RouteProps) {
   const { location } = useRouter();
   const path = location.pathname;
 
@@ -69,52 +107,43 @@ function RouteSwitch() {
   let content: React.ReactNode;
   if (path === '/') {
     content = <HomePage />;
-  } else if (path === '/commercial') {
-    content = <CommercialPage />;
-  } else if (path === '/government') {
-    content = <GovernmentPage />;
-  } else if (path === '/government/procurement') {
-    content = <ProcurementPage />;
-  } else if (path === '/enterprise') {
-    content = <EnterprisePage />;
-  } else if (path === '/services') {
-    content = <ServicesPage />;
-  } else if (path.startsWith('/services/')) {
-    const slug = path.slice('/services/'.length);
-    content = <ServiceDetailPage slug={slug} />;
-  } else if (path === '/work') {
-    content = <WorkPage />;
-  } else if (path.startsWith('/work/')) {
-    const slug = path.slice('/work/'.length);
-    content = <WorkCasePage slug={slug} />;
-  } else if (path === '/process') {
-    content = <ProcessPage />;
-  } else if (path === '/about') {
-    content = <AboutPage />;
-  } else if (path === '/pricing') {
-    content = <PricingPage />;
-  } else if (path === '/proposal') {
-    content = <ProposalPage />;
-  } else if (path === '/contact') {
-    content = <ContactPage />;
-  } else if (path === '/audit') {
-    content = <AuditPage />;
-  } else if (path === '/accessibility') {
-    content = <AccessibilityPage />;
-  } else if (path === '/privacy') {
-    content = <PrivacyPage />;
-  } else if (path === '/terms') {
-    content = <TermsPage />;
+  } else if (isInquiry(path)) {
+    content = Forms ? (
+      <Forms path={path} />
+    ) : (
+      <Suspense
+        fallback={
+          <p role="status" className="bg-[var(--card-surface)] text-[var(--text)] p-8">
+            Loading the request form…
+          </p>
+        }
+      >
+        <LazyInquiries path={path} />
+      </Suspense>
+    );
   } else {
-    content = <NotFoundPage />;
+    content = Interior ? (
+      <Interior path={path} />
+    ) : (
+      <Suspense
+        fallback={
+          <p role="status" className="bg-[var(--card-surface)] text-[var(--text)] p-8">
+            Loading page…
+          </p>
+        }
+      >
+        <LazyInterior path={path} />
+      </Suspense>
+    );
   }
 
   return <SiteLayout>{content}</SiteLayout>;
 }
 
-export function App({ initialPath }: { initialPath?: string }) {
+export function App({ initialPath, Forms, Interior }: { initialPath?: string } & RouteProps) {
   const [unveilPhase, setUnveilPhase] = useState<UnveilPhase>('idle');
-  const isHoldingIntro = unveilPhase === 'enter' || unveilPhase === 'laser' || unveilPhase === 'armed';
+  const isHoldingIntro =
+    unveilPhase === 'loading' || unveilPhase === 'ready' || unveilPhase === 'armed';
   const isUnveiling = unveilPhase === 'split';
 
   return (
@@ -137,18 +166,13 @@ export function App({ initialPath }: { initialPath?: string }) {
           >
             <TopographicAtmosphere />
             <RainOverlay />
-            <RouteSwitch />
+            <RouteSwitch Forms={Forms} Interior={Interior} />
             <SpecViewOverlay />
             <TabOrderXRay />
-            <CommandPalette />
-            <ArchitecturalDossierModal />
+            <BuyerDialogs />
+            <OptionalDossier />
             <CookiePreferences />
-            <CapabilityStatementModal />
-            <SeoChecklistModal />
-            <div className="no-print pointer-events-none fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex items-end gap-2.5">
-              <StudioControlsDock />
-              <SoundtrackPlayer />
-            </div>
+            <OptionalUtilityDock />
           </div>
         </RouterProvider>
       </SensoryProvider>

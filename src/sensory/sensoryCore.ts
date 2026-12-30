@@ -3,7 +3,7 @@
  * Fully SSR-safe and unit-tested with node:test.
  */
 
-export type ThemeMode = 'obsidian' | 'greenville-twilight' | 'blue-ridge' | 'civic-paper';
+export type ThemeMode = 'obsidian' | 'greenville-twilight' | 'blue-ridge' | 'retro-house' | 'civic-paper';
 export type SkyPhase = 'morning' | 'daylight' | 'blue-hour' | 'night';
 export type HapticKind = 'select' | 'stepComplete' | 'resetClear' | 'failover' | 'tick';
 
@@ -30,7 +30,7 @@ export const THEME_MODES: readonly ThemeMeta[] = [
     shortLabel: 'Reedy River',
     detail: 'Liberty Bridge sunset & river teal',
     swatch: 'linear-gradient(135deg, #1b1130 0%, #8b3b6b 45%, #0e7490 100%)',
-    imageSrc: '/assets/aistudio/IMG_0546_dfe563b6.jpeg',
+    imageSrc: '/assets/aistudio/IMG_0546_dfe563b6.webp',
   },
   {
     id: 'blue-ridge',
@@ -38,24 +38,44 @@ export const THEME_MODES: readonly ThemeMeta[] = [
     shortLabel: 'Blue Ridge',
     detail: 'Misty alpine ridges & golden light',
     swatch: 'linear-gradient(135deg, #0b1b26 0%, #2c5b7c 55%, #c59b2d 100%)',
-    imageSrc: '/assets/aistudio/IMG_0547_b3b22804.jpeg',
+    imageSrc: '/assets/aistudio/IMG_0547_b3b22804.webp',
+  },
+  {
+    id: 'retro-house',
+    label: '90s Deep House',
+    shortLabel: 'Deep House',
+    detail: 'Analog amber glow & late-night indigo',
+    swatch: 'linear-gradient(135deg, #0c0918 0%, #2a1845 44%, #0d9488 76%, #e8a849 100%)',
+    imageSrc: '/src/assets/images/deep_house_studio_1798477726282.webp',
   },
   {
     id: 'civic-paper',
-    label: 'Civic Paper',
-    shortLabel: 'Paper',
-    detail: 'Zero-motion high-contrast reading',
-    swatch: 'linear-gradient(135deg, #f8f7f4 0%, #e7e5de 60%, #0f172a 100%)',
+    label: 'Crisp Light (Default)',
+    shortLabel: 'Light',
+    detail: 'White canvas, deep navy & FYTER blue',
+    swatch: 'linear-gradient(135deg, #FFFFFF 0%, #EDF4FF 55%, #0755E9 100%)',
   },
 ] as const;
+
+export const DEFAULT_THEME_MODE: ThemeMode = 'civic-paper';
 
 export function isThemeMode(value: unknown): value is ThemeMode {
   return (
     value === 'obsidian' ||
     value === 'greenville-twilight' ||
     value === 'blue-ridge' ||
+    value === 'retro-house' ||
     value === 'civic-paper'
   );
+}
+
+/**
+ * Resolves the initial appearance mode from persisted storage, respecting
+ * interface-preference consent and safely defaulting to light Civic Paper.
+ */
+export function resolveInitialTheme(saved: unknown, rememberPrefs: boolean): ThemeMode {
+  if (!rememberPrefs) return DEFAULT_THEME_MODE;
+  return isThemeMode(saved) ? saved : DEFAULT_THEME_MODE;
 }
 
 export interface SkyProfile {

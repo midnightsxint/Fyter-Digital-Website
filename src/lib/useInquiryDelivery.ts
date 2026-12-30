@@ -1,15 +1,33 @@
+import { campaignCode, measure } from './measurement';
 import { useEffect, useRef, useState } from 'react';
 import {
   buildClientRequestId,
   extractFieldErrors,
   inquiryPayloadSchema,
+  resolveDivisionFromPayload,
+  resolveIntentFromPayload,
   type DeliveryReceipt,
   type FieldErrorMap,
   type InquiryPayload,
 } from '../shared/inquirySchema';
 import type { DeliveryMode } from '../components/InquiryFeedback';
+import {
+  classifyInquiryHttpResponse,
+  parseDeliveryMode,
+  restoreAttemptId,
+  restoreSavedReceipt,
+} from './inquiryDeliveryState';
 
-export type SubmitPhase = 'idle' | 'sending' | 'confirmed' | 'timeout' | 'rate_limited' | 'error' | 'unavailable' | 'draft_reviewed';
+export type SubmitPhase =
+  | 'idle'
+  | 'sending'
+  | 'accepted'
+  | 'timeout'
+  | 'rate_limited'
+  | 'error'
+  | 'conflict'
+  | 'unavailable'
+  | 'draft_reviewed';
 
 export function useInquiryDelivery() {
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('checking');
@@ -27,9 +45,9 @@ export function useInquiryDelivery() {
     let active = true;
     fetch('/api/inquiries/status', { headers: { Accept: 'application/json' } })
       .then((res) => (res.ok ? res.json() : { configured: false }))
-      .then((data: { configured?: boolean }) => {
+      .then((data: unknown) => {
         if (!active) return;
-        setDeliveryMode(data.configured === true ? 'configured' : 'unavailable');
+        setDeliveryMode(parseDeliveryMode(data));
       })
       .catch(() => {
         if (!active) return;
@@ -46,7 +64,44 @@ export function useInquiryDelivery() {
     });
   };
 
+  // Restore only approved opaque retry/receipt references scoped to this route.
+  useEffect(() => {
+    const savedAttempt = restoreAttemptId(history.state?.fyterAttempt, location.pathname);
+    if (savedAttempt) {
+      attemptIdRef.current = savedAttempt;
+    }
+    const savedReceipt = restoreSavedReceipt(
+      history.state?.fyterReceipt,
+      location.pathname + location.search,
+    );
+    if (savedReceipt) {
+      setReceipt(savedReceipt);
+      setPhase('accepted');
+      setStatusMessage('Request received for processing.');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (
+      phase === 'accepted' ||
+      phase === 'draft_reviewed' ||
+      phase === 'timeout' ||
+      phase === 'rate_limited' ||
+      phase === 'conflict' ||
+      phase === 'unavailable'
+    ) {
+      const el = document.querySelector<HTMLElement>('[data-inquiry-outcome]');
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ block: 'center' });
+    }
+  }, [phase, draftSummary]);
+
   const resetAttempt = () => {
+    try {
+      history.replaceState({ ...history.state, fyterAttempt: null, fyterReceipt: null }, '');
+    } catch {
+      /* private context */
+    }
     attemptIdRef.current = buildClientRequestId();
     setPhase('idle');
     setErrors({});
@@ -57,23 +112,45 @@ export function useInquiryDelivery() {
 
   const submit = async (rawPayload: unknown, displaySummary?: Record<string, string | undefined>) => {
     if (inFlightRef.current) return;
+    if (deliveryMode === 'checking') {
+      setStatusMessage('Checking online delivery…');
+      return;
+    }
     setErrors({});
-    setStatusMessage('');
+    setStatusMessage('Validating your request…');
 
     const parsed = inquiryPayloadSchema.safeParse(rawPayload);
     if (!parsed.success) {
+      setStatusMessage('Please review the highlighted fields.');
       setErrors(extractFieldErrors(parsed.error));
       setPhase('error');
       focusErrorSummary();
       return;
     }
 
+    // Preserve only an opaque retry key across reloads of the same history entry.
+    if (deliveryMode === 'configured') {
+      try {
+        const previous = restoreAttemptId(history.state?.fyterAttempt, location.pathname);
+        if (previous) {
+          attemptIdRef.current = previous;
+        }
+        history.replaceState(
+          { ...history.state, fyterAttempt: { path: location.pathname, id: attemptIdRef.current } },
+          '',
+        );
+      } catch {
+        /* Isolated browsers still have the in-memory attempt. */
+      }
+    }
+
     const payload: InquiryPayload = {
       ...parsed.data,
       idempotencyKey: attemptIdRef.current,
+      campaignCode: campaignCode(),
     };
 
-    // Unconfigured delivery mode: validate locally and render honest local draft review with zero fake send.
+    // Unconfigured delivery mode: validate locally and render honest local draft review with zero POSTs.
     if (deliveryMode !== 'configured') {
       setDraftSummary(displaySummary ?? {});
       setPhase('draft_reviewed');
@@ -83,12 +160,14 @@ export function useInquiryDelivery() {
       return;
     }
 
+    const category = resolveDivisionFromPayload(payload) + '/' + resolveIntentFromPayload(payload);
+    let accepted = false;
     inFlightRef.current = true;
     setPhase('sending');
     setStatusMessage('Sending your request…');
 
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 10000);
+    const timer = window.setTimeout(() => controller.abort(), 18000);
 
     try {
       const response = await fetch('/api/inquiries', {
@@ -101,53 +180,74 @@ export function useInquiryDelivery() {
         signal: controller.signal,
       });
 
-      window.clearTimeout(timer);
+      const body = await response.json().catch(() => null);
+      const outcome = classifyInquiryHttpResponse(response.status, body);
 
-      if (response.status === 200 || response.status === 201) {
-        const data = (await response.json()) as DeliveryReceipt;
-        if (data && data.status === 'accepted' && data.requestId) {
-          setReceipt(data);
-          setPhase('confirmed');
-          setStatusMessage('We received your request.');
-          attemptIdRef.current = buildClientRequestId();
-          return;
+      if (outcome.kind === 'accepted') {
+        accepted = true;
+        try {
+          if (history.state?.fyterAttempt?.id === payload.idempotencyKey) {
+            history.replaceState(
+              {
+                ...history.state,
+                fyterAttempt: null,
+                fyterReceipt: {
+                  path: location.pathname + location.search,
+                  id: outcome.receipt.requestId,
+                  local: outcome.receipt.capture === 'first-party',
+                },
+              },
+              '',
+            );
+          }
+        } catch {
+          /* Do not turn an accepted request into an error. */
         }
-        setPhase('timeout');
-        setStatusMessage('We couldn’t confirm receipt. Please retry or email us.');
+        measure('inquiry_accepted', category);
+        if (outcome.receipt.crmSyncStatus === 'synced') measure('crm_synced', category);
+        setReceipt(outcome.receipt);
+        setPhase('accepted');
+        setStatusMessage(outcome.message);
+        attemptIdRef.current = buildClientRequestId();
         return;
       }
 
-      if (response.status === 429) {
+      if (outcome.kind === 'rate_limited') {
         setPhase('rate_limited');
-        setStatusMessage('Please wait before trying again, or contact us by email.');
+        setStatusMessage(outcome.message);
         return;
       }
 
-      if (response.status === 503) {
+      if (outcome.kind === 'unavailable') {
         setDeliveryMode('unavailable');
         setPhase('unavailable');
-        setStatusMessage('Online delivery is unavailable. Email fyterdigital@gmail.com to start your request.');
+        setStatusMessage(outcome.message);
         return;
       }
 
-      if (response.status === 400 || response.status === 422) {
-        const body = (await response.json().catch(() => ({}))) as { fieldErrors?: FieldErrorMap };
-        if (body.fieldErrors && Object.keys(body.fieldErrors).length > 0) {
-          setErrors(body.fieldErrors);
-          setPhase('error');
-          focusErrorSummary();
-          return;
-        }
+      if (outcome.kind === 'conflict') {
+        setPhase('conflict');
+        setStatusMessage(outcome.message);
+        return;
       }
 
-      // Ambiguous failure: preserve same idempotencyKey for safe retry.
+      if (outcome.kind === 'validation_error') {
+        setErrors(outcome.fieldErrors);
+        setStatusMessage(outcome.message);
+        setPhase('error');
+        focusErrorSummary();
+        return;
+      }
+
+      // Ambiguous failure or pending reference: keep the same idempotencyKey for safe retry.
       setPhase('timeout');
-      setStatusMessage('We couldn’t confirm receipt. Please retry or email us.');
+      setStatusMessage(outcome.message);
     } catch {
-      window.clearTimeout(timer);
       setPhase('timeout');
-      setStatusMessage('We couldn’t confirm receipt. Please retry or email us.');
+      setStatusMessage('We couldn’t confirm receipt. Check with us before submitting again.');
     } finally {
+      window.clearTimeout(timer);
+      if (!accepted) measure('inquiry_failed', category);
       inFlightRef.current = false;
     }
   };
@@ -162,6 +262,13 @@ export function useInquiryDelivery() {
     summaryRef,
     submit,
     resetAttempt,
+    invalidateDraft: () => {
+      if (phase === 'draft_reviewed') {
+        setDraftSummary(null);
+        setPhase('idle');
+        setStatusMessage('');
+      }
+    },
     clearErrors: () => setErrors({}),
   };
 }

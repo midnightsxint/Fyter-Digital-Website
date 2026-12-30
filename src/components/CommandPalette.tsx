@@ -13,6 +13,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { useDialog } from '../lib/useDialog';
 import { useRouter } from '../lib/router';
 import { useSensory } from '../sensory/SensoryEngine';
 
@@ -50,6 +51,7 @@ export function CommandPalette() {
 
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const dialog = useDialog(commandOpen);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const commands = useMemo<CommandItem[]>(
@@ -139,6 +141,13 @@ export function CommandPalette() {
         run: () => setThemeMode('blue-ridge'),
       },
       {
+        id: 'theme-retrohouse',
+        label: 'Appearance: 90s Deep House (Analog Amber)',
+        group: 'Appearance',
+        icon: <Sun size={16} aria-hidden="true" />,
+        run: () => setThemeMode('retro-house'),
+      },
+      {
         id: 'theme-civic',
         label: themeMode === 'civic-paper' ? 'Exit Civic Paper Mode' : 'Appearance: Civic Paper / High-Contrast',
         group: 'Appearance',
@@ -147,7 +156,7 @@ export function CommandPalette() {
       },
       {
         id: 'nav-audit',
-        label: 'Request a Free Website Audit',
+        label: 'Request a website review',
         group: 'Actions',
         icon: <FileText size={16} aria-hidden="true" />,
         run: () => navigate('/audit'),
@@ -221,6 +230,7 @@ export function CommandPalette() {
 
   return (
     <div
+      ref={dialog}
       role="dialog"
       aria-modal="true"
       aria-label="Magnetic command palette"

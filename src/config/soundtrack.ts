@@ -32,6 +32,13 @@ export const SOUNDTRACK_TRACKS: readonly SoundtrackTrack[] = [
     artist: 'Hector CT',
     sourceUrl: 'https://youtu.be/HjNY9WkcQpg',
   },
+  {
+    id: 'denz1000-deep-house-90s',
+    youtubeId: 'ib-mMmULPUo',
+    title: 'Deep House + 90s Combo',
+    artist: 'Denz1000',
+    sourceUrl: 'https://youtu.be/ib-mMmULPUo',
+  },
 ] as const;
 
 export function isValidYouTubeId(value: string): boolean {

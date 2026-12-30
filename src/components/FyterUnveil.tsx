@@ -1,6 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import { COMPANY } from '../config/company';
+import {
+  UNVEIL_HARD_CAP_MS,
+  UNVEIL_MIN_DURATION_MS,
+  UNVEIL_READY_HOLD_MS,
+  UNVEIL_SPLIT_DURATION_MS,
+  computeReadinessTarget,
+  getUnveilStageLabel,
+  resolveUnveilMode,
+  stepUnveilProgress,
+  type UnveilMilestones,
+  type UnveilMode,
+} from '../lib/unveilProgress';
 import { useSensory } from '../sensory/SensoryEngine';
 import {
   armSoundtrackPrewarm,
@@ -11,7 +23,7 @@ import {
 export const UNVEIL_STORAGE_KEY = 'fyter_unveiled';
 export const REPLAY_UNVEIL_EVENT = 'fyter:replay-intro';
 
-export type UnveilPhase = 'idle' | 'enter' | 'laser' | 'armed' | 'split' | 'done';
+export type UnveilPhase = 'idle' | 'loading' | 'ready' | 'armed' | 'split' | 'done';
 
 const MATRIX_GLYPHS = '01FYTER0123456789ABCDEF<>/{}[]';
 
@@ -91,7 +103,6 @@ function SapphireMatrixCanvas({ side, active }: MatrixCanvasProps) {
       lastTs = ts;
       frameCount += 1;
 
-      // Gentle frame decay leaves crisp, legible multi-character sapphire tails without vertical smearing
       if (isPriming || frameCount % 2 === 0) {
         ctx.globalCompositeOperation = 'destination-out';
         ctx.fillStyle = isPriming ? 'rgba(0, 0, 0, 0.075)' : 'rgba(0, 0, 0, 0.06)';
@@ -106,15 +117,12 @@ function SapphireMatrixCanvas({ side, active }: MatrixCanvasProps) {
         drops[i] += speeds[i] * dt;
         const currRow = Math.floor(drops[i]);
 
-        // Stamp crisp discrete glyphs only when a drop crosses into a new grid row
         if (currRow !== lastRow[i]) {
-          // Cool previous head down into luminous cyan/cobalt trail glyph
           if (lastRow[i] >= 0 && lastRow[i] <= rows) {
             const trailColor = brightCols[i] ? '#00c8ff' : '#1d6bff';
             drawCell(i, lastRow[i], pickGlyph(), trailColor, true);
           }
 
-          // Bright white-cyan leading glyph
           if (currRow >= 0 && currRow <= rows) {
             const headColor = brightCols[i] ? '#e6fbff' : '#60d5ff';
             drawCell(i, currRow, pickGlyph(), headColor, true);
@@ -122,7 +130,6 @@ function SapphireMatrixCanvas({ side, active }: MatrixCanvasProps) {
 
           lastRow[i] = currRow;
         } else if (!isPriming && currRow > 2 && Math.random() < 0.045) {
-          // Subtle live glitch glyph swap inside active falling trail
           const glitchRow = currRow - (1 + Math.floor(Math.random() * 6));
           if (glitchRow >= 0 && glitchRow <= rows) {
             const glitchColor = Math.random() < 0.35 ? '#7ce8ff' : '#0088ff';
@@ -142,7 +149,6 @@ function SapphireMatrixCanvas({ side, active }: MatrixCanvasProps) {
       rafId = window.requestAnimationFrame(tick);
     };
 
-    // Prime 90 discrete steps synchronously so rich, razor-sharp columns fill the viewport on frame 1
     for (let step = 0; step < 90; step += 1) {
       renderFrame(step * 18 + 16, true);
     }
@@ -155,7 +161,6 @@ function SapphireMatrixCanvas({ side, active }: MatrixCanvasProps) {
     };
   }, [active]);
 
-  // Vivid across edges, top, and bottom; softly eased behind the center logo, telemetry, and CTA
   const maskStyle: React.CSSProperties =
     side === 'left'
       ? {
@@ -192,11 +197,22 @@ export function triggerFyterUnveilReplay() {
   window.dispatchEvent(new CustomEvent(REPLAY_UNVEIL_EVENT));
 }
 
+function detectCurrentMode(isReplay: boolean): UnveilMode {
+  if (typeof window === 'undefined') return 'desktop-gate';
+  const isCoarsePointer =
+    typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  return resolveUnveilMode(isReplay, window.innerWidth, isCoarsePointer);
+}
+
 export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
   const [phase, setPhase] = useState<UnveilPhase>('idle');
+  const [mode, setMode] = useState<UnveilMode>('desktop-gate');
+  const [percent, setPercent] = useState(0);
   const [runId, setRunId] = useState(0);
   const timersRef = useRef<number[]>([]);
+  const barFillRef = useRef<HTMLDivElement | null>(null);
   const enterBtnRef = useRef<HTMLButtonElement | null>(null);
+  const modeRef = useRef<UnveilMode>('desktop-gate');
   const { primeAudio, playGateUnlockSwoosh } = useSensory();
   const audioRef = useRef({ primeAudio, playGateUnlockSwoosh });
   audioRef.current = { primeAudio, playGateUnlockSwoosh };
@@ -224,8 +240,6 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
     }
   }, []);
 
-  // Trigger vault-door split with synchronized tech unlock swoosh + soundtrack start.
-  // Called synchronously inside user click/keypress so browsers allow Web Audio & unmuted YouTube autoplay.
   const unlockAndSplit = useCallback(
     (withSound: boolean) => {
       clearTimers();
@@ -240,25 +254,26 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
 
       updatePhase('split');
 
-      // 1150ms after split begins: unmount overlay cleanly from DOM
       timersRef.current.push(
         window.setTimeout(() => {
           updatePhase('done');
-        }, 1150),
+        }, UNVEIL_SPLIT_DURATION_MS + 60),
       );
     },
     [clearTimers, markSessionSeen, updatePhase],
   );
 
   const startSequence = useCallback(
-    (mode: 'first-load' | 'replay') => {
+    (isReplay: boolean) => {
       clearTimers();
       if (typeof window === 'undefined') return;
 
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const prefersReduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prefersReduced) {
-        if (mode === 'first-load') markSessionSeen();
-        if (mode === 'replay') {
+        if (!isReplay) markSessionSeen();
+        if (isReplay) {
           audioRef.current.playGateUnlockSwoosh();
           triggerSoundtrackStart({ openPanel: false });
         }
@@ -266,76 +281,181 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
         return;
       }
 
-      if (mode === 'first-load') {
+      const lockedMode = detectCurrentMode(isReplay);
+      modeRef.current = lockedMode;
+      setMode(lockedMode);
+      setPercent(0);
+      if (barFillRef.current) {
+        barFillRef.current.style.transform = 'scaleX(0)';
+      }
+
+      if (!isReplay) {
         markSessionSeen();
       }
 
-      // Pre-warm the hidden YouTube iframe muted while the doors are closed so mobile
-      // tap-to-enter can trigger unmuted playback synchronously inside the user gesture.
-      armSoundtrackPrewarm();
+      // Never mount third-party media on initial cold page load; only pre-warm on explicit Replay gesture
+      if (lockedMode === 'replay-auto') {
+        armSoundtrackPrewarm();
+      } else {
+        cancelSoundtrackPrewarm();
+      }
 
       setRunId((n) => n + 1);
-      updatePhase('enter');
-
-      // 550ms: Vertical laser seam ignites + telemetry switches online
-      timersRef.current.push(
-        window.setTimeout(() => {
-          updatePhase('laser');
-        }, 550),
-      );
-
-      if (mode === 'replay') {
-        // Replay Intro was triggered by a real click gesture, so auto-split at 1150ms with swoosh + soundtrack
-        timersRef.current.push(
-          window.setTimeout(() => {
-            unlockAndSplit(true);
-          }, 1150),
-        );
-      } else {
-        // First load pauses briefly once online so the visitor's click unlocks audio & unmuted soundtrack cleanly
-        timersRef.current.push(
-          window.setTimeout(() => {
-            updatePhase('armed');
-          }, 820),
-        );
-      }
+      updatePhase('loading');
     },
-    [clearTimers, markSessionSeen, unlockAndSplit, updatePhase],
+    [clearTimers, markSessionSeen, updatePhase],
   );
 
-  // Initial once-per-session playback check (client-only so SSR remains immediately accessible)
+  // Real page-readiness progress loop (2.8s minimum cinematic floor, 6.5s slow-network safety cap)
+  useEffect(() => {
+    if (phase !== 'loading' || typeof window === 'undefined') return;
+
+    let cancelled = false;
+    let rafId = 0;
+    let currentProgress = 0;
+    let lastShownPercent = 0;
+    const startTime = performance.now();
+
+    const milestones: UnveilMilestones = {
+      domReady: document.readyState !== 'loading',
+      fontsReady: false,
+      heroImagesReady: false,
+      windowLoaded: document.readyState === 'complete',
+    };
+
+    const onDomReady = () => {
+      milestones.domReady = true;
+    };
+    const onWindowLoad = () => {
+      milestones.domReady = true;
+      milestones.windowLoaded = true;
+    };
+
+    if (!milestones.domReady) {
+      document.addEventListener('DOMContentLoaded', onDomReady, { once: true });
+    }
+    if (!milestones.windowLoaded) {
+      window.addEventListener('load', onWindowLoad, { once: true });
+    }
+
+    // Real webfont readiness
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready
+        .then(() => {
+          if (!cancelled) milestones.fontsReady = true;
+        })
+        .catch(() => {
+          if (!cancelled) milestones.fontsReady = true;
+        });
+    } else {
+      milestones.fontsReady = true;
+    }
+
+    // Real above-the-fold hero image decode readiness (runs after initial render paints)
+    const checkHeroImages = () => {
+      const candidates = Array.from(document.querySelectorAll<HTMLImageElement>('main img')).filter((img) => {
+        const rect = img.getBoundingClientRect();
+        const isAboveFold = rect.height > 0 && rect.top < window.innerHeight * 1.15;
+        return img.loading !== 'lazy' || isAboveFold;
+      });
+      if (candidates.length === 0) {
+        milestones.heroImagesReady = true;
+        return;
+      }
+      Promise.all(
+        candidates.map((img) => {
+          if (img.complete) {
+            return img.decode ? img.decode().catch(() => undefined) : Promise.resolve();
+          }
+          return new Promise<void>((resolve) => {
+            const done = () => resolve();
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+          });
+        }),
+      ).then(() => {
+        if (!cancelled) milestones.heroImagesReady = true;
+      });
+    };
+    const heroCheckTimer = window.setTimeout(checkHeroImages, 80);
+
+    const frame = (now: number) => {
+      if (cancelled) return;
+      const elapsedMs = now - startTime;
+      const target = computeReadinessTarget(milestones, elapsedMs, UNVEIL_HARD_CAP_MS);
+      currentProgress = stepUnveilProgress(currentProgress, target, elapsedMs, UNVEIL_MIN_DURATION_MS);
+
+      // Drive bar via GPU transform directly for silky 60fps updates
+      if (barFillRef.current) {
+        barFillRef.current.style.transform = `scaleX(${(currentProgress / 100).toFixed(4)})`;
+      }
+
+      const rounded = Math.round(currentProgress);
+      if (rounded !== lastShownPercent) {
+        lastShownPercent = rounded;
+        setPercent(rounded);
+      }
+
+      if (currentProgress >= 100) {
+        setPercent(100);
+        if (barFillRef.current) {
+          barFillRef.current.style.transform = 'scaleX(1)';
+        }
+        updatePhase('ready');
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(frame);
+    };
+
+    rafId = window.requestAnimationFrame(frame);
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(heroCheckTimer);
+      document.removeEventListener('DOMContentLoaded', onDomReady);
+      window.removeEventListener('load', onWindowLoad);
+    };
+  }, [phase, runId, updatePhase]);
+
+  // Brief laser-seam lock beat at 100%, then auto-split (mobile/replay) or arm desktop click-to-enter
+  useEffect(() => {
+    if (phase !== 'ready' || typeof window === 'undefined') return;
+    const id = window.setTimeout(() => {
+      const activeMode = modeRef.current;
+      if (activeMode === 'mobile-auto') {
+        unlockAndSplit(false);
+      } else if (activeMode === 'replay-auto') {
+        unlockAndSplit(true);
+      } else {
+        updatePhase('armed');
+      }
+    }, UNVEIL_READY_HOLD_MS);
+    return () => window.clearTimeout(id);
+  }, [phase, unlockAndSplit, updatePhase]);
+
+  // Never force the loading intro on normal first visits — open immediately.
+  // Visitors can still launch it intentionally via the discreet "Replay Intro" control.
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    let alreadyPlayed = false;
-    try {
-      alreadyPlayed = window.sessionStorage.getItem(UNVEIL_STORAGE_KEY) === '1';
-    } catch {
-      alreadyPlayed = false;
-    }
-
-    if (alreadyPlayed) {
-      updatePhase('done');
-    } else {
-      startSequence('first-load');
-    }
-
+    updatePhase('done');
     return clearTimers;
-  }, [clearTimers, startSequence, updatePhase]);
+  }, [clearTimers, updatePhase]);
 
-  // Listen for footer "Replay Intro" trigger (user click gesture)
+  // Footer "Replay Intro" trigger (user click gesture — safe to auto-play audio on completion)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onReplay = () => {
-      // Prime Web Audio + pre-warm soundtrack inside the click gesture so Safari/Chrome permit playback when the doors split
       audioRef.current.primeAudio();
       armSoundtrackPrewarm();
-      startSequence('replay');
+      startSequence(true);
     };
     window.addEventListener(REPLAY_UNVEIL_EVENT, onReplay);
     return () => window.removeEventListener(REPLAY_UNVEIL_EVENT, onReplay);
   }, [startSequence]);
 
-  // Allow instant silent skip via Escape key so keyboard users are never trapped
+  // Instant silent skip via Escape key so keyboard users are never trapped
   useEffect(() => {
     if (phase === 'idle' || phase === 'done' || phase === 'split') return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -347,26 +467,42 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [phase, unlockAndSplit]);
 
+  // Focus Enter button when desktop gate arms for smooth keyboard navigation
+  useEffect(() => {
+    if (phase === 'armed') {
+      enterBtnRef.current?.focus({ preventScroll: true });
+    }
+  }, [phase]);
+
   if (phase === 'idle' || phase === 'done') return null;
 
-  const isLaser = phase === 'laser' || phase === 'armed' || phase === 'split';
+  const isLoading = phase === 'loading';
+  const isReady = phase === 'ready';
   const isArmed = phase === 'armed';
   const isSplitting = phase === 'split';
+  const isLaser = isReady || isArmed || isSplitting;
+  const stageLabel = getUnveilStageLabel(percent, isReady || isArmed);
 
   return (
     <div
       key={runId}
+      data-unveil-phase={phase}
+      data-unveil-mode={mode}
       role={isSplitting ? undefined : 'dialog'}
       aria-modal={isSplitting ? undefined : true}
-      aria-label={isSplitting ? undefined : 'Enter FYTER Digital'}
+      aria-label={isSplitting ? undefined : isArmed ? 'Enter FYTER Digital' : 'Loading FYTER Digital'}
       aria-hidden={isSplitting ? true : undefined}
       onClick={() => {
-        if (!isSplitting) {
+        if (isArmed) {
           unlockAndSplit(true);
         }
       }}
       className={`no-print fixed inset-0 z-[120] overflow-hidden select-none ${
-        isSplitting ? 'pointer-events-none' : 'pointer-events-auto cursor-pointer'
+        isSplitting
+          ? 'pointer-events-none'
+          : isArmed
+            ? 'pointer-events-auto cursor-pointer'
+            : 'pointer-events-auto'
       }`}
     >
       {/* Left Architectural Vault Door */}
@@ -376,7 +512,7 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
           background: 'radial-gradient(ellipse 115% 95% at 100% 50%, #061126 0%, #020611 72%)',
           borderRight: '1px solid rgba(0, 162, 255, 0.35)',
           transform: isSplitting ? 'translate3d(-100%, 0, 0)' : 'translate3d(0, 0, 0)',
-          transition: 'transform 1.1s cubic-bezier(0.83, 0, 0.17, 1)',
+          transition: `transform ${UNVEIL_SPLIT_DURATION_MS}ms cubic-bezier(0.83, 0, 0.17, 1)`,
           willChange: 'transform',
         }}
       >
@@ -390,14 +526,14 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
           background: 'radial-gradient(ellipse 115% 95% at 0% 50%, #061126 0%, #020611 72%)',
           borderLeft: '1px solid rgba(0, 162, 255, 0.35)',
           transform: isSplitting ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)',
-          transition: 'transform 1.1s cubic-bezier(0.83, 0, 0.17, 1)',
+          transition: `transform ${UNVEIL_SPLIT_DURATION_MS}ms cubic-bezier(0.83, 0, 0.17, 1)`,
           willChange: 'transform',
         }}
       >
         <SapphireMatrixCanvas side="right" active />
       </div>
 
-      {/* Vertical Laser Seam Shooting Outward from Center (550ms) */}
+      {/* Vertical Laser Seam Shooting Outward from Center once readiness hits 100% */}
       <div
         className="pointer-events-none fixed left-1/2 top-0 z-10 h-screen w-[2px]"
         style={{
@@ -417,21 +553,21 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
         }}
       />
 
-      {/* Centered Sapphire Ambient Aura + soft readability pool (zero stacking trap on screen blend) */}
+      {/* Centered Sapphire Ambient Aura */}
       <div
-        className="pointer-events-none fixed left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 h-[260px] w-[560px] max-w-[94vw] rounded-full"
+        className="pointer-events-none fixed left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 h-[280px] w-[560px] max-w-[94vw] rounded-full"
         style={{
           background:
-            'radial-gradient(ellipse 56% 46% at 50% 50%, rgba(2, 6, 17, 0.72) 0%, rgba(0, 110, 255, 0.24) 42%, transparent 78%)',
+            'radial-gradient(ellipse 56% 46% at 50% 50%, rgba(2, 6, 17, 0.78) 0%, rgba(0, 110, 255, 0.24) 44%, transparent 78%)',
           opacity: isSplitting ? 0 : 1,
           transition: 'opacity 420ms ease-out',
         }}
       />
 
-      {/* Centered Brand Logo (screen-blended directly onto vault doors — zero isolating parent!) */}
+      {/* Centered Brand Logo */}
       <div
         className={`pointer-events-none fixed left-1/2 top-1/2 z-30 w-[calc(100%-3rem)] max-w-[400px] sm:max-w-[480px] aspect-[3/1] ${
-          phase === 'enter' ? 'unveil-logo-enter' : ''
+          isLoading ? 'unveil-logo-enter' : ''
         }`}
         style={{
           mixBlendMode: 'screen',
@@ -450,19 +586,17 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
           decoding="sync"
           className="block h-full w-full object-contain"
           style={{
-            // Crushes deep-navy RGB background (#010f24) to pure black so screen blend renders 100% invisibly
             filter: 'brightness(0.92) contrast(1.42) saturate(1.18)',
             maskImage: 'radial-gradient(ellipse 84% 76% at 50% 50%, #000 58%, transparent 96%)',
             WebkitMaskImage: 'radial-gradient(ellipse 84% 76% at 50% 50%, #000 58%, transparent 96%)',
           }}
         />
 
-        {/* Sleek Diagonal Light Shimmer Across Logo */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="unveil-logo-shimmer absolute -inset-y-6 w-[38%]" />
         </div>
 
-        {/* Optical 4-Point Flare Centered on the Top-Right Star of the "F" Crescent (36.65%, 32.18%) */}
+        {/* Optical 4-Point Flare on Top-Right Star of the "F" Crescent */}
         <div
           className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
           style={{ left: '36.65%', top: '32.18%' }}
@@ -493,34 +627,59 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
         </div>
       </div>
 
-      {/* Crisp Monospaced Telemetry Readout */}
+      {/* Real-Readiness Progress Rail & Tabular 0% → 100% Counter */}
       <div
-        className="pointer-events-none fixed left-1/2 top-1/2 z-30 mt-[92px] sm:mt-[106px] inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-[#020611]/75 px-3.5 py-1 font-mono text-[11px] sm:text-xs uppercase tracking-[0.2em]"
+        className="pointer-events-none fixed left-1/2 top-1/2 z-30 mt-[96px] sm:mt-[112px] w-[min(320px,calc(100vw-3rem))] space-y-2.5"
         style={{
-          color: isLaser ? '#bae6fd' : '#7dd3fc',
-          textShadow: '0 0 14px rgba(0, 180, 255, 0.45)',
           transform: isSplitting ? 'translate(-50%, -50%) scale(1.04)' : 'translate(-50%, -50%) scale(1)',
           opacity: isSplitting ? 0 : 1,
           transition: isSplitting
-            ? 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease-out, color 220ms ease'
-            : 'color 220ms ease',
+            ? 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease-out'
+            : 'opacity 220ms ease',
         }}
       >
-        <span
-          className="inline-block h-2 w-2 rounded-full unveil-telemetry-dot"
-          style={{
-            backgroundColor: isLaser ? '#38bdf8' : '#00d2ff',
-            boxShadow: isLaser
-              ? '0 0 10px 2px rgba(56, 189, 248, 0.95)'
-              : '0 0 8px 1px rgba(0, 210, 255, 0.75)',
-          }}
-        />
-        <span>{isLaser ? 'INFRASTRUCTURE ONLINE // 16MS' : 'GREENVILLE NODE // CALIBRATING'}</span>
+        <div
+          role="progressbar"
+          aria-label="Loading FYTER Digital"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          className="h-[3px] w-full overflow-hidden rounded-full bg-[#132847]"
+        >
+          <div
+            ref={barFillRef}
+            className="h-full w-full origin-left rounded-full"
+            style={{
+              transform: `scaleX(${(percent / 100).toFixed(4)})`,
+              background: 'linear-gradient(90deg, #1d6bff 0%, #38bdf8 62%, #e6fbff 100%)',
+              boxShadow: '0 0 16px rgba(56, 189, 248, 0.85)',
+              willChange: 'transform',
+            }}
+          />
+        </div>
+        <div className="flex items-center justify-between gap-4 font-mono text-xs text-[#cde4ff]">
+          <span>{stageLabel}</span>
+          <span className="tabular-nums font-semibold text-[#f4f8ff]">{percent}%</span>
+        </div>
       </div>
 
-      {/* Synchronized Click-to-Enter Audio Gate Trigger (ensures 100% browser autoplay for swoosh + soundtrack) */}
+      {/* Always-accessible Skip button during loading/ready (never traps impatient visitors) */}
+      {(isLoading || isReady) && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            unlockAndSplit(false);
+          }}
+          className="fixed bottom-[max(1.75rem,env(safe-area-inset-bottom))] left-1/2 z-40 inline-flex min-h-[44px] min-w-[84px] -translate-x-1/2 items-center justify-center rounded-md border border-[#38bdf8]/45 bg-[#020611]/88 px-5 text-sm font-medium text-[#d6e8ff] transition-colors hover:border-[#bae6fd] hover:bg-[#091c38] hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc]"
+        >
+          Skip
+        </button>
+      )}
+
+      {/* Desktop First-Load Audio Gate (armed once progress reaches 100%) */}
       {isArmed && (
-        <div className="fixed left-1/2 top-1/2 z-40 mt-[152px] sm:mt-[168px] flex -translate-x-1/2 flex-col items-center gap-3">
+        <div className="fixed left-1/2 top-1/2 z-40 mt-[156px] sm:mt-[174px] flex -translate-x-1/2 flex-col items-center gap-3">
           <button
             ref={enterBtnRef}
             type="button"
@@ -539,7 +698,7 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
               e.stopPropagation();
               unlockAndSplit(false);
             }}
-            className="rounded-full bg-[#020611]/90 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#9ec5ef] underline-offset-4 hover:text-white hover:underline cursor-pointer"
+            className="min-h-[40px] rounded-md bg-[#020611]/90 px-4 text-xs font-medium text-[#a9cef2] underline-offset-4 hover:text-white hover:underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7dd3fc]"
           >
             Enter silently
           </button>

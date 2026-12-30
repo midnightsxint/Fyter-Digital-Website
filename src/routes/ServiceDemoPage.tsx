@@ -10,6 +10,7 @@ import {
   type ApplianceType,
   type VisitWindow,
 } from '../content/serviceDemo';
+import { buildProposalHref } from '../lib/proposalPreset';
 import { Link, useRouter } from '../lib/router';
 import { useSensory } from '../sensory/SensoryEngine';
 
@@ -141,7 +142,7 @@ export default function ServiceDemoPage() {
   const problems = serviceDraft.appliance ? PROBLEMS_BY_APPLIANCE[serviceDraft.appliance] : [];
 
   return (
-    <div className="min-h-screen bg-[var(--service-canvas)] text-[var(--text)]">
+    <div className="client-preview-surface min-h-screen bg-[var(--service-canvas)] text-[var(--text)]">
       {/* Persistent fictional disclosure strip */}
       <div className="bg-[var(--ink)] text-white border-b border-[var(--ink-border)]">
         <div className="container-fyter py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
@@ -150,10 +151,13 @@ export default function ServiceDemoPage() {
             <span className="text-[#CBD7E6]">Fictional repair service. No request will be sent.</span>
           </div>
           <div className="flex flex-wrap items-center gap-4">
+            <Link to="/" className="text-[#D6E1F0] hover:text-white underline underline-offset-2">
+              Home
+            </Link>
             <Link to="/work/service-estimate" className="text-[#D6E1F0] hover:text-white underline underline-offset-2">
               Exit to FYTER
             </Link>
-            <Link to="/proposal?division=commercial&service=website-design" className="font-semibold text-[#66A3FF] hover:text-white underline underline-offset-2">
+            <Link to={buildProposalHref({ division: 'commercial', service: 'website-design' })} className="font-semibold text-[var(--ink-blue)] hover:text-white underline underline-offset-2">
               Request a Website Proposal
             </Link>
           </div>
@@ -412,7 +416,7 @@ export default function ServiceDemoPage() {
                       <FileText size={15} aria-hidden="true" />
                       <span>Preview Spec Sheet</span>
                     </button>
-                    <Link to="/proposal?division=commercial&service=website-design" className="btn-primary">
+                    <Link to={buildProposalHref({ division: 'commercial', service: 'website-design' })} className="btn-primary">
                       Request a Website Proposal
                     </Link>
                   </div>

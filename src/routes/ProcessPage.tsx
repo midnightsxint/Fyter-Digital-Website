@@ -49,7 +49,7 @@ export function ProcessPage() {
                 className="rounded-xl border border-[var(--hairline)] bg-[var(--paper)] p-5 space-y-1.5 shadow-[0_8px_24px_-18px_rgba(3,10,20,0.18)]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="figure-label text-[var(--primary)]">{phase.num}</span>
+                  <span className="figure-label text-[var(--primary-text)]">{phase.num}</span>
                   <span className="figure-label">{phase.stages}</span>
                 </div>
                 <p className="text-base font-bold text-[var(--text)]">{phase.title}</p>
@@ -71,7 +71,7 @@ export function ProcessPage() {
                   <div className="lg:col-span-8 space-y-4">
                     <p className="text-[1.0625rem] leading-[1.6] text-[var(--text)] prose-measure">{stage.summary}</p>
                     <details className="group border-t border-[var(--hairline)] pt-3">
-                      <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between text-sm font-semibold text-[var(--primary)]">
+                      <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between text-sm font-semibold text-[var(--primary-text)]">
                         <span>Stage checklist: inputs, output &amp; signoff</span>
                         <ChevronDown
                           size={16}
@@ -99,6 +99,88 @@ export function ProcessPage() {
               </li>
             ))}
           </ol>
+        </div>
+      </SectionRule>
+
+      <SectionRule id="ownership" className="bg-[var(--paper)] text-[var(--text)]">
+        <div className="container-fyter space-y-6">
+          <div className="max-w-3xl space-y-2">
+            <span className="figure-label block">Ownership</span>
+            <h2 className="section-heading text-[var(--text)]">What stays yours from day one.</h2>
+            <p className="text-[1.0625rem] leading-[1.6] text-[var(--secondary)]">
+              Accounts, content and deliverables are structured so your organization retains control at launch and if
+              you ever change vendors.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {[
+              {
+                title: 'Domains & DNS records',
+                body: 'Your registrar and DNS zone remain in your organization’s account. We work through delegated access where supported.',
+              },
+              {
+                title: 'Source code & exports',
+                body: 'Custom site templates, written copy, photography and structured data exports are handed over in documented formats agreed in scope.',
+              },
+              {
+                title: 'Invited vs. accepted access',
+                body: 'Sending an invite is tracked separately from accepted administrative control. Launch handoff closes only after your team confirms access.',
+              },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)] p-5 space-y-2"
+              >
+                <h3 className="text-base font-bold text-[var(--text)]">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-[var(--secondary)]">{item.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </SectionRule>
+
+      <SectionRule id="support" className="bg-[var(--wash)] text-[var(--text)]">
+        <div className="container-fyter space-y-6">
+          <div className="max-w-3xl space-y-2">
+            <span className="figure-label block">Support</span>
+            <h2 className="section-heading text-[var(--text)]">Optional ongoing care and clean offboarding.</h2>
+            <p className="text-[1.0625rem] leading-[1.6] text-[var(--secondary)]">
+              Ongoing hosting and maintenance are quoted separately from the initial build. Response expectations,
+              coverage hours and pricing are confirmed in writing before any retainer begins.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {[
+              {
+                title: 'Patches & dependency review',
+                body: 'Scheduled platform updates, security header checks and form-delivery verification are documented per release cycle.',
+              },
+              {
+                title: 'Backups & restore checks',
+                body: 'Recovery procedures distinguish between storing a backup and testing a restore into an isolated environment.',
+              },
+              {
+                title: 'Offboarding & transition',
+                body: 'If ongoing care ends, we remove our delegated access, deliver current exports and provide written handover notes.',
+              },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)] p-5 space-y-2"
+              >
+                <h3 className="text-base font-bold text-[var(--text)]">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-[var(--secondary)]">{item.body}</p>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Link to="/services/hosting" className="btn-secondary">
+              Hosting &amp; maintenance scope
+            </Link>
+            <Link to="/pricing" className="btn-secondary">
+              Commercial pricing
+            </Link>
+          </div>
         </div>
       </SectionRule>
 

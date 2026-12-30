@@ -105,3 +105,67 @@ test('audit validates publicUrl without embedded credentials and blocks honeypot
   });
   assert.equal(spam.success, false);
 });
+
+test('enterprise proposal accepts locationCount/existingSystems and government rejects tier and partial deadlineTime', () => {
+  const ent = inquiryPayloadSchema.safeParse({
+    kind: 'enterprise_proposal',
+    name: 'Jordan Miles',
+    business: 'Upstate Clinics Group',
+    email: 'ops@example.com',
+    service: 'multi-location',
+    objectives: 'Standardize hours and inquiry routing across 6 branches.',
+    locationCount: '6',
+    existingSystems: 'Booking portal and shared CRM',
+    tier: 'enterprise',
+    sourceRoute: '/proposal',
+  });
+  assert.equal(ent.success, true);
+
+  const govWithTier = inquiryPayloadSchema.safeParse({
+    kind: 'government_proposal',
+    organization: 'Town of Sample Creek',
+    name: 'Pat Rivera',
+    email: 'clerk@samplecreek.org',
+    service: 'municipal-websites',
+    scope: 'Migrate council agendas and streamline staff publishing roles.',
+    tier: 'growth',
+  });
+  assert.equal(govWithTier.success, false);
+
+  const timeOnly = inquiryPayloadSchema.safeParse({
+    kind: 'government_proposal',
+    organization: 'Town of Sample Creek',
+    name: 'Pat Rivera',
+    email: 'clerk@samplecreek.org',
+    service: 'municipal-websites',
+    scope: 'Migrate council agendas and streamline staff publishing roles.',
+    deadlineTime: '14:00',
+  });
+  assert.equal(timeOnly.success, false);
+
+  const timeAndDateOnly = inquiryPayloadSchema.safeParse({
+    kind: 'government_proposal',
+    organization: 'Town of Sample Creek',
+    name: 'Pat Rivera',
+    email: 'clerk@samplecreek.org',
+    service: 'municipal-websites',
+    scope: 'Migrate council agendas and streamline staff publishing roles.',
+    deadline: '2027-02-15',
+    deadlineTime: '14:00',
+  });
+  assert.equal(timeAndDateOnly.success, false);
+
+  const completeDeadline = inquiryPayloadSchema.safeParse({
+    kind: 'government_proposal',
+    organization: 'Town of Sample Creek',
+    name: 'Pat Rivera',
+    email: 'clerk@samplecreek.org',
+    service: 'municipal-websites',
+    scope: 'Migrate council agendas and streamline staff publishing roles.',
+    deadline: '2027-02-15',
+    deadlineTime: '14:00',
+    deadlineTimezone: 'ET',
+  });
+  assert.equal(completeDeadline.success, true);
+});
+

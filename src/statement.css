@@ -1,0 +1,14 @@
+.statement {background:white;color:#17212e;font:15px/1.45 system-ui,sans-serif;padding:clamp(16px,4vw,36px);overflow-wrap:anywhere}
+.statement .statement-top {background:#071426;color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;border-bottom:4px solid #155eef;font:12px monospace}
+.statement h2 {font:bold clamp(23px,4vw,32px)/1.15 system-ui,sans-serif;letter-spacing:-.035em;margin:22px 0 8px;color:#071426}
+.statement p {margin:0 0 4px}
+.statement section {border-top:1px solid #ccd7e4;padding-top:10px;margin-top:14px;break-inside:avoid}
+.statement h3 {margin:0 0 4px;font:bold 17px/1.3 system-ui,sans-serif;color:#124ab6}
+.statement a {color:#124ab6;text-decoration:underline;margin-right:14px}
+@media print {
+  body:has(.statement) *:not(:has(.statement), .statement, .statement *) {display:none!important}
+  body:has(.statement) *:has(.statement) {position:static!important;display:block!important;max-height:none!important;overflow:visible!important;padding:0!important;border:0!important;transform:none!important;background:white!important}
+  .statement {padding:0;font:10.5pt/1.35 Arial,sans-serif;print-color-adjust:exact}
+  .statement h2 {font-size:21pt}
+  .statement h3 {font-size:12pt}
+}

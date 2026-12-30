@@ -123,7 +123,7 @@ export function ServiceEstimatePreviewWidget({
   );
 
   const summaryPanel = (
-    <div className="rounded-md border border-[var(--service-border)] bg-[var(--service-canvas)] p-4">
+    <div className="client-preview-surface rounded-md border border-[var(--service-border)] bg-[var(--service-canvas)] p-4">
       <p className="figure-label mb-2 text-[#4A463E]">Request summary (sample)</p>
       <dl className="space-y-1.5 text-sm">
         <div className="flex justify-between gap-3 border-b border-[#E6E1D6] pb-1.5">
@@ -167,7 +167,7 @@ export function ServiceEstimatePreviewWidget({
         </span>
         <Link
           to="/demo/service"
-          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--primary)] underline underline-offset-4 hover:text-[var(--primary-hover)]"
+          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--primary-text)] underline underline-offset-4 hover:text-[var(--text)]"
         >
           <span>Open full demonstration</span>
           <ArrowRight size={15} aria-hidden="true" />
@@ -264,10 +264,10 @@ export function MunicipalSearchPreviewWidget({
                 className="w-full py-2.5 px-1 text-left hover:bg-[var(--wash)] transition-colors cursor-pointer group"
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-sm font-semibold text-[var(--text)] group-hover:text-[var(--primary)]">
+                  <span className="text-sm font-semibold text-[var(--text)] group-hover:text-[var(--primary-text)]">
                     {record.title}
                   </span>
-                  <span className="text-xs text-[var(--municipal-accent)] shrink-0">{record.typeLabel}</span>
+                  <span className="text-xs font-medium text-[var(--primary-text)] shrink-0">{record.typeLabel}</span>
                 </div>
                 <span className="block text-xs text-[var(--secondary)] mt-0.5 line-clamp-1">{record.summary}</span>
               </button>
@@ -283,7 +283,7 @@ export function MunicipalSearchPreviewWidget({
   );
 
   const directoryPanel = (
-    <div className="rounded-md border border-[var(--municipal-border)] bg-[var(--municipal-soft)] p-3.5">
+    <div className="client-preview-surface rounded-md border border-[var(--municipal-border)] bg-[var(--municipal-soft)] p-3.5">
       <div className="flex items-center justify-between mb-2">
         <p className="figure-label text-[var(--municipal-accent)]">Departments</p>
         {selectedDept && (
@@ -338,13 +338,13 @@ export function MunicipalSearchPreviewWidget({
             triggerHaptic('select');
             setMunicipalSearchDraft('sidewalk');
           }}
-          className="text-xs font-medium text-[var(--municipal-accent)] underline underline-offset-2 cursor-pointer"
+          className="text-xs font-medium text-[var(--primary-text)] underline underline-offset-2 cursor-pointer min-h-[36px] min-w-[40px] hover:text-[var(--text)]"
         >
           Try “sidewalk”
         </button>
         <Link
           to={fullDemoUrl}
-          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--primary)] underline underline-offset-4 hover:text-[var(--primary-hover)]"
+          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--primary-text)] underline underline-offset-4 hover:text-[var(--text)]"
         >
           <span>Open full demonstration</span>
           <ArrowRight size={15} aria-hidden="true" />

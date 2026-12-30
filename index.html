@@ -20,16 +20,30 @@
     <meta name="twitter:title" content="FYTER Digital — Website Engineering &amp; Digital Infrastructure" />
     <meta name="twitter:description" content="Commercial websites, municipal platforms, and multi-location digital infrastructure from Greenville, South Carolina." />
     <meta name="twitter:image" content="/og-fyter-digital.png" />
-    <meta name="theme-color" content="#071426" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      (function () {
+        var allowed = { obsidian: 1, 'greenville-twilight': 1, 'blue-ridge': 1, 'retro-house': 1, 'civic-paper': 1 };
+        var theme = 'civic-paper';
+        try {
+          var rawPrefs = window.localStorage.getItem('fyter_cookie_prefs');
+          var remember = !rawPrefs || JSON.parse(rawPrefs).preferences !== false;
+          if (remember) {
+            var saved = window.localStorage.getItem('fyter-theme-mode');
+            if (saved && allowed[saved]) theme = saved;
+          }
+        } catch (e) {}
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'civic-paper' ? '#ffffff' : '#071B3A');
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="dns-prefetch" href="https://www.youtube-nocookie.com" />
-    <link rel="preconnect" href="https://www.youtube-nocookie.com" crossorigin />
-    <link rel="dns-prefetch" href="https://i.ytimg.com" />
     <!--ssr-head-->
   </head>
   <body>

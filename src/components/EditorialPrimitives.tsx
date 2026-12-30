@@ -41,7 +41,7 @@ export function Breadcrumbs({
     <nav aria-label="Breadcrumb" className="mb-6 no-print">
       <ol
         className={`flex flex-wrap items-center gap-2 text-sm ${
-          isDark ? 'text-[#bdd0e8]' : 'text-[var(--secondary)]'
+          isDark ? 'hero-crumbs' : 'text-[var(--secondary)]'
         }`}
       >
         {items.map((item, idx) => {
@@ -60,8 +60,8 @@ export function Breadcrumbs({
               ) : (
                 <Link
                   to={item.path}
-                  className={`underline underline-offset-2 ${
-                    isDark ? 'hover:text-[#9ec5ff]' : 'hover:text-[var(--primary)]'
+                  className={`inline-flex items-center min-h-[32px] underline underline-offset-2 ${
+                    isDark ? 'hover:text-[#9ec5ff]' : 'hover:text-[var(--primary-text)]'
                   }`}
                 >
                   {item.label}
@@ -85,7 +85,7 @@ export function SectionRule({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className={`reg-rule py-12 md:py-16 lg:py-20 ${className}`}>
+    <section id={id} className={`reg-rule py-9 sm:py-12 md:py-16 lg:py-20 ${className}`}>
       {children}
     </section>
   );
@@ -101,7 +101,7 @@ export function DarkSectionRule({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className={`on-dark reg-rule-dark py-14 md:py-20 lg:py-24 ${className}`}>
+    <section id={id} className={`on-dark reg-rule-dark py-10 sm:py-14 md:py-20 lg:py-24 ${className}`}>
       {children}
     </section>
   );
@@ -138,9 +138,15 @@ export function DarkPageHero({
   compact?: boolean;
   children?: React.ReactNode;
 }) {
+  const [heroImgFailed, setHeroImgFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setHeroImgFailed(false);
+  }, [media?.src]);
+
   return (
     <section className="on-dark relative overflow-hidden bg-[var(--obsidian)] text-white border-b border-[var(--ink-border)]">
-      {media && (
+      {media && !heroImgFailed && (
         <>
           <img
             src={media.src}
@@ -150,6 +156,7 @@ export function DarkPageHero({
             fetchPriority="high"
             decoding="async"
             referrerPolicy="no-referrer"
+            onError={() => setHeroImgFailed(true)}
             className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-62"
           />
           <div
@@ -184,7 +191,7 @@ export function DarkPageHero({
 
       <div
         className={`container-fyter relative z-10 ${
-          compact ? 'pt-9 pb-11 md:pt-12 md:pb-14' : 'pt-10 pb-14 md:pt-14 md:pb-20'
+          compact ? 'pt-7 pb-9 md:pt-12 md:pb-14' : 'pt-8 pb-11 md:pt-14 md:pb-20'
         }`}
       >
         {breadcrumbs && <Breadcrumbs items={breadcrumbs} tone="dark" />}
@@ -199,11 +206,40 @@ export function DarkPageHero({
                   {description}
                 </p>
               )}
-              {actions && <div className="flex flex-wrap gap-3 pt-2">{actions}</div>}
+              {actions && <div className="hero-actions flex flex-wrap items-center gap-3 pt-2">{actions}</div>}
               {footnote && <div className="pt-2">{footnote}</div>}
               {children}
             </div>
             <div className="lg:col-span-4">{aside}</div>
+          </div>
+        ) : media && !heroImgFailed ? (
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <FigureCaption figure={figure} label={label} tone="dark" />
+              <h1 className="page-display text-white">{title}</h1>
+              {description && (
+                <p className="text-[1.125rem] md:text-[1.1875rem] leading-[1.58] text-[#cddbf0] max-w-[60ch]">
+                  {description}
+                </p>
+              )}
+              {actions && <div className="hero-actions flex flex-wrap items-center gap-3 pt-2">{actions}</div>}
+              {footnote && <div className="pt-2">{footnote}</div>}
+              {children}
+            </div>
+            <figure className="civic-hero-photo lg:col-span-5 overflow-hidden rounded-xl border border-[#d6e1ee] bg-white shadow-[0_18px_40px_-24px_rgba(8,29,60,0.35)]">
+              <img
+                src={media.src}
+                alt={media.alt}
+                loading="eager"
+                decoding="async"
+                className="w-full h-[260px] sm:h-[320px] lg:h-[380px] object-cover object-center"
+              />
+              {media.note && (
+                <figcaption className="px-4 py-2.5 text-xs leading-relaxed text-[#394d67] bg-[#f8fbff] border-t border-[#e4ecf7]">
+                  {media.note}
+                </figcaption>
+              )}
+            </figure>
           </div>
         ) : (
           <div className={`${maxWidthClass} space-y-5`}>
@@ -214,7 +250,7 @@ export function DarkPageHero({
                 {description}
               </p>
             )}
-            {actions && <div className="flex flex-wrap gap-3 pt-2">{actions}</div>}
+            {actions && <div className="hero-actions flex flex-wrap items-center gap-3 pt-2">{actions}</div>}
             {footnote && <div className="pt-2">{footnote}</div>}
             {children}
           </div>

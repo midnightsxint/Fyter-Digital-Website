@@ -1,16 +1,21 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, Grid3X3, Menu, Palette, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, FileText, Menu, Phone, X } from 'lucide-react';
 import { COMPANY } from '../config/company';
 import { HEADER_NAV } from '../config/routes';
 import { Link, useRouter } from '../lib/router';
 import { useSensory } from '../sensory/SensoryEngine';
 import { THEME_MODES } from '../sensory/sensoryCore';
+import { AppearanceToolsMenu } from './AppearanceToolsMenu';
+import { triggerCapabilityStatement } from './BuyerDialogs';
+import { triggerFyterUnveilReplay } from './FyterUnveil';
+import { triggerSoundtrackDock } from '../App';
 
-type MenuKey = 'solutions' | 'services' | 'government' | 'theme' | null;
+type MenuKey = 'solutions' | 'work' | 'resources' | null;
 
 export function SiteHeader() {
   const { location } = useRouter();
-  const { specView, toggleSpecView, themeMode, setThemeMode, playToggle, triggerHaptic } = useSensory();
+  const { themeMode, setThemeMode, setControlsOpen, toggleSpecView, specView, playToggle, triggerHaptic } =
+    useSensory();
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
@@ -18,25 +23,23 @@ export function SiteHeader() {
 
   const headerRef = useRef<HTMLElement>(null);
   const solutionsBtnRef = useRef<HTMLButtonElement>(null);
-  const servicesBtnRef = useRef<HTMLButtonElement>(null);
-  const governmentBtnRef = useRef<HTMLButtonElement>(null);
-  const themeBtnRef = useRef<HTMLButtonElement>(null);
+  const workBtnRef = useRef<HTMLButtonElement>(null);
+  const resourcesBtnRef = useRef<HTMLButtonElement>(null);
   const mobileBtnRef = useRef<HTMLButtonElement>(null);
+  const mobilePanelRef = useRef<HTMLDivElement>(null);
+  const mobileCloseRef = useRef<HTMLButtonElement>(null);
 
   const solutionsMenuId = useId();
-  const servicesMenuId = useId();
-  const governmentMenuId = useId();
-  const themeMenuId = useId();
+  const workMenuId = useId();
+  const resourcesMenuId = useId();
   const mobileMenuId = useId();
 
-  // Close menus on route change and reset scroll progress bar
   useEffect(() => {
     setOpenMenu(null);
     setMobileOpen(false);
     setScrollProgress(0);
-  }, [location.pathname, location.search]);
+  }, [location.pathname, location.search, location.hash]);
 
-  // Passive scroll progress indicator for reading/spatial awareness
   useEffect(() => {
     if (typeof window === 'undefined') return;
     let frame = 0;
@@ -44,11 +47,7 @@ export function SiteHeader() {
       frame = 0;
       const doc = document.documentElement;
       const max = doc.scrollHeight - window.innerHeight;
-      if (max <= 0) {
-        setScrollProgress(0);
-        return;
-      }
-      setScrollProgress(Math.min(1, Math.max(0, window.scrollY / max)));
+      setScrollProgress(max <= 0 ? 0 : Math.min(1, Math.max(0, window.scrollY / max)));
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
@@ -63,19 +62,60 @@ export function SiteHeader() {
     };
   }, [location.pathname]);
 
-  // Close menus on Escape or outside click, restoring focus appropriately
+  useEffect(() => {
+    if (!mobileOpen || typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const mainEl = document.getElementById('main-content');
+    const footerEl = document.querySelector('footer.site-footer');
+    mainEl?.setAttribute('inert', '');
+    footerEl?.setAttribute('inert', '');
+
+    const focusTimer = window.requestAnimationFrame(() => {
+      mobileCloseRef.current?.focus();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(focusTimer);
+      document.body.style.overflow = prevOverflow;
+      mainEl?.removeAttribute('inert');
+      footerEl?.removeAttribute('inert');
+    };
+  }, [mobileOpen]);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Tab' && mobileOpen && mobilePanelRef.current) {
+        const focusable = Array.from(
+          mobilePanelRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.offsetParent !== null);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (event.shiftKey) {
+          if (!active || active === first || !mobilePanelRef.current.contains(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (!active || active === last || !mobilePanelRef.current.contains(active)) {
+          event.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+
       if (event.key !== 'Escape') return;
       if (openMenu) {
         const trigger =
           openMenu === 'solutions'
             ? solutionsBtnRef.current
-            : openMenu === 'services'
-              ? servicesBtnRef.current
-              : openMenu === 'theme'
-                ? themeBtnRef.current
-                : governmentBtnRef.current;
+            : openMenu === 'work'
+              ? workBtnRef.current
+              : resourcesBtnRef.current;
         setOpenMenu(null);
         trigger?.focus();
       } else if (mobileOpen) {
@@ -103,53 +143,73 @@ export function SiteHeader() {
     setOpenMenu((prev) => (prev === key ? null : key));
   };
 
+  const closeMobileMenu = () => {
+    setMobileOpen(false);
+    window.requestAnimationFrame(() => mobileBtnRef.current?.focus());
+  };
+
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
     return location.pathname === path || location.pathname.startsWith(`${path}/`);
   };
 
+  const navLinkClass = (active: boolean) =>
+    `inline-flex min-h-[40px] items-center rounded-lg px-1.5 xl:px-3 text-[13px] xl:text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+      active
+        ? 'text-white bg-white/12'
+        : 'text-[#e5eefb] hover:text-white hover:bg-white/10'
+    }`;
+
+  const navBtnClass = (active: boolean) =>
+    `fy-clean-btn inline-flex min-h-[40px] items-center gap-0.5 xl:gap-1 rounded-lg px-1.5 xl:px-3 text-[13px] xl:text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+      active
+        ? 'text-white bg-white/12'
+        : 'text-[#e5eefb] hover:text-white hover:bg-white/10'
+    }`;
+
   return (
     <header
       ref={headerRef}
-      className="masthead on-dark sticky top-0 z-50 bg-[#030a14] text-white border-b border-[var(--ink-border)]"
+      className="masthead sticky top-0 z-50 bg-[#020e22] text-white border-b border-white/10"
     >
-      <div aria-hidden="true" className="relative h-[2px] w-full bg-[#0a1c36]">
+      {/* Ultra-thin scroll progress accent */}
+      <div aria-hidden="true" className="relative h-[2px] w-full bg-transparent">
         <div
-          className="h-full origin-left bg-gradient-to-r from-[#155eef] via-[#66a3ff] to-[#3b82f6] transition-transform duration-100"
+          className="h-full origin-left bg-[#1464f5] transition-transform duration-100"
           style={{ transform: `scaleX(${scrollProgress})` }}
         />
       </div>
-      <div className="container-fyter flex h-[70px] items-center justify-between gap-4 lg:gap-8">
-        {/* Zone 1: Authentic FYTER Digital logo linked home */}
+
+      <div className="container-fyter flex h-[64px] lg:h-[82px] items-center justify-between gap-2 xl:gap-4">
+        {/* Zone 1: Genuine white FYTER Digital wordmark seamlessly matched to #020E22 header */}
         <Link
           to="/"
-          className="inline-flex shrink-0 items-center rounded focus-visible:outline-none"
-          aria-label="FYTER Digital — Home"
+          className="inline-flex shrink-0 items-center rounded-lg focus-visible:outline-offset-4"
+          aria-label="FYTER Digital home"
         >
           {logoFailed ? (
-            <span className="text-lg font-bold tracking-tight text-white whitespace-nowrap">{COMPANY.brandName}</span>
+            <span className="text-lg font-extrabold tracking-tight text-white whitespace-nowrap">
+              {COMPANY.brandName}
+            </span>
           ) : (
-            <img
-              src={COMPANY.logo.src}
-              alt={COMPANY.logo.alt}
-              width={156}
-              height={52}
-              decoding="async"
-              onError={() => setLogoFailed(true)}
-              className="block h-10 w-auto sm:h-12 md:h-[52px] object-contain"
-              style={{
-                aspectRatio: '3 / 1',
-                mixBlendMode: 'lighten',
-                maskImage: 'radial-gradient(ellipse 92% 84% at 50% 50%, #000 62%, transparent 100%)',
-                WebkitMaskImage: 'radial-gradient(ellipse 92% 84% at 50% 50%, #000 62%, transparent 100%)',
-              }}
-            />
+            <span className="fy-logo-frame inline-flex items-center overflow-hidden">
+              <img
+                src="/assets/aistudio/fyter-logo_0eddfecc.webp"
+                alt={COMPANY.logo.alt}
+                width={172}
+                height={57}
+                decoding="async"
+                onError={() => setLogoFailed(true)}
+                className="brand-logo-img block h-[40px] w-auto sm:h-[42px] xl:h-[52px] object-contain"
+                style={{ aspectRatio: '3 / 1', mixBlendMode: 'lighten' }}
+              />
+            </span>
           )}
         </Link>
 
-        {/* Zone 2: Desktop navigation with ordinary disclosure buttons */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 xl:gap-2">
-          {/* Solutions */}
+        {/* Zone 2: Desktop Navigation matching approved FYTER Systems handoff */}
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-0 xl:gap-1.5">
+          {/* Solutions dropdown */}
           <div className="relative">
             <button
               ref={solutionsBtnRef}
@@ -157,15 +217,13 @@ export function SiteHeader() {
               aria-expanded={openMenu === 'solutions'}
               aria-controls={solutionsMenuId}
               onClick={() => toggleMenu('solutions')}
-              className={`inline-flex min-h-[44px] items-center gap-1 rounded px-3 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                openMenu === 'solutions' || isActive('/commercial') || isActive('/enterprise') || isActive('/audit')
-                  ? 'text-white bg-[var(--ink-surface)]'
-                  : 'text-[#D6E1F0] hover:text-white hover:bg-[var(--ink-surface)]'
-              }`}
+              className={navBtnClass(
+                openMenu === 'solutions' || isActive('/services') || isActive('/audit'),
+              )}
             >
-              <span>{HEADER_NAV.solutions.label}</span>
+              <span>Solutions</span>
               <ChevronDown
-                size={15}
+                size={14}
                 aria-hidden="true"
                 className={`transition-transform duration-150 ${openMenu === 'solutions' ? 'rotate-180' : ''}`}
               />
@@ -173,80 +231,32 @@ export function SiteHeader() {
             {openMenu === 'solutions' && (
               <div
                 id={solutionsMenuId}
-                className="absolute left-0 top-full mt-2 w-80 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] p-3 text-[var(--text)] shadow-xl"
+                className="absolute left-0 top-full mt-2 w-[560px] max-w-[calc(100vw-2rem)] rounded-xl border border-[#d6e1ee] bg-white p-5 text-[#081d3c] shadow-[0_24px_60px_-20px_rgba(2,14,34,0.45)]"
               >
-                <ul className="space-y-1">
-                  {HEADER_NAV.solutions.items.map((item) => (
-                    <li key={item.path}>
-                      <Link
-                        to={item.path}
-                        className="block rounded-md px-3 py-2.5 transition-colors hover:bg-[var(--wash)] focus-visible:bg-[var(--wash)]"
-                      >
-                        <span className="block text-sm font-semibold text-[var(--text)]">{item.label}</span>
-                        <span className="block text-xs text-[var(--secondary)] mt-0.5">{item.description}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          {/* Services */}
-          <div className="relative">
-            <button
-              ref={servicesBtnRef}
-              type="button"
-              aria-expanded={openMenu === 'services'}
-              aria-controls={servicesMenuId}
-              onClick={() => toggleMenu('services')}
-              className={`inline-flex min-h-[44px] items-center gap-1 rounded px-3 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                openMenu === 'services' || isActive('/services') || isActive('/process') || isActive('/pricing')
-                  ? 'text-white bg-[var(--ink-surface)]'
-                  : 'text-[#D6E1F0] hover:text-white hover:bg-[var(--ink-surface)]'
-              }`}
-            >
-              <span>{HEADER_NAV.services.label}</span>
-              <ChevronDown
-                size={15}
-                aria-hidden="true"
-                className={`transition-transform duration-150 ${openMenu === 'services' ? 'rotate-180' : ''}`}
-              />
-            </button>
-            {openMenu === 'services' && (
-              <div
-                id={servicesMenuId}
-                className="absolute left-0 top-full mt-2 w-[560px] rounded-lg border border-[var(--hairline)] bg-[var(--paper)] p-5 text-[var(--text)] shadow-xl"
-              >
-                <div className="mb-3 pb-3 border-b border-[var(--hairline)] flex items-center justify-between">
+                <div className="mb-3.5 pb-3 border-b border-[#e4ecf7] flex items-center justify-between gap-4">
                   <Link
-                    to={HEADER_NAV.services.overview.path}
-                    className="text-sm font-semibold text-[var(--primary)] underline underline-offset-2 hover:text-[var(--primary-hover)]"
+                    to={HEADER_NAV.solutions.overview.path}
+                    className="text-sm font-semibold text-[#0755df] hover:underline underline-offset-4"
                   >
-                    {HEADER_NAV.services.overview.label}
+                    All Seven Services →
                   </Link>
-                  <div className="flex items-center gap-4">
-                    {HEADER_NAV.services.footerLinks.map((link) => (
-                      <Link
-                        key={link.path}
-                        to={link.path}
-                        className="text-sm font-medium text-[var(--text)] hover:text-[var(--primary)] underline-offset-2 hover:underline"
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
+                  <Link
+                    to={HEADER_NAV.solutions.audit.path}
+                    className="text-sm font-medium text-[#394d67] hover:text-[#0755df] hover:underline underline-offset-4"
+                  >
+                    {HEADER_NAV.solutions.audit.label}
+                  </Link>
                 </div>
-                <div className="grid grid-cols-3 gap-4">
-                  {HEADER_NAV.services.groups.map((grp) => (
+                <div className="grid grid-cols-3 gap-5">
+                  {HEADER_NAV.solutions.groups.map((grp) => (
                     <div key={grp.heading}>
-                      <p className="figure-label mb-2">{grp.heading}</p>
-                      <ul className="space-y-1.5">
+                      <p className="text-xs font-semibold text-[#394d67] mb-2">{grp.heading}</p>
+                      <ul className="space-y-1">
                         {grp.items.map((item) => (
                           <li key={item.path}>
                             <Link
                               to={item.path}
-                              className="block rounded px-1.5 py-1 text-sm text-[var(--text)] hover:bg-[var(--wash)] hover:text-[var(--primary)]"
+                              className="block rounded-md px-2 py-1.5 text-sm text-[#081d3c] hover:bg-[#edf4ff] hover:text-[#0755df]"
                             >
                               {item.label}
                             </Link>
@@ -260,41 +270,59 @@ export function SiteHeader() {
             )}
           </div>
 
-          {/* Government */}
+          <Link
+            to="/commercial"
+            aria-current={isActive('/commercial') ? 'page' : undefined}
+            className={navLinkClass(isActive('/commercial'))}
+          >
+            Commercial
+          </Link>
+          <Link
+            to="/government"
+            aria-current={isActive('/government') ? 'page' : undefined}
+            className={navLinkClass(isActive('/government'))}
+          >
+            Government
+          </Link>
+          <Link
+            to="/enterprise"
+            aria-current={isActive('/enterprise') ? 'page' : undefined}
+            className={navLinkClass(isActive('/enterprise'))}
+          >
+            Enterprise
+          </Link>
+
+          {/* Work dropdown */}
           <div className="relative">
             <button
-              ref={governmentBtnRef}
+              ref={workBtnRef}
               type="button"
-              aria-expanded={openMenu === 'government'}
-              aria-controls={governmentMenuId}
-              onClick={() => toggleMenu('government')}
-              className={`inline-flex min-h-[44px] items-center gap-1 rounded px-3 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                openMenu === 'government' || isActive('/government')
-                  ? 'text-white bg-[var(--ink-surface)]'
-                  : 'text-[#D6E1F0] hover:text-white hover:bg-[var(--ink-surface)]'
-              }`}
+              aria-expanded={openMenu === 'work'}
+              aria-controls={workMenuId}
+              onClick={() => toggleMenu('work')}
+              className={navBtnClass(openMenu === 'work' || isActive('/work') || isActive('/demo'))}
             >
-              <span>{HEADER_NAV.government.label}</span>
+              <span>Our work</span>
               <ChevronDown
-                size={15}
+                size={14}
                 aria-hidden="true"
-                className={`transition-transform duration-150 ${openMenu === 'government' ? 'rotate-180' : ''}`}
+                className={`transition-transform duration-150 ${openMenu === 'work' ? 'rotate-180' : ''}`}
               />
             </button>
-            {openMenu === 'government' && (
+            {openMenu === 'work' && (
               <div
-                id={governmentMenuId}
-                className="absolute left-0 top-full mt-2 w-80 rounded-lg border border-[var(--hairline)] bg-[var(--paper)] p-3 text-[var(--text)] shadow-xl"
+                id={workMenuId}
+                className="absolute left-0 top-full mt-2 w-80 rounded-xl border border-[#d6e1ee] bg-white p-3 text-[#081d3c] shadow-[0_24px_60px_-20px_rgba(2,14,34,0.45)]"
               >
-                <ul className="space-y-1">
-                  {HEADER_NAV.government.items.map((item) => (
+                <ul className="space-y-0.5">
+                  {HEADER_NAV.work.items.map((item) => (
                     <li key={item.path}>
                       <Link
                         to={item.path}
-                        className="block rounded-md px-3 py-2.5 transition-colors hover:bg-[var(--wash)] focus-visible:bg-[var(--wash)]"
+                        className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-[#edf4ff]"
                       >
-                        <span className="block text-sm font-semibold text-[var(--text)]">{item.label}</span>
-                        <span className="block text-xs text-[var(--secondary)] mt-0.5">{item.description}</span>
+                        <span className="block text-sm font-semibold text-[#081d3c]">{item.label}</span>
+                        <span className="block text-xs text-[#394d67] mt-0.5">{item.description}</span>
                       </Link>
                     </li>
                   ))}
@@ -303,134 +331,99 @@ export function SiteHeader() {
             )}
           </div>
 
-          <Link
-            to="/work"
-            aria-current={isActive('/work') ? 'page' : undefined}
-            className={`inline-flex min-h-[44px] items-center rounded px-3 text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
-              isActive('/work') ? 'text-white underline underline-offset-4' : 'text-[#D6E1F0] hover:text-white'
-            }`}
-          >
-            Our Work
-          </Link>
-          <Link
-            to="/about"
-            aria-current={isActive('/about') ? 'page' : undefined}
-            className={`inline-flex min-h-[44px] items-center rounded px-3 text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
-              isActive('/about') ? 'text-white underline underline-offset-4' : 'text-[#D6E1F0] hover:text-white'
-            }`}
-          >
-            About
-          </Link>
-          <Link
-            to="/contact"
-            aria-current={isActive('/contact') ? 'page' : undefined}
-            className={`inline-flex min-h-[44px] items-center rounded px-3 text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
-              isActive('/contact') ? 'text-white underline underline-offset-4' : 'text-[#D6E1F0] hover:text-white'
-            }`}
-          >
-            Contact
-          </Link>
-        </nav>
-
-        {/* Zone 3: Optional direct phone + Appearance popover + Spec View toggle + Primary CTA + Mobile toggle */}
-        <div className="flex items-center gap-2 shrink-0">
-          {COMPANY.phone && (
-            <a
-              href={`tel:${COMPANY.phone.replace(/[^\d+]/g, '')}`}
-              className="hidden 2xl:inline-flex min-h-[40px] items-center rounded-md border border-[#274268] bg-[#08172b]/80 px-2.5 text-xs font-mono text-[#d6e4f7] hover:border-[#60a5fa] hover:text-white whitespace-nowrap shrink-0"
-            >
-              {COMPANY.phone}
-            </a>
-          )}
-          <div className="relative hidden xl:block">
+          {/* Resources dropdown (real destinations only — no withheld /resources page) */}
+          <div className="relative">
             <button
-              ref={themeBtnRef}
+              ref={resourcesBtnRef}
               type="button"
-              aria-expanded={openMenu === 'theme'}
-              aria-controls={themeMenuId}
-              title="Switch site appearance (Obsidian, Reedy River, Blue Ridge, Paper)"
-              onClick={() => toggleMenu('theme')}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-2.5 text-xs font-mono uppercase tracking-[0.04em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                openMenu === 'theme'
-                  ? 'border-[#38bdf8] bg-[#0ea5e9]/20 text-white'
-                  : 'border-[#274268] bg-[#08172b]/80 text-[#b7cde8] hover:border-[#60a5fa] hover:text-white'
-              }`}
+              aria-expanded={openMenu === 'resources'}
+              aria-controls={resourcesMenuId}
+              onClick={() => toggleMenu('resources')}
+              className={navBtnClass(
+                openMenu === 'resources' ||
+                  isActive('/pricing') ||
+                  isActive('/process') ||
+                  isActive('/accessibility') ||
+                  isActive('/contact'),
+              )}
             >
-              <Palette size={14} aria-hidden="true" />
-              <span>Theme</span>
+              <span>Resources</span>
+              <ChevronDown
+                size={14}
+                aria-hidden="true"
+                className={`transition-transform duration-150 ${openMenu === 'resources' ? 'rotate-180' : ''}`}
+              />
             </button>
-            {openMenu === 'theme' && (
+            {openMenu === 'resources' && (
               <div
-                id={themeMenuId}
-                className="surface-dark absolute right-0 top-full mt-2 w-[min(18rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain rounded-xl border border-[#2c5286] bg-[#040d1a]/98 backdrop-blur-xl p-2.5 text-white shadow-2xl space-y-1.5"
+                id={resourcesMenuId}
+                className="absolute right-0 top-full mt-2 w-80 rounded-xl border border-[#d6e1ee] bg-white p-3 text-[#081d3c] shadow-[0_24px_60px_-20px_rgba(2,14,34,0.45)]"
               >
-                <p className="figure-label-dark px-2 pt-1 pb-0.5">Appearance Mode</p>
-                {THEME_MODES.map((m) => {
-                  const active = themeMode === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        setThemeMode(m.id);
-                        playToggle(0);
-                        triggerHaptic('select');
-                        setOpenMenu(null);
-                      }}
-                      className={`w-full flex items-center gap-3 rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer ${
-                        active
-                          ? 'border-[#60a5fa] bg-[#102b54] text-white'
-                          : 'border-transparent hover:border-[#3b659e] hover:bg-white/5 text-[#d4e3f6]'
-                      }`}
-                    >
-                      {m.imageSrc ? (
-                        <img
-                          src={m.imageSrc}
-                          alt=""
-                          aria-hidden="true"
-                          className="h-8 w-11 shrink-0 rounded object-cover border border-white/20"
-                        />
-                      ) : (
-                        <span
-                          aria-hidden="true"
-                          className="h-8 w-11 shrink-0 rounded border border-white/20"
-                          style={{ background: m.swatch }}
-                        />
-                      )}
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-xs font-semibold truncate">{m.label}</span>
-                        <span className="block text-[11px] text-[#9eb6d4] truncate">{m.detail}</span>
-                      </span>
-                    </button>
-                  );
-                })}
+                <ul className="space-y-0.5">
+                  {HEADER_NAV.resources.items.map((item) => (
+                    <li key={item.path}>
+                      <Link
+                        to={item.path}
+                        className="block rounded-lg px-3 py-2 transition-colors hover:bg-[#edf4ff]"
+                      >
+                        <span className="block text-sm font-semibold text-[#081d3c]">{item.label}</span>
+                        <span className="block text-xs text-[#394d67] mt-0.5">{item.description}</span>
+                      </Link>
+                    </li>
+                  ))}
+                  {COMPANY.capabilityPdfUrl && (
+                    <li className="pt-1.5 mt-1.5 border-t border-[#e4ecf7]">
+                      <a
+                        href={COMPANY.capabilityPdfUrl}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                          e.preventDefault();
+                          setOpenMenu(null);
+                          triggerCapabilityStatement();
+                        }}
+                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#0755df] hover:bg-[#edf4ff]"
+                      >
+                        <FileText size={15} aria-hidden="true" />
+                        <span>Capability Statement (PDF)</span>
+                      </a>
+                    </li>
+                  )}
+                </ul>
               </div>
             )}
           </div>
 
-          <button
-            type="button"
-            aria-pressed={specView}
-            title="Toggle Architectural Spec View (Shift + B)"
-            onClick={() => {
-              toggleSpecView();
-              playToggle(0);
-              triggerHaptic('select');
-            }}
-            className={`hidden xl:inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-2.5 text-xs font-mono uppercase tracking-[0.04em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              specView
-                ? 'border-[#38bdf8] bg-[#0ea5e9]/20 text-[#bae6fd]'
-                : 'border-[#274268] bg-[#08172b]/80 text-[#b7cde8] hover:border-[#60a5fa] hover:text-white'
-            }`}
+          <Link
+            to="/about"
+            aria-current={isActive('/about') ? 'page' : undefined}
+            className={navLinkClass(isActive('/about'))}
           >
-            <Grid3X3 size={14} aria-hidden="true" />
-            <span>Spec View</span>
-          </button>
-
-          <Link to="/proposal" className="hidden lg:inline-flex btn-on-dark whitespace-nowrap shrink-0 text-sm px-4 py-2">
-            Request a Proposal
+            About
           </Link>
+        </nav>
+
+        {/* Zone 3: Discreet appearance menu + sapphire Request a proposal + mobile actions */}
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="hidden lg:block">
+            <AppearanceToolsMenu variant="header-icon" align="right" direction="down" />
+          </div>
+
+          <Link
+            to="/proposal"
+            className="hidden lg:inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#1464f5] px-3 xl:px-5 text-[13px] xl:text-[14px] font-bold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#0755df]"
+          >
+            <span>Request a proposal</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+
+          <a
+            href={COMPANY.phoneHref}
+            className="header-call lg:hidden inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-white/25 bg-white/5 px-3 text-sm font-semibold text-white hover:bg-white/12"
+            aria-label={`Call FYTER Digital at ${COMPANY.phone}`}
+          >
+            <Phone size={15} className="text-[#80cdff]" aria-hidden="true" />
+            <span>Call</span>
+          </a>
 
           <button
             ref={mobileBtnRef}
@@ -439,147 +432,244 @@ export function SiteHeader() {
             aria-controls={mobileMenuId}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center rounded border border-[#3B5579] px-3 text-sm font-medium text-white hover:bg-[var(--ink-surface)] cursor-pointer gap-2"
+            className="fy-clean-btn inline-flex lg:hidden min-h-[42px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/5 px-3 text-sm font-semibold text-white hover:bg-white/12 cursor-pointer"
           >
-            {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+            {mobileOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
             <span>Menu</span>
           </button>
         </div>
       </div>
 
-      {/* Keyboard-safe Mobile / Tablet Drawer */}
+      {/* Accessible Mobile / Tablet Navigation Drawer — deep navy #020E22 */}
       {mobileOpen && (
-        <nav
+        <div
+          ref={mobilePanelRef}
           id={mobileMenuId}
-          aria-label="Mobile navigation"
-          className="lg:hidden border-t border-[var(--ink-border)] bg-[var(--ink)] max-h-[82vh] overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site navigation"
+          className="lg:hidden fixed inset-0 z-50 flex flex-col bg-[#020e22] text-white overflow-y-auto overscroll-contain"
         >
-          <div className="container-fyter py-6 space-y-6">
-            <div className="space-y-3">
-              <Link to="/proposal" className="btn-on-dark w-full text-center">
-                Request a Proposal
+          <div className="container-fyter flex h-[64px] shrink-0 items-center justify-between gap-2 border-b border-white/12">
+            <img
+              src="/assets/aistudio/fyter-logo_0eddfecc.webp"
+              alt={COMPANY.brandName}
+              width={132}
+              height={44}
+              className="h-9 w-auto object-contain"
+              style={{ mixBlendMode: 'lighten' }}
+            />
+            <button
+              ref={mobileCloseRef}
+              type="button"
+              aria-label="Close navigation menu"
+              onClick={closeMobileMenu}
+              className="fy-clean-btn inline-flex min-h-[42px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/5 px-3 text-sm font-semibold text-white hover:bg-white/12 cursor-pointer"
+            >
+              <X size={19} aria-hidden="true" />
+              <span>Close</span>
+            </button>
+          </div>
+
+          <nav aria-label="Mobile navigation" className="container-fyter py-5 space-y-5 flex-1">
+            <div className="space-y-2.5">
+              <Link
+                to="/proposal"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#1464f5] px-5 text-sm font-bold text-white hover:bg-[#0755df]"
+              >
+                <span>Request a proposal</span>
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <div className="grid grid-cols-2 gap-2" role="group" aria-label="Appearance mode">
-                {THEME_MODES.map((m) => {
-                  const active = themeMode === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        setThemeMode(m.id);
-                        playToggle(0);
-                        triggerHaptic('select');
-                        setMobileOpen(false);
-                      }}
-                      className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-semibold cursor-pointer ${
-                        active
-                          ? 'border-[#60a5fa] bg-[#102b54] text-white'
-                          : 'border-[var(--ink-border)] bg-[var(--obsidian)]/60 text-[#d4e3f6]'
-                      }`}
-                    >
-                      {m.imageSrc ? (
-                        <img
-                          src={m.imageSrc}
-                          alt=""
-                          aria-hidden="true"
-                          className="h-6 w-8 shrink-0 rounded object-cover"
-                        />
-                      ) : (
-                        <span
-                          aria-hidden="true"
-                          className="h-6 w-8 shrink-0 rounded"
-                          style={{ background: m.swatch }}
-                        />
-                      )}
-                      <span className="truncate">{m.shortLabel}</span>
-                    </button>
-                  );
-                })}
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={COMPANY.phoneHref}
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/5 px-3 text-sm font-semibold text-white"
+                >
+                  <Phone size={15} className="text-[#80cdff]" aria-hidden="true" />
+                  <span>Call us</span>
+                </a>
+                <Link
+                  to="/pricing"
+                  className="flex min-h-[44px] items-center justify-center rounded-lg border border-white/25 bg-white/5 px-3 text-sm font-semibold text-white"
+                >
+                  Pricing
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  to="/demo/service"
+                  className="flex min-h-[42px] items-center justify-center rounded-lg border border-white/18 px-3 text-xs font-semibold text-[#dce9ff] hover:bg-white/10"
+                >
+                  Service demo
+                </Link>
+                <Link
+                  to="/demo/municipal"
+                  className="flex min-h-[42px] items-center justify-center rounded-lg border border-white/18 px-3 text-xs font-semibold text-[#dce9ff] hover:bg-white/10"
+                >
+                  Municipal demo
+                </Link>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div>
-                <p className="figure-label text-[#9BB3D1] mb-2">Solutions</p>
-                <ul className="space-y-1">
-                  {HEADER_NAV.solutions.items.map((item) => (
-                    <li key={item.path}>
-                      <Link to={item.path} className="block py-2 text-base text-white hover:underline underline-offset-4">
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <div className="divide-y divide-white/12 border-y border-white/12">
+              <Link to="/commercial" className="flex min-h-[48px] items-center justify-between text-base font-semibold text-white">
+                <span>Commercial</span>
+                <ArrowRight size={16} className="text-[#80cdff]" aria-hidden="true" />
+              </Link>
+              <Link to="/government" className="flex min-h-[48px] items-center justify-between text-base font-semibold text-white">
+                <span>Government</span>
+                <ArrowRight size={16} className="text-[#80cdff]" aria-hidden="true" />
+              </Link>
+              <Link to="/enterprise" className="flex min-h-[48px] items-center justify-between text-base font-semibold text-white">
+                <span>Enterprise</span>
+                <ArrowRight size={16} className="text-[#80cdff]" aria-hidden="true" />
+              </Link>
 
-              <div>
-                <p className="figure-label text-[#9BB3D1] mb-2">Government</p>
-                <ul className="space-y-1">
-                  {HEADER_NAV.government.items.map((item) => (
-                    <li key={item.path}>
-                      <Link to={item.path} className="block py-2 text-base text-white hover:underline underline-offset-4">
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <p className="figure-label text-[#9BB3D1] mb-2">Services</p>
-                <ul className="space-y-1">
+              <details className="py-1 group">
+                <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between text-base font-semibold text-white">
+                  <span>Solutions &amp; Services</span>
+                  <ChevronDown size={17} className="text-[#80cdff] group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <ul className="pb-3 pl-2 space-y-1">
                   <li>
-                    <Link to="/services" className="block py-2 text-base font-medium text-white hover:underline underline-offset-4">
+                    <Link to="/services" className="block py-2 text-sm font-semibold text-[#80cdff]">
                       Services Overview
                     </Link>
                   </li>
-                  {HEADER_NAV.services.groups.map((g) =>
-                    g.items.map((item) => (
+                  {HEADER_NAV.solutions.groups.map((group) =>
+                    group.items.map((item) => (
                       <li key={item.path}>
-                        <Link to={item.path} className="block py-1.5 text-sm text-[#D6E1F0] hover:text-white hover:underline underline-offset-4">
+                        <Link to={item.path} className="block py-2 text-sm text-[#dce9ff] hover:text-white">
                           {item.label}
                         </Link>
                       </li>
                     )),
                   )}
                 </ul>
-              </div>
+              </details>
 
-              <div>
-                <p className="figure-label text-[#9BB3D1] mb-2">Explore</p>
-                <ul className="space-y-1">
-                  <li>
-                    <Link to="/work" className="block py-2 text-base text-white hover:underline underline-offset-4">
-                      Our Work
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/process" className="block py-2 text-base text-white hover:underline underline-offset-4">
-                      Process
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/pricing" className="block py-2 text-base text-white hover:underline underline-offset-4">
-                      Commercial pricing
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/about" className="block py-2 text-base text-white hover:underline underline-offset-4">
-                      About
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/contact" className="block py-2 text-base text-white hover:underline underline-offset-4">
-                      Contact
-                    </Link>
-                  </li>
+              <details className="py-1 group">
+                <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between text-base font-semibold text-white">
+                  <span>Work &amp; Demos</span>
+                  <ChevronDown size={17} className="text-[#80cdff] group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <ul className="pb-3 pl-2 space-y-1">
+                  {HEADER_NAV.work.items.map((item) => (
+                    <li key={item.path}>
+                      <Link to={item.path} className="block py-2 text-sm text-[#dce9ff] hover:text-white">
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
-              </div>
+              </details>
+
+              <details className="py-1 group">
+                <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between text-base font-semibold text-white">
+                  <span>Resources</span>
+                  <ChevronDown size={17} className="text-[#80cdff] group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <ul className="pb-3 pl-2 space-y-1">
+                  {HEADER_NAV.resources.items.map((item) => (
+                    <li key={item.path}>
+                      <Link to={item.path} className="block py-2 text-sm text-[#dce9ff] hover:text-white">
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+
+              <Link to="/about" className="flex min-h-[48px] items-center justify-between text-base font-semibold text-white">
+                <span>About</span>
+                <ArrowRight size={16} className="text-[#80cdff]" aria-hidden="true" />
+              </Link>
             </div>
-          </div>
-        </nav>
+
+            {/* Discreet Appearance & Optional Tools disclosure in mobile drawer */}
+            <details className="rounded-xl border border-white/15 bg-white/5 px-4 py-2">
+              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-sm font-semibold text-white">
+                <span>Appearance &amp; optional tools</span>
+                <ChevronDown size={16} aria-hidden="true" className="text-[#80cdff]" />
+              </summary>
+              <div className="pt-2 pb-3 space-y-3">
+                <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Appearance mode">
+                  {THEME_MODES.map((m) => {
+                    const active = themeMode === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setThemeMode(m.id);
+                          playToggle(0);
+                          triggerHaptic('select');
+                          closeMobileMenu();
+                        }}
+                        className={`fy-clean-btn flex min-h-[40px] items-center gap-2 rounded-lg border px-2.5 text-xs font-medium cursor-pointer last:col-span-2 ${
+                          active
+                            ? 'border-[#1464f5] bg-[#1464f5]/25 text-white font-semibold'
+                            : 'border-white/18 bg-white/5 text-[#dce9ff]'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="h-4 w-5 shrink-0 rounded border border-white/25"
+                          style={{ background: m.swatch }}
+                        />
+                        <span className="truncate">{m.shortLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMobileMenu();
+                      setControlsOpen(true);
+                    }}
+                    className="fy-clean-btn min-h-[40px] rounded-lg border border-white/18 bg-white/5 text-xs font-medium text-[#dce9ff]"
+                  >
+                    Studio Controls
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMobileMenu();
+                      triggerSoundtrackDock();
+                    }}
+                    className="fy-clean-btn min-h-[40px] rounded-lg border border-white/18 bg-white/5 text-xs font-medium text-[#dce9ff]"
+                  >
+                    Soundtrack
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={specView}
+                    onClick={() => {
+                      toggleSpecView();
+                      closeMobileMenu();
+                    }}
+                    className="fy-clean-btn min-h-[40px] rounded-lg border border-white/18 bg-white/5 text-xs font-medium text-[#dce9ff]"
+                  >
+                    {specView ? 'Hide Spec View' : 'Spec View'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMobileMenu();
+                      triggerFyterUnveilReplay();
+                    }}
+                    className="fy-clean-btn min-h-[40px] rounded-lg border border-white/18 bg-white/5 text-xs font-medium text-[#dce9ff]"
+                  >
+                    Replay Intro
+                  </button>
+                </div>
+              </div>
+            </details>
+          </nav>
+        </div>
       )}
     </header>
   );

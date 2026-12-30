@@ -7,11 +7,8 @@ import {
   UNVEIL_SPLIT_DURATION_MS,
   computeReadinessTarget,
   getUnveilStageLabel,
-  resolveUnveilMode,
-  shouldShowFirstVisitUnveil,
   stepUnveilProgress,
   type UnveilMilestones,
-  type UnveilMode,
 } from '../lib/unveilProgress';
 import { useSensory } from '../sensory/SensoryEngine';
 import {
@@ -20,10 +17,9 @@ import {
   triggerSoundtrackStart,
 } from './SoundtrackPlayer';
 
-export const UNVEIL_STORAGE_KEY = 'fyter_unveiled';
 export const REPLAY_UNVEIL_EVENT = 'fyter:replay-intro';
 
-export type UnveilPhase = 'idle' | 'loading' | 'ready' | 'armed' | 'split' | 'done';
+export type UnveilPhase = 'idle' | 'loading' | 'ready' | 'split' | 'done';
 
 interface FyterUnveilProps {
   onPhaseChange?: (phase: UnveilPhase) => void;
@@ -34,27 +30,13 @@ export function triggerFyterUnveilReplay() {
   window.dispatchEvent(new CustomEvent(REPLAY_UNVEIL_EVENT));
 }
 
-function detectCurrentMode(isReplay: boolean): UnveilMode {
-  if (typeof window === 'undefined') return 'desktop-auto';
-  const isCoarsePointer =
-    typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
-  return resolveUnveilMode(isReplay, window.innerWidth, isCoarsePointer);
-}
-
-/**
- * Refined architectural split-panel entrance doors.
- * Runs once per session on `/` with brisk real-readiness pacing (~1.05s) and
- * smooth auto-open split (0.65s), always honoring Skip, Escape, and reduced motion.
- */
+// Only the explicit intro control can cover the page or prepare audio.
 export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
   const [phase, setPhase] = useState<UnveilPhase>('idle');
-  const [mode, setMode] = useState<UnveilMode>('desktop-auto');
   const [percent, setPercent] = useState(0);
   const [runId, setRunId] = useState(0);
   const timersRef = useRef<number[]>([]);
   const barFillRef = useRef<HTMLDivElement | null>(null);
-  const modeRef = useRef<UnveilMode>('desktop-auto');
-  const hasAutoEvaluatedRef = useRef(false);
   const { primeAudio, playGateUnlockSwoosh } = useSensory();
   const audioRef = useRef({ primeAudio, playGateUnlockSwoosh });
   audioRef.current = { primeAudio, playGateUnlockSwoosh };
@@ -74,26 +56,9 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
     [onPhaseChange],
   );
 
-  const markSessionSeen = useCallback(() => {
-    try {
-      window.sessionStorage.setItem(UNVEIL_STORAGE_KEY, '1');
-    } catch {
-      // Ignore restricted storage contexts
-    }
-  }, []);
-
-  const hasSeenSession = useCallback(() => {
-    try {
-      return window.sessionStorage.getItem(UNVEIL_STORAGE_KEY) === '1';
-    } catch {
-      return false;
-    }
-  }, []);
-
   const unlockAndSplit = useCallback(
     (withSound: boolean) => {
       clearTimers();
-      markSessionSeen();
 
       if (withSound) {
         audioRef.current.playGateUnlockSwoosh();
@@ -110,51 +75,30 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
         }, UNVEIL_SPLIT_DURATION_MS + 40),
       );
     },
-    [clearTimers, markSessionSeen, updatePhase],
+    [clearTimers, updatePhase],
   );
 
-  const startSequence = useCallback(
-    (isReplay: boolean) => {
+  useEffect(() => {
+    const onReplay = () => {
       clearTimers();
-      if (typeof window === 'undefined') return;
-
-      const prefersReduced =
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (prefersReduced) {
-        if (!isReplay) markSessionSeen();
-        if (isReplay) {
-          audioRef.current.playGateUnlockSwoosh();
-          triggerSoundtrackStart({ openPanel: false });
-        }
+      audioRef.current.primeAudio();
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        audioRef.current.playGateUnlockSwoosh();
+        triggerSoundtrackStart({ openPanel: false });
         updatePhase('done');
         return;
       }
-
-      const lockedMode = detectCurrentMode(isReplay);
-      modeRef.current = lockedMode;
-      setMode(lockedMode);
+      armSoundtrackPrewarm();
       setPercent(0);
-      if (barFillRef.current) {
-        barFillRef.current.style.transform = 'scaleX(0)';
-      }
-
-      if (!isReplay) {
-        markSessionSeen();
-      }
-
-      // Never autoplay media on cold page visits; only pre-warm on explicit Replay gesture
-      if (lockedMode === 'replay-auto') {
-        armSoundtrackPrewarm();
-      } else {
-        cancelSoundtrackPrewarm();
-      }
-
       setRunId((n) => n + 1);
       updatePhase('loading');
-    },
-    [clearTimers, markSessionSeen, updatePhase],
-  );
+    };
+    window.addEventListener(REPLAY_UNVEIL_EVENT, onReplay);
+    return () => {
+      clearTimers();
+      window.removeEventListener(REPLAY_UNVEIL_EVENT, onReplay);
+    };
+  }, [clearTimers, updatePhase]);
 
   // Real page-readiness progress loop (1.05s brisk architectural floor, 2.2s slow-network hard cap)
   useEffect(() => {
@@ -270,34 +214,10 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
   useEffect(() => {
     if (phase !== 'ready' || typeof window === 'undefined') return;
     const id = window.setTimeout(() => {
-      unlockAndSplit(modeRef.current === 'replay-auto');
+      unlockAndSplit(true);
     }, UNVEIL_READY_HOLD_MS);
     return () => window.clearTimeout(id);
   }, [phase, unlockAndSplit]);
-
-  // Run once per session on `/` ONLY — skip automatically on return visits, deep links, or reduced motion
-  useEffect(() => {
-    if (typeof window === 'undefined' || hasAutoEvaluatedRef.current) return;
-    hasAutoEvaluatedRef.current = true;
-    if (shouldShowFirstVisitUnveil(window.location.pathname, hasSeenSession())) {
-      startSequence(false);
-    } else {
-      updatePhase('done');
-    }
-    return clearTimers;
-  }, [clearTimers, hasSeenSession, startSequence, updatePhase]);
-
-  // Discreet "Replay Intro" trigger (user click gesture — safe to play optional audio cue)
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onReplay = () => {
-      audioRef.current.primeAudio();
-      armSoundtrackPrewarm();
-      startSequence(true);
-    };
-    window.addEventListener(REPLAY_UNVEIL_EVENT, onReplay);
-    return () => window.removeEventListener(REPLAY_UNVEIL_EVENT, onReplay);
-  }, [startSequence]);
 
   // Instant silent skip via Escape key so keyboard users are never delayed
   useEffect(() => {
@@ -322,7 +242,7 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
     <div
       key={runId}
       data-unveil-phase={phase}
-      data-unveil-mode={mode}
+      data-unveil-mode="replay-auto"
       role={isSplitting ? undefined : 'dialog'}
       aria-modal={isSplitting ? undefined : true}
       aria-label={isSplitting ? undefined : 'Opening FYTER Digital'}
@@ -483,6 +403,7 @@ export function FyterUnveil({ onPhaseChange }: FyterUnveilProps) {
       {(isLoading || isReady) && (
         <button
           type="button"
+          autoFocus
           onClick={(e) => {
             e.stopPropagation();
             unlockAndSplit(false);

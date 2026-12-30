@@ -3,8 +3,6 @@ export const UNVEIL_HARD_CAP_MS = 2200;
 export const UNVEIL_READY_HOLD_MS = 120;
 export const UNVEIL_SPLIT_DURATION_MS = 650;
 
-export type UnveilMode = 'mobile-auto' | 'desktop-auto' | 'replay-auto';
-
 export interface UnveilMilestones {
   domReady: boolean;
   fontsReady: boolean;
@@ -21,29 +19,6 @@ function clamp(value: number, min: number, max: number): number {
 function easeOutCubic(t: number): number {
   const inv = 1 - t;
   return 1 - inv * inv * inv;
-}
-
-/**
- * Determines the entrance door mode. First-visit desktop and mobile entries both
- * auto-open cleanly without trapping buyers behind an audio click gate.
- */
-export function resolveUnveilMode(
-  isReplay: boolean,
-  viewportWidth: number,
-  isCoarsePointer: boolean,
-): UnveilMode {
-  if (isReplay) return 'replay-auto';
-  if (viewportWidth < 768 || isCoarsePointer) return 'mobile-auto';
-  return 'desktop-auto';
-}
-
-/**
- * Returns true only when an initial cold visit should display the entrance doors:
- * root path `/` only, not yet seen in the current browser session.
- */
-export function shouldShowFirstVisitUnveil(pathname: string, hasSeenSession: boolean): boolean {
-  const normalized = pathname === '' ? '/' : pathname;
-  return normalized === '/' && !hasSeenSession;
 }
 
 /**

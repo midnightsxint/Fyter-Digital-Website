@@ -239,7 +239,7 @@ export function ProcurementPage() {
                   <h3 className="text-lg font-bold text-[var(--text)] border-b border-[var(--hairline)] pb-1.5">
                     {phase}
                   </h3>
-                  <div className="overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
+                  <div role="region" tabIndex={0} aria-label={phase} className="overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
                     <table className="w-full border-collapse text-left text-sm">
                       <thead className="bg-[var(--primary-soft)] text-[var(--text)] border-b border-[var(--hairline)]">
                         <tr>
@@ -286,7 +286,7 @@ export function ProcurementPage() {
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
+          <div role="region" tabIndex={0} aria-label="Content migration decisions" className="overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
             <table className="w-full border-collapse text-left text-sm">
               <thead className="bg-[var(--primary-soft)] text-[var(--text)] border-b border-[var(--hairline)]">
                 <tr>
@@ -359,7 +359,7 @@ export function ProcurementPage() {
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
+          <div role="region" tabIndex={0} aria-label="Shared responsibilities" className="overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
             <table className="w-full border-collapse text-left text-sm">
               <thead className="bg-[var(--primary-soft)] text-[var(--text)] border-b border-[var(--hairline)]">
                 <tr>

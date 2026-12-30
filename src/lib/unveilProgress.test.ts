@@ -5,29 +5,8 @@ import {
   UNVEIL_MIN_DURATION_MS,
   computeReadinessTarget,
   getUnveilStageLabel,
-  resolveUnveilMode,
-  shouldShowFirstVisitUnveil,
   stepUnveilProgress,
 } from './unveilProgress';
-
-test('resolveUnveilMode selects replay-auto, mobile-auto, and desktop-auto cleanly', () => {
-  assert.equal(resolveUnveilMode(true, 1440, false), 'replay-auto');
-  assert.equal(resolveUnveilMode(true, 390, true), 'replay-auto');
-  assert.equal(resolveUnveilMode(false, 390, true), 'mobile-auto');
-  assert.equal(resolveUnveilMode(false, 767, false), 'mobile-auto');
-  assert.equal(resolveUnveilMode(false, 1024, true), 'mobile-auto');
-  assert.equal(resolveUnveilMode(false, 768, false), 'desktop-auto');
-  assert.equal(resolveUnveilMode(false, 1440, false), 'desktop-auto');
-});
-
-test('shouldShowFirstVisitUnveil runs once per session on root path only', () => {
-  assert.equal(shouldShowFirstVisitUnveil('/', false), true);
-  assert.equal(shouldShowFirstVisitUnveil('', false), true);
-  assert.equal(shouldShowFirstVisitUnveil('/', true), false);
-  assert.equal(shouldShowFirstVisitUnveil('/demo/municipal', false), false);
-  assert.equal(shouldShowFirstVisitUnveil('/proposal', false), false);
-  assert.equal(shouldShowFirstVisitUnveil('/government/procurement', false), false);
-});
 
 test('computeReadinessTarget sums real milestones accurately and caps safely on slow networks', () => {
   assert.equal(

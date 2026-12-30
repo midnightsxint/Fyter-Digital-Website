@@ -532,7 +532,7 @@ html[data-theme='civic-paper']
 html[data-theme='civic-paper'] .fy-cover .hero-display {
   color: #071b3a !important;
 }
-html[data-theme='civic-paper'] :is(.cover-lead, .cover-copy-lead, .proof-intro h1 + p, .division-index small) {
+html[data-theme='civic-paper'] :is(.cover-lead, .cover-copy-lead, .proof-intro h1 + p, .proof-intro figcaption, .division-index small) {
   color: #3b4e6b !important;
 }
 html[data-theme='civic-paper'] .cover-preview-detail {

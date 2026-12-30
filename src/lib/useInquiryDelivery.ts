@@ -43,7 +43,10 @@ export function useInquiryDelivery() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/inquiries/status', { headers: { Accept: 'application/json' } })
+    const controller = new AbortController();
+    // A slow status endpoint must not leave the page in limbo.
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    fetch('/api/inquiries/status', { headers: { Accept: 'application/json' }, signal: controller.signal })
       .then((res) => (res.ok ? res.json() : { configured: false }))
       .then((data: unknown) => {
         if (!active) return;
@@ -52,9 +55,12 @@ export function useInquiryDelivery() {
       .catch(() => {
         if (!active) return;
         setDeliveryMode('unavailable');
-      });
+      })
+      .finally(() => window.clearTimeout(timer));
     return () => {
       active = false;
+      window.clearTimeout(timer);
+      controller.abort();
     };
   }, []);
 

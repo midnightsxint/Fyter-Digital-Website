@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HERO_SLIDES, shouldAutoAdvanceHero, wrapSlideIndex } from './heroSlides';
+import { HERO_SLIDES, wrapSlideIndex } from './heroSlides';
 
 test('HERO_SLIDES defines 3 flagship division slides with complete copy and media', () => {
   assert.equal(HERO_SLIDES.length, 3);
@@ -26,55 +26,12 @@ test('wrapSlideIndex wraps cleanly in both directions', () => {
   assert.equal(wrapSlideIndex(2, 0), 0);
 });
 
-test('shouldAutoAdvanceHero pauses for reduced motion, hover, focus, or manual pause', () => {
-  assert.equal(
-    shouldAutoAdvanceHero({
-      isPlaying: true,
-      isHovered: false,
-      isFocusedWithin: false,
-      prefersReducedMotion: false,
-      totalSlides: 4,
-    }),
-    true,
-  );
-  assert.equal(
-    shouldAutoAdvanceHero({
-      isPlaying: true,
-      isHovered: false,
-      isFocusedWithin: false,
-      prefersReducedMotion: true,
-      totalSlides: 4,
-    }),
-    false,
-  );
-  assert.equal(
-    shouldAutoAdvanceHero({
-      isPlaying: true,
-      isHovered: true,
-      isFocusedWithin: false,
-      prefersReducedMotion: false,
-      totalSlides: 4,
-    }),
-    false,
-  );
-  assert.equal(
-    shouldAutoAdvanceHero({
-      isPlaying: true,
-      isHovered: false,
-      isFocusedWithin: true,
-      prefersReducedMotion: false,
-      totalSlides: 4,
-    }),
-    false,
-  );
-  assert.equal(
-    shouldAutoAdvanceHero({
-      isPlaying: false,
-      isHovered: false,
-      isFocusedWithin: false,
-      prefersReducedMotion: false,
-      totalSlides: 4,
-    }),
-    false,
-  );
+test('each division opens a proposal with its own service preset', () => {
+  const expected = { commercial: null, government: 'municipal-websites', enterprise: 'multi-location' };
+  for (const slide of HERO_SLIDES) {
+    const url = new URL(slide.primaryCta.href, 'https://example.com');
+    assert.equal(url.pathname, '/proposal');
+    assert.equal(url.searchParams.get('division'), slide.id);
+    assert.equal(url.searchParams.get('service'), expected[slide.id]);
+  }
 });

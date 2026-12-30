@@ -81,7 +81,7 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
+          <div role="region" tabIndex={0} aria-label={service.example.title} className="overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
             <table className="w-full text-left text-sm border-collapse">
               <thead>
                 <tr className="border-b border-[var(--hairline)] bg-[var(--paper)]">

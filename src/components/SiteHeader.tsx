@@ -43,7 +43,17 @@ export function SiteHeader() {
   }, [location.pathname, location.search, location.hash]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    // A hidden drawer must never leave the page inert after resizing or rotating.
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const closeMenus = () => {
+      setMobileOpen(false);
+      setOpenMenu(null);
+    };
+    desktop.addEventListener('change', closeMenus);
+    return () => desktop.removeEventListener('change', closeMenus);
+  }, []);
+
+  useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -124,7 +134,7 @@ export function SiteHeader() {
         trigger?.focus();
       } else if (mobileOpen) {
         setMobileOpen(false);
-        mobileBtnRef.current?.focus();
+        window.requestAnimationFrame(() => mobileBtnRef.current?.focus());
       }
     };
 
@@ -142,6 +152,10 @@ export function SiteHeader() {
       document.removeEventListener('mousedown', handlePointerDown);
     };
   }, [openMenu, mobileOpen]);
+
+  const closeOnFocusExit = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpenMenu(null);
+  };
 
   const toggleMenu = (key: Exclude<MenuKey, null>) => {
     setOpenMenu((prev) => (prev === key ? null : key));
@@ -184,19 +198,19 @@ export function SiteHeader() {
         />
       </div>
 
-      <div className="container-fyter flex h-[64px] lg:h-[82px] items-center justify-between gap-2 xl:gap-4">
+      <div inert={mobileOpen} className="container-fyter flex h-[64px] lg:h-[82px] items-center justify-between gap-2 xl:gap-4">
         {/* Zone 1: Genuine white FYTER Digital wordmark seamlessly matched to #020E22 header */}
         <Link
           to="/"
-          className="inline-flex shrink-0 items-center rounded-lg focus-visible:outline-offset-4"
+          className="inline-flex min-w-0 items-center rounded-lg focus-visible:outline-offset-4"
           aria-label="FYTER Digital home"
         >
           {logoFailed ? (
-            <span className="text-lg font-extrabold tracking-tight text-white whitespace-nowrap">
+            <span className="font-extrabold tracking-tight text-white">
               {COMPANY.brandName}
             </span>
           ) : (
-            <span className="fy-logo-frame inline-flex items-center overflow-hidden">
+            <span className="fy-logo-frame inline-flex h-11 w-[132px] sm:h-14 sm:w-[168px] lg:h-16 lg:w-48 items-center overflow-hidden">
               <img
                 src="/assets/aistudio/fyter-logo_0eddfecc.webp"
                 alt={COMPANY.logo.alt}
@@ -204,7 +218,7 @@ export function SiteHeader() {
                 height={57}
                 decoding="async"
                 onError={() => setLogoFailed(true)}
-                className="brand-logo-img block h-[40px] w-auto sm:h-[42px] xl:h-[52px] object-contain"
+                className="brand-logo-img block h-full w-full max-w-full! scale-[1.28] object-contain"
                 style={{ aspectRatio: '3 / 1', mixBlendMode: 'lighten' }}
               />
             </span>
@@ -214,12 +228,12 @@ export function SiteHeader() {
         {/* Zone 2: Desktop Navigation matching approved FYTER Systems handoff */}
         <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-0 xl:gap-1.5">
           {/* Solutions dropdown */}
-          <div className="relative">
+          <div className="relative" onBlur={closeOnFocusExit}>
             <button
               ref={solutionsBtnRef}
               type="button"
               aria-expanded={openMenu === 'solutions'}
-              aria-controls={solutionsMenuId}
+              aria-controls={openMenu === 'solutions' ? solutionsMenuId : undefined}
               onClick={() => toggleMenu('solutions')}
               className={navBtnClass(
                 openMenu === 'solutions' || isActive('/services') || isActive('/audit'),
@@ -275,12 +289,12 @@ export function SiteHeader() {
           </div>
 
           {/* Divisions dropdown (Commercial, Government, Procurement, Enterprise) */}
-          <div className="relative">
+          <div className="relative" onBlur={closeOnFocusExit}>
             <button
               ref={divisionsBtnRef}
               type="button"
               aria-expanded={openMenu === 'divisions'}
-              aria-controls={divisionsMenuId}
+              aria-controls={openMenu === 'divisions' ? divisionsMenuId : undefined}
               onClick={() => toggleMenu('divisions')}
               className={navBtnClass(
                 openMenu === 'divisions' ||
@@ -352,12 +366,12 @@ export function SiteHeader() {
           </div>
 
           {/* Work dropdown */}
-          <div className="relative">
+          <div className="relative" onBlur={closeOnFocusExit}>
             <button
               ref={workBtnRef}
               type="button"
               aria-expanded={openMenu === 'work'}
-              aria-controls={workMenuId}
+              aria-controls={openMenu === 'work' ? workMenuId : undefined}
               onClick={() => toggleMenu('work')}
               className={navBtnClass(openMenu === 'work' || isActive('/work') || isActive('/demo'))}
             >
@@ -391,12 +405,12 @@ export function SiteHeader() {
           </div>
 
           {/* Process & Resources dropdown (real destinations only) */}
-          <div className="relative">
+          <div className="relative" onBlur={closeOnFocusExit}>
             <button
               ref={resourcesBtnRef}
               type="button"
               aria-expanded={openMenu === 'resources'}
-              aria-controls={resourcesMenuId}
+              aria-controls={openMenu === 'resources' ? resourcesMenuId : undefined}
               onClick={() => toggleMenu('resources')}
               className={navBtnClass(
                 openMenu === 'resources' ||
@@ -406,7 +420,7 @@ export function SiteHeader() {
                   isActive('/contact'),
               )}
             >
-              <span>Process</span>
+              <span>Resources</span>
               <ChevronDown
                 size={14}
                 aria-hidden="true"
@@ -477,21 +491,21 @@ export function SiteHeader() {
 
           <a
             href={COMPANY.phoneHref}
-            className="header-call lg:hidden inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-white/25 bg-white/5 px-3 text-sm font-semibold text-white hover:bg-white/12"
+            className="header-call lg:hidden inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/5 px-3 text-sm font-semibold text-white hover:bg-white/12"
             aria-label={`Call FYTER Digital at ${COMPANY.phone}`}
           >
             <Phone size={15} className="text-[#80cdff]" aria-hidden="true" />
-            <span>Call</span>
+            <span className="hidden min-[360px]:inline">Call</span>
           </a>
 
           <button
             ref={mobileBtnRef}
             type="button"
             aria-expanded={mobileOpen}
-            aria-controls={mobileMenuId}
+            aria-controls={mobileOpen ? mobileMenuId : undefined}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="fy-clean-btn inline-flex lg:hidden min-h-[42px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/5 px-3 text-sm font-semibold text-white hover:bg-white/12 cursor-pointer"
+            className="fy-clean-btn inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/5 px-3 text-sm font-semibold text-white hover:bg-white/12 cursor-pointer"
           >
             {mobileOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
             <span>Menu</span>
@@ -515,7 +529,7 @@ export function SiteHeader() {
               alt={COMPANY.brandName}
               width={132}
               height={44}
-              className="h-9 w-auto object-contain"
+              className="h-11 w-auto max-w-full! object-contain"
               style={{ mixBlendMode: 'lighten' }}
             />
             <button
@@ -523,7 +537,7 @@ export function SiteHeader() {
               type="button"
               aria-label="Close navigation menu"
               onClick={closeMobileMenu}
-              className="fy-clean-btn inline-flex min-h-[42px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/5 px-3 text-sm font-semibold text-white hover:bg-white/12 cursor-pointer"
+              className="fy-clean-btn inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/5 px-3 text-sm font-semibold text-white hover:bg-white/12 cursor-pointer"
             >
               <X size={19} aria-hidden="true" />
               <span>Close</span>
@@ -722,7 +736,7 @@ export function SiteHeader() {
                     }}
                     className="fy-clean-btn min-h-[40px] rounded-lg border border-white/18 bg-white/5 text-xs font-medium text-[#dce9ff]"
                   >
-                    Replay Intro
+                    Play intro with sound
                   </button>
                 </div>
               </div>

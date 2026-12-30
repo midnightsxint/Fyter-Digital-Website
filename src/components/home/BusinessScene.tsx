@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { SITE_MEDIA } from '../../config/media';
 import { Link } from '../../lib/router';
@@ -10,7 +10,6 @@ interface BusinessSceneProps {
 
 export function BusinessScene({ onOpenModal }: BusinessSceneProps) {
   const [state, setState] = useState<'estimate' | 'summary'>('estimate');
-  const enlargeBtnRef = useRef<HTMLButtonElement>(null);
   const activeCapture = SCENE_CAPTURES[state];
   const photo = SITE_MEDIA.p99DesktopLaptop;
 
@@ -53,8 +52,7 @@ export function BusinessScene({ onOpenModal }: BusinessSceneProps) {
             <span className="text-[var(--primary-text)]">the right details.</span>
           </h2>
           <p className="text-[16px] sm:text-[18px] leading-[1.58] text-[var(--secondary)] max-w-[440px]">
-            A customer picks the service, describes the issue, and selects a preferred visit window. Clear mobile intake
-            built to eliminate missed phone details.
+            Customers describe the problem and choose a visit window on their phone. Your team gets the details in one place before calling back.
           </p>
 
           <div className="fy-sys-controls pt-2" role="group" aria-label="Commercial sample request screen state">
@@ -80,9 +78,8 @@ export function BusinessScene({ onOpenModal }: BusinessSceneProps) {
 
           <div className="pt-1">
             <button
-              ref={enlargeBtnRef}
               type="button"
-              onClick={() => onOpenModal(state, enlargeBtnRef.current)}
+              onClick={(event) => onOpenModal(state, event.currentTarget)}
               className="fy-clean-btn inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-bold text-[var(--primary-text)] hover:underline underline-offset-4 cursor-pointer"
             >
               <span>See the request flow</span>
@@ -104,7 +101,7 @@ export function BusinessScene({ onOpenModal }: BusinessSceneProps) {
               to="/proposal?division=commercial&service=automation&tier=growth"
               className="text-[var(--primary-text)] hover:underline underline-offset-4"
             >
-              Scope automation →
+              Request an automation proposal →
             </Link>
           </div>
         </article>
@@ -113,7 +110,7 @@ export function BusinessScene({ onOpenModal }: BusinessSceneProps) {
       {/* Mobile & tablet edge-to-edge full uncropped photograph — zero clipping, zero empty gaps */}
       <button
         type="button"
-        onClick={() => onOpenModal(state, enlargeBtnRef.current)}
+        onClick={(event) => onOpenModal(state, event.currentTarget)}
         aria-label="Inspect the commercial sample request screen"
         className="lg:hidden block w-full overflow-hidden bg-[#e8e4df] cursor-zoom-in p-0 border-0"
       >

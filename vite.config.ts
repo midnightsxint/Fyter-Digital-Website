@@ -7,6 +7,7 @@ import { defineConfig } from 'vite';
 export default defineConfig(() => {
   return {
     build: {
+      manifest: true, // consumed by the HTML prerenderer for route-specific preloads
       rolldownOptions: {
         output: {
           codeSplitting: {

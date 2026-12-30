@@ -3,9 +3,11 @@ import {
   ALLOWED_CONTACT_INTENTS,
   ALLOWED_DIVISIONS,
   ALLOWED_SERVICE_SLUGS,
-  type ContactIntent,
-  type Division,
-  type ServiceSlugOption,
+} from '../shared/inquiryOptions';
+import type {
+  ContactIntent,
+  Division,
+  ServiceSlugOption,
 } from '../shared/inquirySchema';
 import type { CommercialTierSlug } from '../config/pricing';
 

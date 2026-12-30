@@ -18,7 +18,7 @@
   --text: #f2f7ff;
   --secondary: #b1c6e3;
   --primary: #1d5fe6;
-  --primary-hover: #2d70f7;
+  --primary-hover: #2268ed;
   --primary-text: #7db7ff;
   --primary-soft: rgba(59, 130, 246, 0.16);
   --highlight: #3b82f6;
@@ -928,7 +928,7 @@ html[data-theme="greenville-twilight"] {
   --text: #f5f3ff;
   --secondary: #c5bbe3;
   --primary: #0e7490;
-  --primary-hover: #0891b2;
+  --primary-hover: #0e7b98;
   --primary-text: #67e8f9;
   --primary-soft: rgba(34, 211, 238, 0.14);
   --highlight: #22d3ee;
@@ -966,7 +966,7 @@ html[data-theme="greenville-twilight"] .btn-on-dark,
 html[data-theme="greenville-twilight"] .btn-primary,
 html[data-theme="greenville-twilight"] .cover-actions a:first-child,
 html[data-theme="greenville-twilight"] footer.site-footer [role="group"] button[aria-pressed="true"] {
-  background: linear-gradient(135deg, #0891b2 0%, #6d28d9 100%) !important;
+  background: linear-gradient(135deg, #0e7490 0%, #6d28d9 100%) !important;
   border-color: #38bdf8 !important;
   color: #ffffff !important;
 }
@@ -974,7 +974,7 @@ html[data-theme="greenville-twilight"] footer.site-footer [role="group"] button[
 html[data-theme="greenville-twilight"] .btn-on-dark:hover,
 html[data-theme="greenville-twilight"] .btn-primary:hover,
 html[data-theme="greenville-twilight"] .cover-actions a:first-child:hover {
-  background: linear-gradient(135deg, #06b6d4 0%, #7c3aed 100%) !important;
+  background: linear-gradient(135deg, #0e7b98 0%, #7c3aed 100%) !important;
 }
 
 html[data-theme="greenville-twilight"] .surface-dark {
@@ -1053,7 +1053,7 @@ html[data-theme="blue-ridge"] footer.site-footer [role="group"] button[aria-pres
 html[data-theme="blue-ridge"] .btn-on-dark:hover,
 html[data-theme="blue-ridge"] .btn-primary:hover,
 html[data-theme="blue-ridge"] .cover-actions a:first-child:hover {
-  background: linear-gradient(135deg, #256f99 0%, #348fbc 100%) !important;
+  background: linear-gradient(135deg, #256f99 0%, #24769f 100%) !important;
 }
 
 html[data-theme="blue-ridge"] .surface-dark {
@@ -1098,7 +1098,7 @@ html[data-theme="retro-house"] {
   --text: #faf5eb;
   --secondary: #cbbfe0;
   --primary: #0f766e;
-  --primary-hover: #149187;
+  --primary-hover: #0f756d;
   --primary-text: #fcd384;
   --primary-soft: rgba(240, 173, 78, 0.14);
   --highlight: #f0ad4e;
@@ -1136,7 +1136,7 @@ html[data-theme="retro-house"] .btn-primary,
 html[data-theme="retro-house"] .cover-actions .btn-primary,
 html[data-theme="retro-house"] .cover-actions a:first-child,
 html[data-theme="retro-house"] footer.site-footer [role="group"] button[aria-pressed="true"] {
-  background: linear-gradient(135deg, #c27803 0%, #9a5b04 100%) !important;
+  background: linear-gradient(135deg, #9a5b04 0%, #784805 100%) !important;
   border-color: #fcd384 !important;
   color: #fffdf8 !important;
 }
@@ -1145,7 +1145,7 @@ html[data-theme="retro-house"] .btn-on-dark:hover,
 html[data-theme="retro-house"] .btn-primary:hover,
 html[data-theme="retro-house"] .cover-actions .btn-primary:hover,
 html[data-theme="retro-house"] .cover-actions a:first-child:hover {
-  background: linear-gradient(135deg, #d9880a 0%, #b46909 100%) !important;
+  background: linear-gradient(135deg, #a56107 0%, #8a5206 100%) !important;
 }
 
 html[data-theme="retro-house"] .surface-dark {
@@ -1396,15 +1396,9 @@ html[data-theme="civic-paper"] .btn-secondary:hover {
   color: #0755e9 !important;
 }
 
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) h1,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) h2,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) h3,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) h4,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) p,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) span,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) a,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) legend,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) kbd {
+/* Keep the content color less specific than the filled action and link styles below. */
+html[data-theme="civic-paper"] .on-dark:where(:not(.keep-dark-band, .fy-closing-band))
+  :where(h1, h2, h3, h4, p, span, a, legend, kbd) {
   color: #071b3a !important;
 }
 
@@ -1412,7 +1406,7 @@ html[data-theme="civic-paper"] .hero-display > span:last-child {
   color: #0755e9 !important;
 }
 
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) button:not(.fy-clean-btn) {
+html[data-theme="civic-paper"] .on-dark:where(:not(.keep-dark-band, .fy-closing-band)) button:where(:not(.fy-clean-btn, .btn-primary, .btn-on-dark)) {
   background: #ffffff !important;
   color: #071b3a !important;
   border-color: #cbd5e1 !important;

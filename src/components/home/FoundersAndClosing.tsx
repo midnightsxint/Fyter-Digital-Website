@@ -24,11 +24,10 @@ export function AgencyProofBand() {
                 id="founders-studio-heading"
                 className="text-[clamp(1.85rem,3.1vw,2.75rem)] font-bold tracking-[-0.035em] leading-[1.09] text-[var(--text)] [text-wrap:balance]"
               >
-                Direct work with the people who build it.
+                Work directly with our founders.
               </h2>
               <p className="text-[15.5px] sm:text-[16.5px] leading-[1.65] text-[var(--secondary)] max-w-[46ch]">
-                No revolving account desk or hidden subcontractors. Every commercial website, municipal portal, and
-                multi-location system is scoped, engineered, and handed off directly by {COMPANY.founder}.
+                Based in Greenville, South Carolina, we help teams across the country plan, build and manage their websites. From the first conversation through handoff, you work with {COMPANY.founder}.
               </p>
             </div>
 
@@ -71,14 +70,14 @@ export function AgencyProofBand() {
                 to="/about"
                 className="inline-flex min-h-[40px] items-center gap-1.5 text-[var(--primary-text)] hover:underline underline-offset-4"
               >
-                <span>Meet the founders &amp; story</span>
+                <span>Our story</span>
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <Link
                 to="/work"
                 className="inline-flex min-h-[40px] items-center text-[var(--text)] hover:text-[var(--primary-text)] hover:underline underline-offset-4"
               >
-                Inspect selected work →
+                See our work →
               </Link>
             </div>
           </div>
@@ -103,64 +102,22 @@ export function AgencyProofBand() {
                 {COMPANY.legalName} · {COMPANY.locationFull}
               </span>
               <span className="font-mono tracking-[0.03em]">
-                Upstate SC · Nationwide by scope
+                Illustrative studio concept
               </span>
             </figcaption>
           </figure>
         </div>
 
-        {/* Clean proof strip distinguishing interactive prototypes from future client launches */}
-        <div className="grid grid-cols-1 gap-6 border-t border-[var(--hairline)] pt-8 md:grid-cols-3 md:gap-8">
-          <div className="space-y-1.5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--primary-text)]">
-              01 · Municipal platform demo
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6">
+          <div className="space-y-1">
+            <h3 className="text-lg font-bold">How we built this site</h3>
+            <p className="text-sm text-[var(--secondary)]">
+              See how FYTER handles page speed, keyboard access and inquiry delivery on our own website.
             </p>
-            <h3 className="text-base font-bold text-[var(--text)]">Alder Crossing (Interactive Demo)</h3>
-            <p className="text-sm leading-relaxed text-[var(--secondary)]">
-              Task-first resident portal, HTML meeting agendas, and role-scoped publishing workflows ready to test live.
-            </p>
-            <Link
-              to="/demo/municipal"
-              className="inline-flex min-h-[36px] items-center gap-1 text-sm font-semibold text-[var(--primary-text)] hover:underline underline-offset-4"
-            >
-              <span>Open municipal demo</span>
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
           </div>
-
-          <div className="space-y-1.5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--primary-text)]">
-              02 · Commercial intake demo
-            </p>
-            <h3 className="text-base font-bold text-[var(--text)]">Service Estimate Flow (Interactive Demo)</h3>
-            <p className="text-sm leading-relaxed text-[var(--secondary)]">
-              Guided conditional request intake capturing clean job details before the first dispatch phone call.
-            </p>
-            <Link
-              to="/demo/service"
-              className="inline-flex min-h-[36px] items-center gap-1 text-sm font-semibold text-[var(--primary-text)] hover:underline underline-offset-4"
-            >
-              <span>Open service demo</span>
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="space-y-1.5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--primary-text)]">
-              03 · Production flagship
-            </p>
-            <h3 className="text-base font-bold text-[var(--text)]">FYTER Digital Engineering System</h3>
-            <p className="text-sm leading-relaxed text-[var(--secondary)]">
-              Prerendered static routes, strict security headers, five contrast-aware themes, and full WCAG focus craft.
-            </p>
-            <Link
-              to="/work/fyter-digital"
-              className="inline-flex min-h-[36px] items-center gap-1 text-sm font-semibold text-[var(--primary-text)] hover:underline underline-offset-4"
-            >
-              <span>Read technical notes</span>
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
+          <Link to="/work/fyter-digital" className="inline-flex min-h-11 items-center gap-2 font-semibold text-[var(--primary-text)] hover:underline underline-offset-4">
+            Read the project notes <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </section>
@@ -209,10 +166,10 @@ export function ClosingConversionBand() {
                 id="closing-banner-heading"
                 className="text-[clamp(1.85rem,3.1vw,2.6rem)] font-bold tracking-[-0.03em] leading-[1.08] text-white [text-wrap:balance]"
               >
-                Let&rsquo;s build what&rsquo;s next.
+                What should your website do better?
               </h2>
               <p className="text-[15.5px] sm:text-base leading-[1.6] text-[#dce9ff]">
-                Tell us what your business, municipality, or multi-location team needs to publish, streamline, or modernize.
+                Start with a proposal for a new project or ask us to review your existing website.
               </p>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm text-[#e5f0ff]">
                 <a

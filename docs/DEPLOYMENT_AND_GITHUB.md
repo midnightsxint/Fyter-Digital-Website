@@ -1,50 +1,46 @@
-# Private GitHub Transfer & Deployment Guide
+# FYTER Digital deployment
 
-This project is designed as a single source of truth with zero runtime dependency on the AI Studio preview environment.
+Use the reviewed commit from GitHub. The AI Studio preview can be older. Keep the current working tree clean before building the release. The build records the Git SHA in `dist/build-info.json` and marks a dirty tree as `local`. A source archive without Git metadata requires a trusted CI system to supply the full SHA in `FYTER_BUILD_REVISION`.
 
-## 1. Transfer to Private Company GitHub Repository
+## Check the candidate
 
-1. Export or download this project directory (confirm `.env` and any local secrets are ignored by `.gitignore`).
-2. Create a **private** repository under the FYTER Digital GitHub organization.
-3. Initialize git and push:
-   ```bash
-   git init -b main
-   git add .
-   git commit -m "Initial FYTER Digital website build"
-   git remote add origin git@github.com:<org>/<private-repo>.git
-   git push -u origin main
-   ```
-4. Enable branch protection on `main` requiring pull-request review and passing CI checks (`npm run lint`, `npm test`, `npm run build`).
+Use Node 24 LTS. From a fresh checkout run the following in a review environment without production credentials.
 
-## 2. Environment Separation (Vercel or Node Host)
+```sh
+npm ci
+npm run check
+npx playwright install --with-deps chromium
+npm run test:browser
+```
 
-### Preview Environment (default)
-- Access-restrict previews using platform authentication (e.g., Vercel Deployment Protection / Password).
-- Keep `FYTER_ALLOW_INDEXING=false` and leave `FYTER_PUBLIC_ORIGIN` blank.
-- Keep `FYTER_INTAKE_ENABLED=false` unless testing against a dedicated non-production sandbox relay.
+An installed Chromium can also be selected with `CHROMIUM_PATH`. The browser suite starts a loopback-only server for the compiled application. It uses sample data and intercepted requests for delivery testing. Keep traces private. Run `npm start` for a separate preview. Protect remote previews with host authentication. A robots directive does not limit access.
 
-### Production Environment (explicit approval required)
-Configure the following **only** after owner signoff, verified intake relay testing and legal/privacy retention confirmation:
-- `NODE_ENV=production`
-- `FYTER_ALLOW_INDEXING=true`
-- `FYTER_PUBLIC_ORIGIN=https://<approved-domain>`
-- `FYTER_ALLOWED_ORIGINS=https://<approved-domain>`
-- `FYTER_INTAKE_ENABLED=true`
-- `FYTER_INTAKE_ENDPOINT_URL=https://<approved-relay-endpoint>`
-- `FYTER_INTAKE_AUTH_TOKEN=<secret-stored-in-host-env>`
-- Division routing keys (`FYTER_ROUTE_COMMERCIAL`, `FYTER_ROUTE_GOVERNMENT`, `FYTER_ROUTE_ENTERPRISE`, `FYTER_ROUTE_GENERAL`, `FYTER_ROUTE_AUDIT`)
+## Select a release mode
 
-## 3. Custom Domain, TLS & Search Console
+| FYTER_RELEASE_MODE | What visitors see | Operational requirements |
+| --- | --- | --- |
+| review (default) | Local draft review and phone/email | Indexing and delivery off, no relay secrets |
+| information | Phone and email, with online intake closed | Public release checks below, no relay secrets |
+| operations | Online requests only while intake is ready | Public release checks plus validated storage and intake setup |
 
-1. Attach the approved production domain in the host dashboard and verify DNS records without disturbing existing email (`MX`, `SPF`, `DKIM`, `DMARC`) records.
-2. Confirm HTTPS/TLS certificate issuance and HTTP → HTTPS redirect.
-3. Confirm `curl -I https://<approved-domain>/` returns `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` and does **not** send `X-Robots-Tag: noindex`.
-4. Confirm `/demo/service` and `/demo/municipal` **do** still send `X-Robots-Tag: noindex, nofollow, noarchive`.
-5. Confirm `/sitemap.xml` lists only approved public routes and excludes `/demo/*`, `/api/*`, query variants and `404`.
-6. Submit the verified property in Google Search Console using DNS TXT verification.
+Serve the application with Node and Express. A static upload of `dist/` omits the API, routing and release checks. Keep dev dependencies during the build. Run the bundled server with `NODE_ENV=production` and `npm start`. Configure only needed variables. Blank placeholders in `.env.example` are an inventory, not working defaults.
 
-## 4. Rollback Plan
+## Public release checks
 
-- Keep previous production deployments immutable in the host platform.
-- On a failed release or form-delivery regression, promote the prior verified deployment immediately and re-test one real inquiry receipt through the intake relay.
-- Record every production rollback and post-check result in the internal change log.
+- Verify the phone, email and capability PDF against the approved business details. Confirm privacy, accessibility and terms copy. Review the final screens using a keyboard, a screen reader, 400% zoom and forced colors. Check mobile performance over HTTPS.
+- Confirm the release and the contact details before setting `FYTER_RELEASE_APPROVED` and `FYTER_CONTACTS_VERIFIED` to true. Pin `FYTER_EXPECT_REVISION` to the full Git SHA. Check the returned `X-FYTER-Revision` header.
+- Set `FYTER_PUBLIC_ORIGIN` to the approved company origin in `src/config/company.ts`. Terminate TLS at the same-host reverse proxy. Set `FYTER_LOOPBACK=true` and `FYTER_TRUST_PROXY=1`. The proxy should discard incoming forwarded headers and supply only a single client IP in X-Forwarded-For and https in X-Forwarded-Proto. Keep the application port private.
+- Keep indexing off until approved. For an indexed release, use the same `FYTER_ALLOW_INDEXING=true` and company origin at build time and runtime. Set `FYTER_INDEXING_APPROVED=true` for the approved runtime. Rebuild after changing indexing. Verify the homepage robots header and meta tag, robots.txt, canonical links and sitemap.xml. Demo and API routes must retain noindex. Verify DNS and TLS without changing existing mail records. Submit the sitemap in Search Console after launch.
+
+## Online requests
+
+Only operations mode enables `FYTER_INTAKE_ENABLED=true`. Review `server/release.ts`, `server/storage.ts` and `server/intakeAdapter.ts` against the actual hosting environment before activation.
+
+1. Use one persistent host with `FYTER_STORAGE=persistent-single-host`. Provide a private initialized SQLite file at `FYTER_LEDGER_PATH` outside the website directory. Confirm service ownership, permissions, backups, a restore test and retention periods. Cloud Run and stateless replicas are incompatible with this setup.
+2. Configure the commercial, government, enterprise, general and audit destinations using their five `FYTER_ROUTE_*` settings. Choose a single adapter. For relay delivery provide the HTTPS endpoint, exact approved hostname and bearer token in the host secret store. For webhook delivery validate the receiver and signature settings. First-party capture requires approved operators and private follow-up procedures. Keep mail credentials on the worker.
+3. Record the retention and operational approvals before enabling `FYTER_RETENTION_APPROVED` and `FYTER_OPERATIONS_APPROVED`. First-party mode also checks `FYTER_OPERATORS_APPROVED`. Confirm that the privacy disclosure matches the selected mode.
+4. Check that `/api/inquiries/status` returns both configured and ready. Verify each destination against a test receiver using sample data. Check that a retry creates only one item, then verify actual CRM receipt and staff follow-up separately. Never use customer data in a test.
+
+## Rollback
+
+Keep the previous build, matching settings and SHA together. If delivery becomes unreliable, switch to a verified information release and reconcile pending references before retrying. Preserve the ledger and its retention history. For other regressions restore the last verified release and recheck its revision, phone and email, indexing state and inquiry status.

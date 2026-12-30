@@ -3,7 +3,7 @@
 ## Public Browser Endpoints
 
 ### `GET /api/inquiries/status`
-Returns whether the server-side intake adapter is configured. Never exposes URLs, tokens or routing destinations.
+The browser enables delivery only when both `configured` and `ready` are true. The `directOnly` flag takes precedence and hides the form. Never exposes URLs, tokens or routing destinations.
 
 ```json
 {
@@ -77,8 +77,9 @@ A generic `200 OK` is **not** accepted as confirmation. The relay or HighLevel c
 }
 ```
 
-### Multi-Instance Production Note
-The built-in rate limiter and idempotency cache in `server/handler.ts` are in-memory for portable single-instance and local testing. For horizontally scaled production hosting (e.g., multiple serverless containers), back both checks with a shared store (Redis, Upstash KV or gateway WAF rules).
+### Storage and deployment
+
+For online intake, the application requires an initialized private SQLite ledger on a single persistent host. Follow the [deployment guide](DEPLOYMENT_AND_GITHUB.md) for the release checks and hosting constraints.
 
 ### HighLevel Connector Notes
 Do not send browser requests directly to HighLevel webhooks. Point `FYTER_INTAKE_ENDPOINT_URL` at a verified server-side relay that:

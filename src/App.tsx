@@ -143,7 +143,7 @@ function RouteSwitch({ Forms, Interior }: RouteProps) {
 export function App({ initialPath, Forms, Interior }: { initialPath?: string } & RouteProps) {
   const [unveilPhase, setUnveilPhase] = useState<UnveilPhase>('idle');
   const isHoldingIntro =
-    unveilPhase === 'loading' || unveilPhase === 'ready' || unveilPhase === 'armed';
+    unveilPhase === 'loading' || unveilPhase === 'ready';
   const isUnveiling = unveilPhase === 'split';
 
   return (
@@ -152,6 +152,7 @@ export function App({ initialPath, Forms, Interior }: { initialPath?: string } &
         <RouterProvider initialPath={initialPath}>
           <FyterUnveil onPhaseChange={setUnveilPhase} />
           <div
+            inert={isHoldingIntro}
             style={
               isHoldingIntro
                 ? { transform: 'scale(0.97)', transformOrigin: 'center top' }

@@ -4,8 +4,8 @@ Source code for the FYTER Digital LLC public website, interactive service and mu
 
 ## Runtime & Local Commands
 
-- **Node.js**: v22+ recommended
-- **Install**: `npm install` (or `bun install` matching `bun.lock`)
+- **Node.js**: 24 LTS recommended (minimum 22.13)
+- **Install**: `npm ci` (or `bun install --frozen-lockfile` matching `bun.lock`)
 - **Development**: `npm run dev` (starts Express + Vite middleware on `http://localhost:3000`)
 - **Typecheck / Lint**: `npm run lint` (`tsc --noEmit`)
 - **Unit tests**: `npm test` (runs `tsx --test` across schema, route, demo fixture and server handler suites)
@@ -20,11 +20,11 @@ By default, preview and local builds are **non-indexable**:
 - `robots.txt` set to `Disallow: /`
 - `sitemap.xml` returns `404` and is not emitted
 
-Indexing only activates when **both** server environment variables are configured:
-- `FYTER_ALLOW_INDEXING=true`
-- `FYTER_PUBLIC_ORIGIN=https://<approved-production-domain>`
+The compiled server defaults to review mode. Public release, online intake and indexing have separate checks. See the [deployment guide](docs/DEPLOYMENT_AND_GITHUB.md) before changing any release settings.
 
-Demo routes (`/demo/service`, `/demo/municipal`) and API endpoints always remain `noindex`.
+## Regression checks
+
+Run `npm run check` for type checking, unit tests and the build. Run `npx playwright install chromium` once, then `npm run test:browser` against that review build. The browser checks cover route rendering, keyboard paths, inquiry handling and automated accessibility checks on mobile and desktop.
 
 ## Typography Note
 
@@ -47,7 +47,9 @@ All routes are managed in the single typed registry at `src/config/routes.ts`:
 - `/services/accessibility` — Accessibility for pages and documents
 - `/services/municipal-websites` — Municipal CMS, migration and resident services
 - `/services/multi-location` — Multi-location systems
-- `/work` — Our Work overview (with Wide / Phone CSS container-query toggle)
+- `/work` — Our Work overview (demos and internal projects)
+- `/work/fyter-digital` — Internal website case study
+- `/work/one-house` — Multi-location concept
 - `/work/service-estimate` — Service estimate demonstration case overview
 - `/work/municipal-services` — Municipal services demonstration case overview
 - `/demo/service` — Working fictional appliance repair estimate demo (`noindex`)
@@ -60,10 +62,11 @@ All routes are managed in the single typed registry at `src/config/routes.ts`:
 - `/audit` — Manual website audit request
 - `/accessibility` — Accessibility statement
 - `/privacy` — Privacy policy
+- `/terms` — Terms
 - `*` — Genuine HTTP `404` page (`"We couldn’t find that page."`)
 
 ## Additional Documentation
 
 - `docs/INTEGRATION_SCHEMA.md` — `POST /api/inquiries` contract, server envelope, HighLevel mapping notes and receipt verification rules
-- `docs/DEPLOYMENT_AND_GITHUB.md` — Private GitHub transfer, Vercel preview/production setup, custom domain/TLS checks and rollback steps
+- `docs/DEPLOYMENT_AND_GITHUB.md` — Review, release modes, indexing, hosting checks and rollback
 - `docs/ASSET_AND_LAUNCH_REGISTER.md` — Included assets, missing optional inputs, known limitations and launch blockers

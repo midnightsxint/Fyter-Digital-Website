@@ -53,9 +53,10 @@ export const ROUTES: readonly RouteMeta[] = [
     id: 'home',
     path: '/',
     navLabel: 'Home',
-    title: 'FYTER Digital — Website Design in Greenville, SC & Municipal Websites',
+    title: 'Website Design in Greenville, SC | FYTER Digital',
+    ogTitle: 'FYTER Digital | Websites for Businesses and Communities',
     description:
-      'FYTER Digital designs, builds and manages websites and digital infrastructure for businesses, municipal governments and multi-location organizations.',
+      'FYTER Digital designs and manages websites for businesses, municipalities and multi-location teams in Greenville, SC, the Upstate and across the U.S.',
     indexable: true,
     includeInSitemap: true,
     breadcrumb: [{ label: 'Home', path: '/' }],
@@ -64,9 +65,9 @@ export const ROUTES: readonly RouteMeta[] = [
     id: 'commercial',
     path: '/commercial',
     navLabel: 'Commercial',
-    title: 'Commercial Websites & Lead Paths | FYTER Digital',
+    title: 'Small Business & Commercial Website Design | FYTER Digital',
     description:
-      'Website design, redesign and lead routing for Greenville, Upstate and nationwide businesses, trades, automotive, retail and regional teams.',
+      'Help customers find your business, request an estimate and reach the right team. Explore commercial web design for Greenville, the Upstate and beyond.',
     indexable: true,
     includeInSitemap: true,
     breadcrumb: [
@@ -107,7 +108,7 @@ export const ROUTES: readonly RouteMeta[] = [
     id: 'enterprise',
     path: '/enterprise',
     navLabel: 'Enterprise',
-    title: 'Multi-Location & Enterprise Standards | FYTER Digital',
+    title: 'Enterprise Websites for Multiple Locations | FYTER Digital',
     description:
       'Explore ONE HOUSE, FYTER Digital’s concept architecture for coordinating shared standards, local details and owner review across locations.',
     indexable: true,
@@ -121,7 +122,7 @@ export const ROUTES: readonly RouteMeta[] = [
     id: 'services',
     path: '/services',
     navLabel: 'Services Overview',
-    title: 'Services | FYTER Digital',
+    title: 'Web Design, Hosting & Local Search Services | FYTER Digital',
     description:
       'Choose website design, local search, inquiry automation, hosting, accessibility, municipal websites or multi-location systems.',
     indexable: true,
@@ -135,7 +136,7 @@ export const ROUTES: readonly RouteMeta[] = [
     id: 'service-website-design',
     path: '/services/website-design',
     navLabel: 'Website design & redesign',
-    title: 'Website Design, Redesign & Modernization | FYTER Digital',
+    title: 'Website Design & Redesign in Greenville, SC | FYTER Digital',
     description:
       'Build a new website around your services or modernize an existing site with clear service-area pages, mobile prototypes and redirect maps.',
     indexable: true,
@@ -240,9 +241,9 @@ export const ROUTES: readonly RouteMeta[] = [
     id: 'work',
     path: '/work',
     navLabel: 'Our Work',
-    title: 'Our Work & Working Demonstrations | FYTER Digital',
+    title: 'Website Portfolio & Interactive Demos | FYTER Digital',
     description:
-      'Explore four FYTER projects, from a commercial estimate and Alder Crossing municipal pilot to ONE HOUSE and our own website.',
+      'Try a service estimate, explore the fictional town of Alder Crossing, and see how FYTER built its own website and the ONE HOUSE concept.',
     indexable: true,
     includeInSitemap: true,
     breadcrumb: [
@@ -348,7 +349,7 @@ export const ROUTES: readonly RouteMeta[] = [
     navLabel: 'About',
     title: 'About FYTER Digital | Greenville, South Carolina',
     description:
-      'FYTER Digital LLC is a website engineering and digital infrastructure firm co-founded by Michael Bardsley and Stefan Dann in Greenville, South Carolina, built on martial arts discipline.',
+      'Meet Michael Bardsley and Stefan Dann, the co-founders of FYTER Digital in Greenville, South Carolina, and learn how they approach website projects.',
     indexable: true,
     includeInSitemap: true,
     breadcrumb: [
@@ -360,7 +361,7 @@ export const ROUTES: readonly RouteMeta[] = [
     id: 'pricing',
     path: '/pricing',
     navLabel: 'Commercial pricing',
-    title: 'Commercial Website Options | FYTER Digital',
+    title: 'Website Pricing & Commercial Packages | FYTER Digital',
     description:
       'Compare Essential, Growth, Advanced and Enterprise commercial website scopes. Written proposals confirm work, ownership and costs.',
     indexable: true,
@@ -473,6 +474,16 @@ export function normalizePathname(pathname: string): string {
     return clean.slice(0, -1);
   }
   return clean;
+}
+
+/** Ignore broken URL fragments without interrupting page navigation or focus management. */
+export function fragmentTargetId(hash: string): string {
+  if (!hash.startsWith('#')) return '';
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return '';
+  }
 }
 
 export function findRoute(pathname: string): RouteMeta | null {
@@ -648,6 +659,7 @@ export function buildJsonLd(route: RouteMeta, productionOrigin: string | null): 
     '@type': 'Organization',
     name: COMPANY.legalName,
     alternateName: COMPANY.brandName,
+    location: { '@type': 'City', name: COMPANY.locationFull },
     telephone: COMPANY.phoneHref.slice(4),
     ...(COMPANY.email ? { email: COMPANY.email } : {}),
     founder: COMPANY.coFounders.map((person) => ({
@@ -664,29 +676,74 @@ export function buildJsonLd(route: RouteMeta, productionOrigin: string | null): 
       { '@type': 'Country', name: 'United States' },
     ],
   };
-  if (baseUrl) {
-    org.url = baseUrl;
-  }
-
   const graph: object[] = [org];
+  const service = route.path.startsWith('/services/');
+  const publisher = baseUrl
+    ? { '@id': `${baseUrl}/#organization` }
+    : { '@type': 'Organization', name: COMPANY.legalName };
 
-  if (route.path.startsWith('/services/')) {
-    const serviceSchema: Record<string, unknown> = {
+  if (service) {
+    graph.push({
       '@context': 'https://schema.org',
       '@type': 'Service',
       name: route.navLabel,
       description: route.description,
-      provider: {
-        '@type': 'Organization',
-        name: COMPANY.legalName,
-      },
-      areaServed: 'Greenville, South Carolina and nationwide by scope',
-    };
-    if (baseUrl) {
-      serviceSchema.url = `${baseUrl}${route.path}`;
-    }
-    graph.push(serviceSchema);
+      provider: publisher,
+      areaServed: COMPANY.serviceArea,
+      ...(baseUrl && { '@id': `${baseUrl}${route.path}#service`, url: baseUrl + route.path }),
+    });
   }
 
+  // Without an absolute site origin, do not publish relative entity or breadcrumb URLs.
+  if (!baseUrl) return graph;
+  org['@id'] = publisher['@id'];
+  org.url = baseUrl + '/';
+  org.logo = baseUrl + COMPANY.logo.src;
+
+  const site = { '@id': `${baseUrl}/#website` };
+  const url = baseUrl + route.path;
+  if (route.id === 'home') {
+    graph.push({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      ...site,
+      url,
+      name: COMPANY.brandName,
+      publisher,
+    });
+  }
+
+  const pageTypes: Partial<Record<RouteId, string>> = {
+    about: 'AboutPage',
+    contact: 'ContactPage',
+    services: 'CollectionPage',
+    work: 'CollectionPage',
+  };
+  const page: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': pageTypes[route.id] ?? 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: route.title,
+    description: route.description,
+    isPartOf: site,
+    publisher,
+    inLanguage: 'en-US',
+  };
+  if (service) page.mainEntity = { '@id': `${url}#service` };
+  if (route.id === 'about' || route.id === 'contact') page.about = publisher;
+  if (route.breadcrumb.length > 1) {
+    page.breadcrumb = {
+      '@type': 'BreadcrumbList',
+      itemListElement: route.breadcrumb.map((crumb, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: crumb.label,
+        item: baseUrl + crumb.path,
+      })),
+    };
+  }
+
+  graph.push(page);
   return graph;
 }

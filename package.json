@@ -8,10 +8,12 @@
     "build": "vite build && tsx scripts/prerender.ts && esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.js",
     "start": "node dist/server.js",
     "preview": "node dist/server.js",
-    "test": "tsx --test src/shared/inquirySchema.test.ts src/content/municipalDemo.test.ts src/content/process.test.ts src/config/routes.test.ts src/config/pricing.test.ts src/config/soundtrack.test.ts src/sensory/sensoryCore.test.ts src/lib/unveilProgress.test.ts src/lib/proposalPreset.test.ts src/lib/inquiryDeliveryState.test.ts src/lib/serviceFilters.test.ts server/handler.test.ts server/ledger.test.ts server/crm.test.ts server/firstParty.test.ts",
+    "test": "tsx --test src/*/*.test.ts server/*.test.ts",
     "clean": "rm -rf dist dist-ssr",
     "lint": "tsc --noEmit",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:browser": "playwright test",
+    "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -28,10 +30,15 @@
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.2",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
-    "@types/express": "^4.17.21"
+    "@types/express": "^4.17.21",
+    "@playwright/test": "^1.56.0",
+    "@axe-core/playwright": "^4.11.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   }
 }

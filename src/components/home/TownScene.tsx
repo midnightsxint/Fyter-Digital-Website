@@ -31,30 +31,34 @@ export function TownScene({ onOpenModal }: TownSceneProps) {
       <div className="container-fyter py-12 sm:py-16 lg:py-[104px]">
         <div className="flex flex-col-reverse gap-10 lg:flex-row lg:items-center lg:justify-between lg:gap-[6%]">
           {/* Left: tilted tablet bezel + agenda paper inset shown only on Resident state */}
-          <div
+          <button
+            type="button"
             className="lg:w-[55%] pb-6 lg:pb-0"
-            onClick={() => onOpenModal(state, enlargeBtnRef.current)}
+            aria-label={`Enlarge ${activeCapture.title}`}
+            onClick={(event) => onOpenModal(state, event.currentTarget)}
           >
-            <div className="fy-sys-monitor">
+            <span className="fy-sys-monitor block">
               <img
+                width={1200}
+                height={750}
                 src={activeCapture.src}
                 alt={activeCapture.alt}
-                loading="eager"
-                decoding="sync"
+                loading="lazy"
+                decoding="async"
                 className="fy-sys-monitor-img"
               />
               {state === 'resident' && (
-                <div className="fy-sys-paper-inset" aria-hidden="true">
+                <span className="fy-sys-paper-inset" aria-hidden="true">
                   <img
                     src={SITE_MEDIA.screenDocument.src}
                     alt=""
-                    loading="eager"
-                    decoding="sync"
+                    loading="lazy"
+                    decoding="async"
                   />
-                </div>
+                </span>
               )}
-            </div>
-          </div>
+            </span>
+          </button>
 
           {/* Right: concise municipal narrative & controls */}
           <article className="lg:w-[39%] space-y-4">

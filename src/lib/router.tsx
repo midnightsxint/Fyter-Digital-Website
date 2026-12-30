@@ -1,7 +1,7 @@
 import { measure, rememberCampaign } from './measurement';
 import { COMPANY } from '../config/company';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { buildJsonLd, findRoute, NOT_FOUND_META, normalizePathname, type RouteMeta } from '../config/routes';
+import { buildJsonLd, findRoute, fragmentTargetId, NOT_FOUND_META, normalizePathname, type RouteMeta } from '../config/routes';
 
 export interface RouterLocation {
   pathname: string;
@@ -111,7 +111,7 @@ export function RouterProvider({ initialPath, children }: RouterProviderProps) {
     for (const tag of ['og:title', 'twitter:title', 'og:description', 'twitter:description']) {
       document
         .querySelector(`meta[property="${tag}"],meta[name="${tag}"]`)
-        ?.setAttribute('content', tag.endsWith('title') ? meta.title : meta.description);
+        ?.setAttribute('content', tag.endsWith('title') ? (meta.ogTitle ?? meta.title) : meta.description);
     }
     document.head
       .querySelectorAll('link[rel="canonical"],meta[property="og:url"],script[type="application/ld+json"]')
@@ -153,7 +153,7 @@ export function RouterProvider({ initialPath, children }: RouterProviderProps) {
     cancelHashWaitRef.current?.();
     cancelHashWaitRef.current = null;
 
-    const targetId = decodeURIComponent(rawHash.slice(1));
+    const targetId = fragmentTargetId(rawHash);
     if (!targetId) return;
 
     const activateTarget = (el: HTMLElement) => {

@@ -4,6 +4,10 @@ import { PUBLIC_FLAGS } from '../config/flags';
 
 type EventName =
   | 'visit'
+  | 'division_selected'
+  | 'proposal_click'
+  | 'example_click'
+  | 'package_selected'
   | 'telephone_click'
   | 'email_click'
   | 'statement_click'

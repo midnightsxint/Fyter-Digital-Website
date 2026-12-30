@@ -1,8 +1,8 @@
+import { measure } from '../lib/measurement';
 import { useMemo, useState } from 'react';
 import { ArrowRight, FileText, Printer } from 'lucide-react';
 import {
   DarkPageHero,
-  DarkSectionRule,
   FigureCaption,
   SectionRule,
 } from '../components/EditorialPrimitives';
@@ -36,24 +36,18 @@ export function PricingPage() {
   const { setDossierOpen, playClick } = useSensory();
 
   const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
-  const initialTier = getCommercialTier(params.get('tier'))?.slug ?? '';
   const explicitServiceParam = params.get('service');
-  const explicitService: ServiceSlugOption | null = isAllowedServiceParam(explicitServiceParam)
-    ? explicitServiceParam
-    : null;
+  const explicitService = isAllowedServiceParam(explicitServiceParam) &&
+    explicitServiceParam !== 'municipal-websites' && explicitServiceParam !== 'general-scope'
+    ? explicitServiceParam : null;
 
-  const [selectedSlug, setSelectedSlug] = useState<CommercialTierSlug | ''>(initialTier);
-  const [keepExplicitService, setKeepExplicitService] = useState<boolean>(Boolean(explicitService));
-
-  // Sync local selection if URL query changes (e.g. Back/Forward navigation)
-  const urlTierSlug = getCommercialTier(params.get('tier'))?.slug ?? '';
-  const activeTier = useMemo(
-    () => getCommercialTier(selectedSlug || urlTierSlug),
-    [selectedSlug, urlTierSlug],
-  );
+  // The query arrives after hydration. Keep presets and browser history in sync.
+  const activeTier = getCommercialTier(params.get('tier'));
+  const [usePackageService, setUsePackageService] = useState(false);
 
   const selectGoal = (slug: CommercialTierSlug | '') => {
-    setSelectedSlug(slug);
+    if (slug) measure('package_selected', slug);
+    setUsePackageService(false);
     const next = new URLSearchParams();
     if (slug) next.set('tier', slug);
     if (explicitService) next.set('service', explicitService);
@@ -67,11 +61,7 @@ export function PricingPage() {
 
   const resolveHrefForTier = (tierSlug: CommercialTierSlug) => {
     const preset = getPricingPreset(tierSlug);
-    const compatibleCustomService =
-      explicitService &&
-      explicitService !== 'general-scope' &&
-      explicitService !== 'municipal-websites' &&
-      keepExplicitService;
+    const compatibleCustomService = explicitService && !usePackageService;
     return buildProposalHref({
       division: preset.division,
       tier: preset.tier,
@@ -91,7 +81,7 @@ export function PricingPage() {
           figure="Commercial pricing"
           label="Written proposals"
           title="Compare what each website project includes."
-          description="Start with the job you need done. We’ll confirm the deliverables, costs and timing in a written proposal."
+          description="Choose a goal to compare packages. We quote each project individually and separate the build cost from ongoing support and third-party fees."
           media={SITE_MEDIA.commercialShowcase}
           compact
         />
@@ -129,10 +119,10 @@ export function PricingPage() {
               <p className="text-sm sm:text-base text-[var(--secondary)] max-w-3xl" role="status">
                 {activeTier ? (
                   <>
-                    Suggested starting fit: <strong className="text-[var(--text)]">{activeTier.name}</strong> ({activeTier.goalLabel}).{' '}
+                    Recommended package: <strong className="text-[var(--text)]">{activeTier.name}</strong> ({activeTier.goalLabel}).{' '}
                   </>
                 ) : null}
-                Scope examples can be adjusted for your project. Higher packages do not automatically include every item from an earlier option — your written proposal defines deliverables, fees and timing.
+                Each package has its own scope. Your written proposal confirms the work, price and timeline.
               </p>
 
               {activeTier && (
@@ -157,10 +147,10 @@ export function PricingPage() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    aria-pressed={keepExplicitService}
-                    onClick={() => setKeepExplicitService(true)}
+                    aria-pressed={!usePackageService}
+                    onClick={() => setUsePackageService(false)}
                     className={`min-h-[38px] rounded-md border px-3 font-medium cursor-pointer ${
-                      keepExplicitService
+                      !usePackageService
                         ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
                         : 'border-[var(--control-border)] bg-[var(--input-surface)] text-[var(--text)]'
                     }`}
@@ -169,10 +159,10 @@ export function PricingPage() {
                   </button>
                   <button
                     type="button"
-                    aria-pressed={!keepExplicitService}
-                    onClick={() => setKeepExplicitService(false)}
+                    aria-pressed={usePackageService}
+                    onClick={() => setUsePackageService(true)}
                     className={`min-h-[38px] rounded-md border px-3 font-medium cursor-pointer ${
-                      !keepExplicitService
+                      usePackageService
                         ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
                         : 'border-[var(--control-border)] bg-[var(--input-surface)] text-[var(--text)]'
                     }`}
@@ -228,7 +218,7 @@ export function PricingPage() {
                       className="btn-primary mt-4"
                     >
                       {tier.priceVisible && tier.amount !== null
-                        ? `From ${tier.amount.toLocaleString('en-US')}`
+                        ? `From ${tier.amount.toLocaleString('en-US', { style: 'currency', currency: tier.currency })}${tier.cadence === 'monthly' ? ' per month' : ''}`
                         : tier.priceLabel}
                     </Link>
                   </article>
@@ -310,7 +300,7 @@ export function PricingPage() {
             </p>
 
             {/* Wide screen semantic table */}
-            <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
+            <div role="region" tabIndex={0} aria-label="Package comparison" className="hidden md:block overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
               <table className="w-full text-left text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-[var(--hairline)] bg-[var(--wash)]">
@@ -457,26 +447,26 @@ export function PricingPage() {
       </SectionRule>
 
       {/* Cost structure, price drivers, optional care & government procurement */}
-      <DarkSectionRule className="bg-[var(--ink)] no-print">
+      <SectionRule className="bg-[var(--paper)] text-[var(--text)] no-print">
         <div className="container-fyter space-y-12">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {COST_CATEGORIES.map((cat) => (
-              <div key={cat.id} className="surface-dark rounded-xl p-6 space-y-2">
-                <h2 className="text-lg font-bold text-white">{cat.title}</h2>
-                <p className="text-sm text-[#cad9ec] leading-relaxed">{cat.detail}</p>
+              <div key={cat.id} className="border border-[var(--hairline)] bg-[var(--card-surface)] rounded-xl p-6 space-y-2">
+                <h2 className="text-lg font-bold text-[var(--text)]">{cat.title}</h2>
+                <p className="text-sm text-[var(--secondary)] leading-relaxed">{cat.detail}</p>
               </div>
             ))}
           </div>
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-6 space-y-4">
-              <FigureCaption figure="Scope factors" label="What changes cost" tone="dark" />
-              <h2 className="section-heading text-white">What drives the proposal price.</h2>
-              <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-sm text-[#d5e3f5]">
+              <FigureCaption figure="Scope factors" label="What changes cost" tone="light" />
+              <h2 className="section-heading text-[var(--text)]">What drives the proposal price.</h2>
+              <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-sm text-[var(--text)]">
                 {PRICE_DRIVERS.map((driver) => (
                   <li
                     key={driver}
-                    className="rounded-lg border border-[var(--ink-border)] bg-[var(--ink-surface)]/70 px-4 py-3"
+                    className="rounded-lg border border-[var(--hairline)] bg-[var(--wash)] px-4 py-3"
                   >
                     {driver}
                   </li>
@@ -489,7 +479,7 @@ export function PricingPage() {
                     playClick(0);
                     setDossierOpen(true);
                   }}
-                  className="btn-ghost-dark gap-2 text-sm cursor-pointer"
+                  className="btn-secondary gap-2 text-sm cursor-pointer"
                 >
                   <FileText size={15} aria-hidden="true" />
                   <span>Preview Spec Sheet</span>
@@ -497,30 +487,30 @@ export function PricingPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 surface-dark rounded-xl p-6 md:p-7 space-y-3">
-              <p className="figure-label-dark">Public agencies</p>
-              <h3 className="text-xl font-bold text-white">Evaluating a municipal solicitation?</h3>
-              <p className="text-sm text-[#cad9ec] leading-relaxed">
-                Government projects go directly to evaluation and scoped procurement — never through commercial packages or tiers.
+            <div className="lg:col-span-6 border border-[var(--hairline)] bg-[var(--card-surface)] rounded-xl p-6 md:p-7 space-y-3">
+              <p className="figure-label">Public agencies</p>
+              <h3 className="text-xl font-bold text-[var(--text)]">Evaluating a municipal solicitation?</h3>
+              <p className="text-sm text-[var(--secondary)] leading-relaxed">
+                Public agencies can review migration steps, accessibility requirements and responsibilities before requesting a proposal.
               </p>
               <Link
                 to="/government/procurement"
-                className="inline-link-dark inline-block pt-1 text-sm font-semibold"
+                className="inline-link inline-block pt-1 text-sm font-semibold"
               >
                 Go to Procurement &amp; Qualifications
               </Link>
             </div>
           </div>
 
-          <div className="pt-8 border-t border-[var(--ink-border)]">
+          <div className="pt-8 border-t border-[var(--hairline)]">
             <StandardsSeals
-              tone="dark"
+              tone="paper"
               kicker="Included in every build"
               heading="Transparent standards before you sign."
             />
           </div>
         </div>
-      </DarkSectionRule>
+      </SectionRule>
     </div>
   );
 }

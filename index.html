@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="civic-paper">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FYTER Digital — Website Engineering &amp; Digital Infrastructure</title>
-    <meta name="description" content="FYTER Digital designs, builds and manages websites and digital infrastructure for businesses, municipal governments and multi-location organizations in Greenville, SC and nationwide." />
+    <title>Website Design in Greenville, SC | FYTER Digital</title>
+    <meta name="description" content="FYTER Digital designs and manages websites for businesses, municipalities and multi-location teams in Greenville, SC, the Upstate and across the U.S." />
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <meta property="og:site_name" content="FYTER Digital" />
-    <meta property="og:title" content="FYTER Digital — Website Engineering &amp; Digital Infrastructure" />
+    <meta property="og:title" content="Website Design in Greenville, SC | FYTER Digital" />
     <meta property="og:description" content="Engineered for Business. Built for Communities. Commercial &amp; municipal websites from Greenville, South Carolina." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
@@ -17,28 +17,12 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="FYTER Digital — Engineered for Business. Built for Communities. Greenville, SC." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="FYTER Digital — Website Engineering &amp; Digital Infrastructure" />
+    <meta name="twitter:title" content="Website Design in Greenville, SC | FYTER Digital" />
     <meta name="twitter:description" content="Commercial websites, municipal platforms, and multi-location digital infrastructure from Greenville, South Carolina." />
     <meta name="twitter:image" content="/og-fyter-digital.png" />
+    <meta name="twitter:image:alt" content="FYTER Digital — Engineered for Business. Built for Communities. Greenville, SC." />
     <meta name="theme-color" content="#ffffff" />
-    <script>
-      (function () {
-        var allowed = { obsidian: 1, 'greenville-twilight': 1, 'blue-ridge': 1, 'retro-house': 1, 'civic-paper': 1 };
-        var theme = 'civic-paper';
-        try {
-          var rawPrefs = window.localStorage.getItem('fyter_cookie_prefs');
-          var remember = !rawPrefs || JSON.parse(rawPrefs).preferences !== false;
-          if (remember) {
-            var saved = window.localStorage.getItem('fyter-theme-mode');
-            if (saved && allowed[saved]) theme = saved;
-          }
-        } catch (e) {}
-        document.documentElement.dataset.theme = theme;
-        document.documentElement.classList.toggle('dark', theme !== 'civic-paper');
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'civic-paper' ? '#ffffff' : '#071B3A');
-      })();
-    </script>
+    <script type="module" src="/src/lib/initialTheme.ts"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />

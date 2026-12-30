@@ -1396,15 +1396,9 @@ html[data-theme="civic-paper"] .btn-secondary:hover {
   color: #0755e9 !important;
 }
 
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) h1,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) h2,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) h3,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) h4,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) p,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) span,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) a,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) legend,
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) kbd {
+/* Keep the content color less specific than the filled action and link styles below. */
+html[data-theme="civic-paper"] .on-dark:where(:not(.keep-dark-band, .fy-closing-band))
+  :where(h1, h2, h3, h4, p, span, a, legend, kbd) {
   color: #071b3a !important;
 }
 
@@ -1412,7 +1406,7 @@ html[data-theme="civic-paper"] .hero-display > span:last-child {
   color: #0755e9 !important;
 }
 
-html[data-theme="civic-paper"] .on-dark:not(.keep-dark-band):not(.fy-closing-band) button:not(.fy-clean-btn) {
+html[data-theme="civic-paper"] .on-dark:where(:not(.keep-dark-band, .fy-closing-band)) button:where(:not(.fy-clean-btn, .btn-primary, .btn-on-dark)) {
   background: #ffffff !important;
   color: #071b3a !important;
   border-color: #cbd5e1 !important;

@@ -1,3 +1,5 @@
+import type { Manifest } from 'vite';
+import { isInquiry } from '../src/App';
 import { COMPANY } from '../src/config/company';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -24,7 +26,7 @@ function buildHeadTags(route: RouteMeta, productionOrigin: string | null, indexi
   const robotsValue = indexingAllowed && route.indexable ? 'index, follow' : 'noindex, nofollow, noarchive';
   const tags: string[] = [
     `<meta name="fyter-indexing" content="${indexingAllowed ? 'enabled' : 'disabled'}" />`,
-    `<meta name="twitter:title" content="${escapeHtmlAttr(route.title)}" />`,
+    `<meta name="twitter:title" content="${escapeHtmlAttr(route.ogTitle ?? route.title)}" />`,
     `<meta name="twitter:description" content="${escapeHtmlAttr(route.description)}" />`,
     `<meta name="robots" content="${robotsValue}" />`,
     `<meta property="og:title" content="${escapeHtmlAttr(route.ogTitle ?? route.title)}" />`,
@@ -32,14 +34,15 @@ function buildHeadTags(route: RouteMeta, productionOrigin: string | null, indexi
   ];
 
   if (productionOrigin && route.indexable) {
-    const canonical = `${productionOrigin}${route.path === '/' ? '/' : route.path}`;
+    const canonical = new URL(route.path, productionOrigin).href;
     tags.push(`<link rel="canonical" href="${escapeHtmlAttr(canonical)}" />`);
     tags.push(`<meta property="og:url" content="${escapeHtmlAttr(canonical)}" />`);
   }
 
   const jsonLd = buildJsonLd(route, productionOrigin);
   for (const schema of jsonLd) {
-    tags.push(`<script type="application/ld+json">${JSON.stringify(schema)}</script>`);
+    const data = JSON.stringify(schema).replaceAll('<', '\\u003c');
+    tags.push(`<script type="application/ld+json">${data}</script>`);
   }
 
   return tags.join('\n    ');
@@ -67,9 +70,34 @@ function applyTemplate(
   html = html.replace(/<meta name="robots" content="[^"]*"\s*\/>/, '');
   html = html.replace(/<meta property="og:title" content="[^"]*"\s*\/>/, '');
   html = html.replace(/<meta property="og:description" content="[^"]*"\s*\/>/, '');
-  html = html.replace('<!--ssr-head-->', buildHeadTags(route, productionOrigin, indexingAllowed));
-  html = html.replace('<!--ssr-html-->', appHtml);
+  html = html.replace('<!--ssr-head-->', () => buildHeadTags(route, productionOrigin, indexingAllowed));
+  html = html.replace('<!--ssr-html-->', () => appHtml);
   return html;
+}
+
+// Follow static imports only. Dynamic imports such as dialogs should stay on demand.
+function routePreloads(route: RouteMeta, manifest: Manifest, template: string): string {
+  if (route.path === '/') return '';
+  const module = route.id === 'demo-service' ? 'ServiceDemoPage'
+    : route.id === 'demo-municipal' ? 'MunicipalDemoPage'
+    : isInquiry(route.path) ? 'Inquiries' : 'Interior';
+  const seen = new Set<string>();
+  const tags = new Set<string>();
+  function visit(key: string) {
+    if (seen.has(key)) return;
+    seen.add(key);
+    const chunk = manifest[key];
+    if (!chunk) throw Error(`Missing route bundle in Vite manifest: ${key}`);
+    if (!template.includes(`"/${chunk.file}"`)) {
+      tags.add(`<link rel="modulepreload" crossorigin href="/${chunk.file}">`);
+    }
+    for (const css of chunk.css ?? []) {
+      if (!template.includes(`"/${css}"`)) tags.add(`<link rel="stylesheet" href="/${css}">`);
+    }
+    for (const dependency of chunk.imports ?? []) visit(dependency);
+  }
+  visit(`src/routes/${module}.tsx`);
+  return [...tags].join('\n    ');
 }
 
 function main() {
@@ -104,25 +132,15 @@ function main() {
     path.join(DIST_DIR, 'build-info.json'),
     JSON.stringify({ productionOrigin, indexingAllowed, revision }),
   );
-  // Start just the route's own lazy modules alongside the entry script.
-  const chunks = fs
-    .readdirSync(path.join(DIST_DIR, 'assets'))
-    .filter((name) => /^[\w-]+-[\w-]{8}\.js$/.test(name));
+  const manifestPath = path.join(DIST_DIR, '.vite', 'manifest.json');
+  const manifest: Manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  fs.unlinkSync(manifestPath);
   let prerenderCount = 0;
 
   for (const route of ROUTES) {
-    // Demo routes are lazy-loaded client applications and explicitly noindex;
-    // still emit a route shell with noindex metadata so deep-link refresh works cleanly.
+    // Demo routes are lazy-loaded client applications and explicitly noindex.
     const appHtml = route.isDemo ? '' : renderRouteHtml(route.path);
-    const names = ['/proposal', '/audit', '/contact'].includes(route.path)
-      ? ['Inquiries', 'services', 'schemas']
-      : route.path === '/' || route.isDemo
-        ? []
-        : ['Interior', 'services'];
-    const preload = chunks
-      .filter((file) => names.includes(file.slice(0, -12)))
-      .map((file) => `<link rel="modulepreload" crossorigin href="/assets/${file}">`)
-      .join('');
+    const preload = routePreloads(route, manifest, template);
     const outHtml = applyTemplate(
       template.replace('</head>', preload + '</head>'),
       route,

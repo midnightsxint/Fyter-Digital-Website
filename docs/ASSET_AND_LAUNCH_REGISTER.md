@@ -1,30 +1,23 @@
-# Asset, Configuration & Launch Blocker Register
+# FYTER launch register
 
-## Included Authentic Assets
+## Included in the website
 
-| Asset | Location | Notes |
-| --- | --- | --- |
-| Brand logo artwork (3:1 dark) | `public/assets/aistudio/FYTER_Digital_Tech_Logo_5ea4b1a0.png` | 2172 × 724 PNG, displayed uncropped on `#071426` navy surround |
-| Favicon | `public/favicon.svg` | Minimal typographic monogram (`F` on `#071426`), does not imitate logo mark |
-| OpenGraph share artwork | `public/og-fyter-digital.svg` | Original typographic artwork, no invented logo |
+- Company identity, Greenville location, telephone, email and canonical origin in `src/config/company.ts`
+- Local brand assets in `public/assets/aistudio/`, favicon set and `public/og-fyter-digital.png`
+- Downloadable capability statement at `public/fyter-digital-capability-statement.pdf`
+- Service estimate and municipal demos, ONE HOUSE concept and an internal FYTER case study
 
-## Missing Optional Inputs (Left Null — Never Inferred)
+Check that contact channels work and that the PDF is current and accessible before approving a public release. The illustrations and sample records do not document paid client work.
 
-- Production hostname (`COMPANY.productionOrigin` / `FYTER_PUBLIC_ORIGIN`)
-- Street address & map pin
-- Public telephone number
-- Direct calendar / scheduling URL
-- Approved social profile URLs
-- Approved accessible Capability Statement PDF file download (`COMPANY.capabilityPdfUrl`)
-- Approved published commercial prices (`src/config/pricing.ts` — currently displays `"Request pricing"`)
-- Licensed self-hosted `Manrope` and `DM Sans` `.woff2` files + license notices (system sans stack active)
-- Formal third-party accessibility review date (`COMPANY.accessibilityLastReviewDate`)
-- Cleared client case studies & signed permission records (only the two original FYTER demonstrations are published)
+## Optional material awaiting verification
 
-## Unresolved Launch Blockers
+- Founder portraits, street address, map pin, scheduling and social links
+- Approved package amounts and billing cadence in `src/config/pricing.ts`
+- Licensed font files and notices if replacing the system fonts
+- Client permission, attributable quotes and supporting records for any published results
+- Date and scope of an independent accessibility review
+- An approved analytics provider and updated privacy disclosures before enabling optional measurement
 
-1. **Live inquiry delivery is unconfigured**: `FYTER_INTAKE_ENABLED` defaults to `false`. Forms honestly disclose unavailability and return HTTP `503`. An approved authenticated HTTPS relay (or HighLevel connector) returning a matching durable receipt must be wired and tested before launch.
-2. **Production domain & indexing gate**: Indexing remains blocked (`noindex`, `Disallow: /`, no sitemap) until an approved production HTTPS origin is verified and `FYTER_ALLOW_INDEXING=true` is set.
-3. **Distributed rate limit & idempotency**: In-memory maps in `server/handler.ts` cover single-instance deployments; multi-instance production needs a shared KV/Redis store or edge rate limiting.
-4. **Manual assistive-technology audit**: Full manual screen-reader checks (VoiceOver/NVDA), 400% zoom reflow verification, forced-colors mode inspection and Lighthouse mobile lab testing on deployed HTTPS hosting remain to be run by the owner prior to launch.
-5. **Owner-confirmed Privacy retention policy**: Confirm exact inquiry retention periods and legal review before publishing live forms.
+## Release decisions
+
+The [deployment guide](DEPLOYMENT_AND_GITHUB.md) covers the separate direct-contact and online intake modes, validation, hosting, indexing and rollback. A local build or a passing browser test does not establish production delivery, accessibility conformance or real-user performance.

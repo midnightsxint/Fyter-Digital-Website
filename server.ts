@@ -18,6 +18,8 @@ const isBundledInDist =
   !fs.existsSync(path.join(__dirname, 'package.json')) && fs.existsSync(path.join(__dirname, 'index.html'));
 const DIST_DIR = isBundledInDist ? __dirname : path.join(__dirname, 'dist');
 const ROOT_DIR = isBundledInDist ? path.resolve(__dirname, '..') : __dirname;
+// npm start must always use the validated build, even without a host-provided NODE_ENV.
+if (isBundledInDist) process.env.NODE_ENV = 'production';
 const isProd = process.env.NODE_ENV === 'production';
 const PORT = Number.parseInt(process.env.PORT ?? '3000', 10);
 

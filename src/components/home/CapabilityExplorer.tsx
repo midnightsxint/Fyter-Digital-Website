@@ -58,9 +58,6 @@ export function CapabilityExplorer() {
   const [selectedSlug, setSelectedSlug] = useState<ServiceSlug>(
     SERVICE_DETAILS[0].slug,
   );
-  const [openedMobileSlugs, setOpenedMobileSlugs] = useState<Record<string, boolean>>({
-    [SERVICE_DETAILS[0].slug]: true,
-  });
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const activeService =
@@ -103,11 +100,10 @@ export function CapabilityExplorer() {
               id="capabilities-heading"
               className="text-[clamp(1.85rem,3vw,2.5rem)] font-extrabold tracking-[-0.03em] leading-[1.1] text-[var(--text)]"
             >
-              Built around the work your site needs to do.
+              What do you need help with?
             </h2>
             <p className="text-[15px] leading-[1.6] text-[var(--secondary)]">
-              Explore every core service we deliver across commercial businesses, local governments and multi-location
-              organizations.
+              Select a service to see what we deliver and what your team can expect.
             </p>
           </div>
           <Link
@@ -140,7 +136,7 @@ export function CapabilityExplorer() {
                   role="tab"
                   id={`cap-tab-${service.slug}`}
                   aria-selected={isSelected}
-                  aria-controls={`cap-panel-${service.slug}`}
+                  aria-controls="cap-panel"
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => setSelectedSlug(service.slug)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
@@ -189,7 +185,8 @@ export function CapabilityExplorer() {
 
           <div
             role="tabpanel"
-            id={`cap-panel-${activeService.slug}`}
+            id="cap-panel"
+            tabIndex={0}
             aria-labelledby={`cap-tab-${activeService.slug}`}
             className="lg:col-span-8 flex flex-col overflow-hidden rounded-2xl bg-[var(--card-surface)] shadow-[0_18px_46px_-32px_rgba(7,27,58,0.28)]"
           >
@@ -198,6 +195,7 @@ export function CapabilityExplorer() {
                 src={activeMeta.media.src}
                 srcSet={activeMeta.media.srcSet}
                 sizes="(max-width: 1279px) 60vw, 760px"
+                loading="lazy"
                 alt={activeMeta.media.alt}
                 decoding="async"
                 className="h-full w-full object-cover object-center"
@@ -286,13 +284,6 @@ export function CapabilityExplorer() {
               <details
                 key={service.slug}
                 open={index === 0}
-                onToggle={(e) => {
-                  if (e.currentTarget.open) {
-                    setOpenedMobileSlugs((prev) =>
-                      prev[service.slug] ? prev : { ...prev, [service.slug]: true },
-                    );
-                  }
-                }}
                 className="group"
               >
                 <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-[var(--wash)]">
@@ -327,8 +318,8 @@ export function CapabilityExplorer() {
                       width={meta.media.width ?? 1200}
                       height={meta.media.height ?? 800}
                       alt={meta.media.alt}
-                      loading={index === 0 || openedMobileSlugs[service.slug] ? 'eager' : 'lazy'}
-                      decoding={index === 0 ? 'sync' : 'async'}
+                      loading="lazy"
+                      decoding="async"
                       className="aspect-[16/9] w-full object-cover object-center"
                     />
                   </div>

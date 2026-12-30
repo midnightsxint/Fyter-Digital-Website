@@ -1,77 +1,63 @@
 import { SITE_MEDIA, type MediaAsset } from '../config/media';
+import type { Division } from '../shared/inquirySchema';
+import { buildProposalHref } from './proposalPreset';
 
 export interface HeroSlide {
-  readonly id: string;
+  readonly id: Division;
   readonly shortLabel: string;
-  readonly overline: string;
   readonly headlineTop: string;
   readonly headlineAccent: string;
   readonly description: string;
-  readonly primaryCta: { readonly label: string; readonly href: string; readonly isHash?: boolean };
-  readonly secondaryCta: { readonly label: string; readonly href: string; readonly isHash?: boolean };
+  readonly primaryCta: { readonly label: string; readonly href: string };
+  readonly secondaryCta: { readonly label: string; readonly href: string };
   readonly media: MediaAsset;
   readonly mediaPosition: string;
 }
 
-export const HERO_SLIDE_INTERVAL_MS = 6500;
+function proposal(division: Division) {
+  return { label: 'Request a proposal', href: buildProposalHref({ division }) };
+}
 
 export const HERO_SLIDES: readonly HeroSlide[] = [
   {
     id: 'commercial',
     shortLabel: 'Commercial',
-    overline: 'FYTER Commercial',
-    headlineTop: 'Digital infrastructure that',
-    headlineAccent: 'moves your business forward.',
+    headlineTop: 'Websites that turn',
+    headlineAccent: 'searches into leads.',
     description:
-      'Clear service pages, mobile-first estimate flows and local visibility fundamentals built to turn searches into qualified inquiries.',
-    primaryCta: { label: 'Explore Commercial', href: '/commercial' },
-    secondaryCta: { label: 'Request a Proposal', href: '/proposal?division=commercial' },
+      'We build websites that help local customers find your services, compare options and request an estimate from their phone.',
+    primaryCta: proposal('commercial'),
+    secondaryCta: { label: 'View services', href: '/commercial' },
     media: SITE_MEDIA.commercialShowcase,
     mediaPosition: 'object-[50%_46%]',
   },
   {
     id: 'government',
     shortLabel: 'Government',
-    overline: 'FYTER Government',
-    headlineTop: 'Better digital experiences',
-    headlineAccent: 'for stronger communities.',
+    headlineTop: 'City websites',
+    headlineAccent: 'built for residents.',
     description:
-      'Searchable public notices, readable HTML agendas and staff approval workflows engineered toward WCAG 2.2 Level AA.',
-    primaryCta: { label: 'Explore Government', href: '/government' },
-    secondaryCta: { label: 'View Municipal Demo', href: '/demo/municipal' },
+      'Give residents one place to find services, read public notices and check meeting agendas. Staff can review updates before publishing.',
+    primaryCta: proposal('government'),
+    secondaryCta: { label: 'Try the demo', href: '/demo/municipal' },
     media: SITE_MEDIA.municipalCivic,
     mediaPosition: 'object-[50%_45%]',
   },
   {
     id: 'enterprise',
     shortLabel: 'Enterprise',
-    overline: 'FYTER Enterprise · ONE HOUSE',
-    headlineTop: 'One connected infrastructure.',
-    headlineAccent: 'Every location.',
+    headlineTop: 'One website for',
+    headlineAccent: 'every location.',
     description:
-      'Shared templates, branch-level hours and listings, and owner review workflows designed for multi-site operations.',
-    primaryCta: { label: 'Explore Enterprise', href: '/enterprise' },
-    secondaryCta: { label: 'Discover ONE HOUSE', href: '/enterprise#owner-preview' },
+      'Keep your brand consistent across locations while local teams update their own hours, services and contact details.',
+    primaryCta: proposal('enterprise'),
+    secondaryCta: { label: 'View concept', href: '/enterprise#owner-preview' },
     media: SITE_MEDIA.enterpriseNetwork,
     mediaPosition: 'object-[50%_50%]',
   },
-] as const;
+];
 
 export function wrapSlideIndex(next: number, total: number): number {
   if (total <= 0) return 0;
   return ((next % total) + total) % total;
-}
-
-export function shouldAutoAdvanceHero(options: {
-  isPlaying: boolean;
-  isHovered: boolean;
-  isFocusedWithin: boolean;
-  prefersReducedMotion: boolean;
-  totalSlides: number;
-}): boolean {
-  if (options.totalSlides <= 1) return false;
-  if (options.prefersReducedMotion) return false;
-  if (!options.isPlaying) return false;
-  if (options.isHovered || options.isFocusedWithin) return false;
-  return true;
 }

@@ -1,157 +1,99 @@
-import React from 'react';
-import { FileText, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { FileText, MapPin } from 'lucide-react';
 import { COMPANY } from '../config/company';
-import { SITE_MEDIA } from '../config/media';
+import { SITE_MEDIA, type MediaAsset } from '../config/media';
 import { triggerCapabilityStatement } from './BuyerDialogs';
 import { Link } from '../lib/router';
 
-export function InquiryStudioRail({
-  mode = 'contact',
-}: {
-  mode?: 'contact' | 'proposal' | 'audit';
-}) {
-  const headline =
-    mode === 'proposal'
-      ? 'Written scope desk'
-      : mode === 'audit'
-        ? 'Manual review desk'
-        : 'Direct co-founder desk';
+const guidance = {
+  proposal: {
+    media: SITE_MEDIA.p99ScopeNotebook,
+    title: 'How we scope your project',
+    steps: [
+      'Tell us what needs to change and flag any procurement deadlines.',
+      'We review your goals, existing tools and ownership requirements.',
+      'A written proposal outlines the work, responsibilities and project phases.',
+    ],
+  },
+  audit: {
+    media: SITE_MEDIA.p99DiscoveryNotebook,
+    title: 'What the review covers',
+    steps: [
+      'We look at the mobile layout, page speed and search basics.',
+      'We check for broken links and accessibility barriers along the way.',
+      'We prioritize fixes for the task you want visitors to complete.',
+    ],
+  },
+  contact: {
+    media: SITE_MEDIA.p24Consultation,
+    title: 'What happens next',
+    steps: [
+      'Tell us what your customers, staff or residents need to do.',
+      `Our co-founders, ${COMPANY.founder}, review your goals and deadlines.`,
+      'Together we decide whether a site review, demo or proposal would help.',
+    ],
+  },
+};
 
-  const steps =
-    mode === 'proposal'
-      ? [
-          'Share your public site, goals, and any solicitation deadline.',
-          'We verify requirements, ownership, and third-party needs.',
-          'Receive a plain-English written scope with clear phases.',
-        ]
-      : mode === 'audit'
-        ? [
-            'Send one public URL and one real customer or resident task.',
-            'We manually test mobile layout, speed, links, and accessibility barriers.',
-            'Get practical, prioritized notes with zero sales pressure.',
-          ]
-        : [
-            'Describe where your current site or workflow slows people down.',
-            'Speak directly with the co-founders who scope and build the work.',
-            'Decide on a practical next step—audit, demo, or written proposal.',
-          ];
-
+export function InquiryStudioRail({ mode }: { mode: keyof typeof guidance }) {
+  const { title, steps } = guidance[mode];
+  const media: MediaAsset = guidance[mode].media;
   return (
-    <aside className="space-y-4 lg:sticky lg:top-24" aria-label="FYTER Digital direct desk">
-      <div className="branded-panel p-6 space-y-5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="inline-flex items-center rounded-md bg-[#04152e] px-2.5 py-1.5">
-            <img
-              src={COMPANY.logo.src}
-              alt={COMPANY.logo.alt}
-              width={114}
-              height={38}
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className="block h-7 w-auto object-contain aspect-[3/1]"
-            />
-          </div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--primary-text)] whitespace-nowrap">
-            Direct desk
-          </span>
-        </div>
-
-        <div className="space-y-1.5 border-t border-[var(--hairline)] pt-4">
-          <h2 className="text-lg font-bold tracking-tight text-[var(--text)]">{headline}</h2>
-          <p className="text-sm text-[var(--secondary)] leading-relaxed">
-            Every message goes directly to {COMPANY.founder}—no outsourced call center or account-manager relay.
+    <aside className="min-w-0 lg:col-span-4 space-y-5" aria-label={title}>
+      <div className="space-y-4 lg:px-3">
+        <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+        <ol className="space-y-3 text-sm leading-relaxed text-[var(--secondary)]">
+          {steps.map((step, i) => (
+            <li key={step} className="flex gap-3">
+              <span aria-hidden="true" className="font-mono font-semibold text-[var(--primary-text)]">
+                0{i + 1}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
+        {mode === 'audit' && (
+          <p className="text-sm text-[var(--secondary)]">
+            We never fetch submitted URLs automatically, provide an instant score or certify accessibility.
           </p>
+        )}
+        <div className="flex items-center gap-2 border-t border-[var(--hairline)] pt-4 text-sm">
+          <MapPin size={16} aria-hidden="true" className="text-[var(--primary-text)]" />
+          {COMPANY.locationFull}
         </div>
-
-        <div className="space-y-2.5 text-sm font-medium text-[var(--text)] border-t border-[var(--hairline)] pt-4">
-          {COMPANY.phone && (
+        <div className="flex flex-wrap items-center gap-x-4 text-sm font-semibold">
+          {COMPANY.capabilityPdfUrl && (
             <a
-              href={COMPANY.phoneHref}
-              className="flex min-h-[40px] items-center gap-2.5 rounded-lg border border-[var(--hairline)] bg-[var(--input-surface)] px-3.5 py-2 hover:border-[var(--theme-accent)] hover:text-[var(--primary-text)] transition-colors"
-            >
-              <Phone size={15} className="shrink-0 text-[var(--primary-text)]" aria-hidden="true" />
-              <span>{COMPANY.phone}</span>
+              href={COMPANY.capabilityPdfUrl}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                triggerCapabilityStatement();
+              }}
+              className="inline-link inline-flex items-center gap-1.5 min-h-11">
+              <FileText size={16} aria-hidden="true" />
+              Capability statement (PDF)
             </a>
           )}
-          {COMPANY.email && (
-            <a
-              href={`mailto:${COMPANY.email}`}
-              className="flex min-h-[40px] items-center gap-2.5 rounded-lg border border-[var(--hairline)] bg-[var(--input-surface)] px-3.5 py-2 hover:border-[var(--theme-accent)] hover:text-[var(--primary-text)] transition-colors break-all"
-            >
-              <Mail size={15} className="shrink-0 text-[var(--primary-text)]" aria-hidden="true" />
-              <span>{COMPANY.email}</span>
-            </a>
-          )}
-          <div className="flex items-start gap-2.5 px-1 pt-1 text-xs text-[var(--secondary)]">
-            <MapPin size={14} className="mt-0.5 shrink-0 text-[var(--primary-text)]" aria-hidden="true" />
-            <span>{COMPANY.locationFull} · Available nationwide by scope</span>
-          </div>
-        </div>
-
-        <div className="space-y-2.5 border-t border-[var(--hairline)] pt-4">
-          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--primary-text)]">
-            What happens next
-          </p>
-          <ol className="space-y-2 text-xs leading-relaxed text-[var(--secondary)]">
-            {steps.map((step, i) => (
-              <li key={step} className="flex items-start gap-2.5">
-                <span className="font-mono text-[11px] font-semibold text-[var(--primary-text)] shrink-0 mt-0.5 tabular-nums">
-                  0{i + 1}
-                </span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div className="border-t border-[var(--hairline)] pt-4 space-y-2.5">
-          <p className="flex items-center gap-2 text-xs text-[var(--secondary)]">
-            <ShieldCheck size={15} className="shrink-0 text-[var(--primary-text)]" aria-hidden="true" />
-            <span>{COMPANY.legalName} · 100% client ownership</span>
-          </p>
-          <p className="text-xs italic text-[var(--primary-text)]">
-            “There is no tomorrow.” — Build well today.
-          </p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-semibold">
-            {COMPANY.capabilityPdfUrl && (
-              <a
-                href={COMPANY.capabilityPdfUrl}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                  e.preventDefault();
-                  triggerCapabilityStatement();
-                }}
-                className="inline-flex items-center gap-1.5 text-[var(--primary-text)] hover:underline underline-offset-4 cursor-pointer"
-              >
-                <FileText size={13} aria-hidden="true" />
-                <span>Capability Statement (PDF)</span>
-              </a>
-            )}
-            <Link to="/government/procurement" className="text-[var(--secondary)] hover:text-[var(--text)] underline underline-offset-4">
-              Procurement guide
-            </Link>
-          </div>
+          <Link to="/government/procurement" className="inline-link inline-flex items-center min-h-11">
+            Procurement guide
+          </Link>
         </div>
       </div>
-
-      {mode === 'contact' && (
-        <figure className="overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
-          <img
-            src={SITE_MEDIA.p99CallingCard.src}
-            width={SITE_MEDIA.p99CallingCard.width}
-            height={SITE_MEDIA.p99CallingCard.height}
-            alt={SITE_MEDIA.p99CallingCard.alt}
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className={`aspect-[16/10] w-full object-cover ${SITE_MEDIA.p99CallingCard.objectPosition ?? 'object-center'}`}
-          />
-          <figcaption className="px-4 py-2 text-[11px] text-[var(--secondary)] border-t border-[var(--hairline)]">
-            {SITE_MEDIA.p99CallingCard.note}
-          </figcaption>
-        </figure>
-      )}
+      <figure className="overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
+        <img
+          src={media.src}
+          width={media.width}
+          height={media.height}
+          alt={media.alt}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className={`aspect-[16/10] w-full object-cover ${media.objectPosition ?? 'object-center'}`}
+        />
+        <figcaption className="px-4 py-2 text-xs text-[var(--secondary)] border-t border-[var(--hairline)]">
+          {media.note}
+        </figcaption>
+      </figure>
     </aside>
   );
 }

@@ -1,3 +1,11 @@
+import {
+  ALLOWED_COMMERCIAL_TIERS,
+  ALLOWED_CONTACT_INTENTS,
+  ALLOWED_DIVISIONS,
+  ALLOWED_SERVICE_SLUGS,
+  ALLOWED_SOURCE_ROUTES,
+} from './inquiryOptions';
+export * from './inquiryOptions';
 import { ALLOWED_CAMPAIGN_CODES } from './campaign';
 import { z } from 'zod';
 
@@ -7,25 +15,6 @@ import { z } from 'zod';
  */
 
 export const SCHEMA_VERSION = '2026-12-01';
-
-export const ALLOWED_SERVICE_SLUGS = [
-  'website-design',
-  'local-search',
-  'automation',
-  'hosting',
-  'accessibility',
-  'municipal-websites',
-  'multi-location',
-  'general-scope',
-] as const;
-
-export const ALLOWED_COMMERCIAL_TIERS = ['essential', 'growth', 'advanced', 'enterprise'] as const;
-
-export const ALLOWED_CONTACT_INTENTS = ['inquiry', 'consultation', 'procurement', 'capability'] as const;
-
-export const ALLOWED_DIVISIONS = ['commercial', 'government', 'enterprise'] as const;
-
-export const ALLOWED_SOURCE_ROUTES = ['/proposal', '/contact', '/audit'] as const;
 
 function trimString(value: unknown): unknown {
   return typeof value === 'string' ? value.trim() : value;

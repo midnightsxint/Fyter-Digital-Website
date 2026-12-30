@@ -2,13 +2,8 @@ import { useRef } from 'react';
 import {
   ArrowUpRight,
   ChevronDown,
-  Eye,
   FileText,
-  KeyRound,
   Layers,
-  LifeBuoy,
-  ShieldCheck,
-  Users,
 } from 'lucide-react';
 import { triggerCapabilityStatement } from '../BuyerDialogs';
 import { COMPANY } from '../../config/company';
@@ -21,34 +16,6 @@ const EXPLORE_ITEMS: readonly { id: SceneCaptureId; label: string }[] = [
   { id: 'document', label: 'Read a town agenda' },
   { id: 'review', label: 'Check a proposed revision' },
   { id: 'locations', label: 'Inspect a location issue' },
-] as const;
-
-const TRUST_ITEMS = [
-  {
-    icon: Users,
-    title: 'Founder-led delivery',
-    detail: `Direct work with ${COMPANY.founder}.`,
-  },
-  {
-    icon: Eye,
-    title: 'Accessibility focused',
-    detail: 'Keyboard, zoom and WCAG 2.2 AA engineering objective.',
-  },
-  {
-    icon: KeyRound,
-    title: 'Ownership & portability',
-    detail: 'You keep domains, content exports and account access.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Security practices',
-    detail: 'HTTPS/TLS, headers, validation and staged releases.',
-  },
-  {
-    icon: LifeBuoy,
-    title: 'Ongoing support',
-    detail: 'Optional maintenance plans separated from build scope.',
-  },
 ] as const;
 
 interface ExploreScreensAndDiscoveryProps {
@@ -64,7 +31,7 @@ export function ExploreScreensAndDiscovery({ onOpenModal }: ExploreScreensAndDis
       <section
         id="proof"
         aria-labelledby="explore-screens-heading"
-        className="bg-[#f5f9ff] dark:bg-[var(--wash)] border-b border-[var(--hairline)] py-12 sm:py-16 lg:py-[72px]"
+        className="bg-[var(--wash)] border-b border-[var(--hairline)] py-12 sm:py-16 lg:py-[72px]"
       >
         <div className="container-fyter grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
           <div className="lg:col-span-5 space-y-3">
@@ -79,10 +46,10 @@ export function ExploreScreensAndDiscovery({ onOpenModal }: ExploreScreensAndDis
             </p>
             <div className="pt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
               <Link to="/work" className="text-[var(--primary-text)] hover:underline underline-offset-4">
-                All case studies →
+                All projects →
               </Link>
               <Link to="/work/fyter-digital" className="text-[var(--text)] hover:text-[var(--primary-text)] hover:underline underline-offset-4">
-                Internal flagship →
+                How this site works →
               </Link>
             </div>
           </div>
@@ -96,7 +63,7 @@ export function ExploreScreensAndDiscovery({ onOpenModal }: ExploreScreensAndDis
                 }}
                 type="button"
                 onClick={() => onOpenModal(item.id, btnRefs.current[item.id])}
-                className="fy-clean-btn flex w-full min-h-[56px] items-center justify-between gap-4 py-4 text-left text-[17px] sm:text-[18px] font-bold text-[#0552d3] dark:text-[var(--primary-text)] hover:underline underline-offset-4 cursor-pointer"
+                className="fy-clean-btn flex w-full min-h-[56px] items-center justify-between gap-4 py-4 text-left text-[17px] sm:text-[18px] font-bold text-[var(--primary-text)] hover:underline underline-offset-4 cursor-pointer"
               >
                 <span>{item.label}</span>
                 <ArrowUpRight size={19} aria-hidden="true" className="shrink-0" />
@@ -110,27 +77,10 @@ export function ExploreScreensAndDiscovery({ onOpenModal }: ExploreScreensAndDis
       <section
         id="process-and-ownership"
         aria-label="How FYTER Digital works"
-        className="bg-[var(--paper)] border-b border-[var(--hairline)] py-10 sm:py-12"
+        className="bg-[var(--paper)] border-b border-[var(--hairline)] py-6"
       >
         <div className="container-fyter space-y-6">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5 lg:gap-0 lg:divide-x lg:divide-[var(--hairline)]">
-            {TRUST_ITEMS.map(({ icon: Icon, title, detail }) => (
-              <div key={title} className="flex items-start gap-3 lg:px-5 lg:first:pl-0 lg:last:pr-0">
-                <Icon
-                  size={20}
-                  strokeWidth={1.85}
-                  aria-hidden="true"
-                  className="mt-0.5 shrink-0 text-[var(--primary-text)]"
-                />
-                <div className="space-y-0.5">
-                  <h3 className="text-[13.5px] font-bold text-[var(--text)] leading-snug">{title}</h3>
-                  <p className="text-xs text-[var(--secondary)] leading-snug">{detail}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-[var(--hairline)] text-xs sm:text-[13.5px]">
+          <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <Link to="/process" className="font-semibold text-[var(--text)] hover:text-[var(--primary-text)]">
                 Six-stage delivery process →
@@ -186,7 +136,7 @@ export function ExploreScreensAndDiscovery({ onOpenModal }: ExploreScreensAndDis
             </p>
             <div className="pt-1">
               <Link to="/contact" className="text-sm font-semibold text-[var(--primary-text)] hover:underline underline-offset-4">
-                Ask a direct question →
+                Ask us a question →
               </Link>
             </div>
           </div>

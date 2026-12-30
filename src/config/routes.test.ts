@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FOOTER_GROUPS, HEADER_NAV, ROUTES, buildJsonLd, findRoute, getSitemapRoutes } from './routes';
+import { COMPANY } from './company';
+import { FOOTER_GROUPS, HEADER_NAV, NOT_FOUND_META, ROUTES, buildJsonLd, findRoute, fragmentTargetId, getSitemapRoutes } from './routes';
 import { PUBLISHED_PROJECTS } from '../content/projects';
 import { SERVICE_DETAILS } from '../content/services';
 
@@ -98,4 +99,68 @@ test('header and footer cover available buyer destinations and omit withheld /re
   assert.equal([...headerPaths].some((p) => p.startsWith('/resources')), false);
   assert.equal([...footerPaths].some((p) => p.startsWith('/resources')), false);
   assert.equal(ROUTES.some((r) => r.path.startsWith('/resources')), false);
+});
+
+test('structured data follows canonical website, service and breadcrumb relationships', () => {
+  const origin = COMPANY.productionOrigin;
+  const publicRoutes = getSitemapRoutes();
+  assert.equal(new Set(publicRoutes.map((r) => r.description)).size, publicRoutes.length);
+  assert.equal(new Set(publicRoutes.map((r) => r.title)).size, publicRoutes.length);
+  for (const route of publicRoutes) {
+    const graph = buildJsonLd(route, origin + '/') as Record<string, unknown>[];
+    const org = graph.find((entry) => entry['@type'] === 'Organization')!;
+    assert.equal(org.logo, origin + COMPANY.logo.src);
+    assert.equal(org.url, origin + '/');
+    assert.equal('address' in org, false);
+    assert.equal('aggregateRating' in org, false);
+
+    const url = origin + route.path;
+    const page = graph.find((entry) => entry['@id'] === url + '#webpage')!;
+    assert.equal(page.url, url);
+    assert.equal(page.name, route.title);
+    assert.equal(page.description, route.description);
+    assert.deepEqual(page.publisher, { '@id': org['@id'] });
+
+    if (route.path === '/') {
+      const site = graph.find((entry) => entry['@type'] === 'WebSite')!;
+      assert.equal(site.name, COMPANY.brandName);
+      assert.equal(site.url, url);
+      assert.deepEqual(page.isPartOf, { '@id': site['@id'] });
+      assert.equal('breadcrumb' in page, false);
+    } else {
+      assert.equal(route.breadcrumb.at(-1)?.path, route.path);
+      assert.deepEqual(page.breadcrumb, {
+        '@type': 'BreadcrumbList',
+        itemListElement: route.breadcrumb.map((crumb, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: crumb.label,
+          item: origin + findRoute(crumb.path)!.path,
+        })),
+      });
+    }
+
+    const service = graph.find((entry) => entry['@type'] === 'Service');
+    if (route.path.startsWith('/services/')) {
+      assert.equal(service?.url, url);
+      assert.deepEqual(service?.provider, page.publisher);
+      assert.deepEqual(page.mainEntity, { '@id': service?.['@id'] });
+    } else {
+      assert.equal(service, undefined);
+    }
+  }
+});
+
+test('demos and error pages do not advertise structured data', () => {
+  for (const route of [...ROUTES.filter((item) => item.isDemo), NOT_FOUND_META]) {
+    assert.deepEqual(buildJsonLd(route, COMPANY.productionOrigin), []);
+  }
+});
+
+test('valid section links decode once and damaged fragments are ignored', () => {
+  assert.equal(fragmentTargetId('#owner-preview'), 'owner-preview');
+  assert.equal(fragmentTargetId('#FAQ%20%231'), 'FAQ #1');
+  assert.equal(fragmentTargetId('#%2531'), '%31');
+  assert.equal(fragmentTargetId('#%E0%A4%A'), '');
+  assert.equal(fragmentTargetId('#%'), '');
 });

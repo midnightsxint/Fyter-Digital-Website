@@ -404,7 +404,7 @@ export function GovernmentPage() {
               CMS, we agree on who owns every page, document and approval.
             </p>
           </div>
-          <div className="lg:col-span-7 overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
+          <div role="region" tabIndex={0} aria-label="Municipal project needs" className="lg:col-span-7 overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
             <table className="w-full border-collapse text-left text-sm">
               <thead className="bg-[var(--primary-soft)] text-[var(--text)] border-b border-[var(--hairline)]">
                 <tr>
@@ -629,7 +629,7 @@ export function GovernmentPage() {
             </figure>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
+          <div role="region" tabIndex={0} aria-label="Accessibility standards and scope" className="overflow-x-auto rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
             <table className="w-full border-collapse text-left text-sm">
               <thead className="bg-[var(--primary-soft)] text-[var(--text)] border-b border-[var(--hairline)]">
                 <tr>

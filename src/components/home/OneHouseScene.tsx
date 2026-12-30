@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { SITE_MEDIA } from '../../config/media';
 import { Link } from '../../lib/router';
@@ -57,7 +57,6 @@ interface OneHouseSceneProps {
 
 export function OneHouseScene({ onOpenModal }: OneHouseSceneProps) {
   const [state, setState] = useState<'locations' | 'reviewed'>('locations');
-  const enlargeBtnRef = useRef<HTMLButtonElement>(null);
   const activeCapture = SCENE_CAPTURES[state];
   const photo = SITE_MEDIA.p99SkylineBillboard;
 
@@ -65,7 +64,7 @@ export function OneHouseScene({ onOpenModal }: OneHouseSceneProps) {
     <section
       id="owner"
       aria-labelledby="owner-heading"
-      className="fy-sys-owner on-dark relative overflow-hidden bg-[#04152e] text-white"
+      className="fy-sys-owner on-dark keep-dark-band relative overflow-hidden bg-[#04152e] text-white"
     >
       {/* Desktop full-bleed background photograph — iconic FYTER Digital billboard */}
       <div className="hidden lg:block pointer-events-none absolute inset-0" aria-hidden="true">
@@ -134,9 +133,8 @@ export function OneHouseScene({ onOpenModal }: OneHouseSceneProps) {
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
             <button
-              ref={enlargeBtnRef}
               type="button"
-              onClick={() => onOpenModal(state, enlargeBtnRef.current)}
+              onClick={(event) => onOpenModal(state, event.currentTarget)}
               className="fy-clean-btn inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-bold text-white hover:underline underline-offset-4 cursor-pointer"
             >
               <span>See the owner dashboard</span>
@@ -174,7 +172,7 @@ export function OneHouseScene({ onOpenModal }: OneHouseSceneProps) {
       {/* Mobile & tablet edge-to-edge full uncropped billboard photograph */}
       <button
         type="button"
-        onClick={() => onOpenModal(state, enlargeBtnRef.current)}
+        onClick={(event) => onOpenModal(state, event.currentTarget)}
         aria-label="Inspect the ONE HOUSE owner concept screen"
         className="lg:hidden block w-full overflow-hidden bg-[#7fb2de] cursor-zoom-in p-0 border-0"
       >

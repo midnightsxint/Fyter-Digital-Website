@@ -22,7 +22,7 @@ interface AppearanceToolsMenuProps {
 
 /**
  * Discreet popover holding all 5 preserved appearance modes and optional
- * studio utilities (Studio Controls, Soundtrack, Spec View, Replay Intro)
+ * studio utilities (Studio Controls, Soundtrack, Spec View, Play intro with sound)
  * without cluttering the corporate navigation or footer.
  */
 export function AppearanceToolsMenu({
@@ -225,7 +225,7 @@ export function AppearanceToolsMenu({
                 className="fy-clean-btn inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-[var(--hairline)] px-2 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)] hover:text-[var(--primary-text)] cursor-pointer"
               >
                 <RotateCcw size={13} aria-hidden="true" />
-                <span>Replay Intro</span>
+                <span>Play intro with sound</span>
               </button>
             </div>
           </div>

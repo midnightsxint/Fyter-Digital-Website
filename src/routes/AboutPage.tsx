@@ -286,28 +286,44 @@ export function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {CO_FOUNDER_PROFILES.map((person) => (
-              <article
-                key={person.initials}
-                className="surface-dark rounded-xl border border-[var(--ink-border-bright)]/60 p-6 sm:p-7 flex flex-col justify-between gap-6"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center gap-4">
-                    <div aria-hidden="true" className="founder-mark !w-16 !text-2xl shrink-0">
-                      {person.initials}
+            {CO_FOUNDER_PROFILES.map((person, index) => {
+              const portrait = COMPANY.coFounders[index]?.portrait ?? null;
+              return (
+                <article
+                  key={person.initials}
+                  className="surface-dark rounded-xl border border-[var(--ink-border-bright)]/60 p-6 sm:p-7 flex flex-col justify-between gap-6"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-4">
+                      {portrait ? (
+                        <img
+                          src={portrait.src}
+                          alt={portrait.alt}
+                          width={64}
+                          height={64}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="h-16 w-16 shrink-0 rounded-xl object-cover object-top border border-[var(--ink-border-bright)]/60"
+                        />
+                      ) : (
+                        <div aria-hidden="true" className="founder-mark !w-16 !text-2xl shrink-0">
+                          {person.initials}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <h3 className="text-xl sm:text-2xl font-bold text-white leading-tight">{person.name}</h3>
+                        <p className="mt-1 text-xs font-mono tracking-[0.04em] text-[#a9c8ef]">{person.role}</p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <h3 className="text-xl sm:text-2xl font-bold text-white leading-tight">{person.name}</h3>
-                      <p className="mt-1 text-xs font-mono tracking-[0.04em] text-[#a9c8ef]">{person.role}</p>
-                    </div>
+                    <p className="text-sm sm:text-[0.96rem] leading-relaxed text-[#d7e5f7]">{person.summary}</p>
                   </div>
-                  <p className="text-sm sm:text-[0.96rem] leading-relaxed text-[#d7e5f7]">{person.summary}</p>
-                </div>
-                <p className="border-t border-[var(--ink-border)] pt-4 text-xs text-[#b5cae6]">
-                  {person.focus}
-                </p>
-              </article>
-            ))}
+                  <p className="border-t border-[var(--ink-border)] pt-4 text-xs text-[#b5cae6]">
+                    {person.focus}
+                  </p>
+                </article>
+              );
+            })}
           </div>
 
           <figure className="overflow-hidden rounded-xl border border-[var(--ink-border-bright)]/55 bg-[var(--ink-surface)]">

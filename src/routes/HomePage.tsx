@@ -3,6 +3,7 @@ import { BusinessScene } from '../components/home/BusinessScene';
 import { CapabilityExplorer } from '../components/home/CapabilityExplorer';
 import { DivisionPathways } from '../components/home/DivisionPathways';
 import { ExploreScreensAndDiscovery } from '../components/home/ExploreScreensAndDiscovery';
+import { AgencyProofBand, ClosingConversionBand } from '../components/home/FoundersAndClosing';
 import { HomeHero } from '../components/home/HomeHero';
 import { OneHouseScene } from '../components/home/OneHouseScene';
 import { ProductSceneModal, type SceneCaptureId } from '../components/home/ProductSceneModal';
@@ -24,8 +25,10 @@ export function HomePage() {
       <OneHouseScene onOpenModal={openModal} />
       <TownScene onOpenModal={openModal} />
       <BusinessScene onOpenModal={openModal} />
-      <ExploreScreensAndDiscovery onOpenModal={openModal} />
+      <AgencyProofBand />
       <CapabilityExplorer />
+      <ExploreScreensAndDiscovery onOpenModal={openModal} />
+      <ClosingConversionBand />
       <ProductSceneModal
         captureId={modalCaptureId}
         returnFocusRef={returnFocusRef}

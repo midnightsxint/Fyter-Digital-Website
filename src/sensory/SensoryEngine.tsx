@@ -147,6 +147,7 @@ export function SensoryProvider({ children }: { children: React.ReactNode }) {
     if (!themeHydrated) return;
     const root = document.documentElement;
     root.dataset.theme = themeMode;
+    root.classList.toggle('dark', themeMode !== 'civic-paper');
     root.dataset.sky = skyProfile.phase;
     root.dataset.specView = specView ? 'true' : 'false';
     root.dataset.rain = rainEnabled && themeMode !== 'civic-paper' && !reducedMotion ? 'true' : 'false';

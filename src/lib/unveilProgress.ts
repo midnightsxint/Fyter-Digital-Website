@@ -1,9 +1,9 @@
-export const UNVEIL_MIN_DURATION_MS = 2800;
-export const UNVEIL_HARD_CAP_MS = 6500;
-export const UNVEIL_READY_HOLD_MS = 280;
-export const UNVEIL_SPLIT_DURATION_MS = 1100;
+export const UNVEIL_MIN_DURATION_MS = 1050;
+export const UNVEIL_HARD_CAP_MS = 2200;
+export const UNVEIL_READY_HOLD_MS = 120;
+export const UNVEIL_SPLIT_DURATION_MS = 650;
 
-export type UnveilMode = 'mobile-auto' | 'desktop-gate' | 'replay-auto';
+export type UnveilMode = 'mobile-auto' | 'desktop-auto' | 'replay-auto';
 
 export interface UnveilMilestones {
   domReady: boolean;
@@ -24,8 +24,8 @@ function easeOutCubic(t: number): number {
 }
 
 /**
- * Determines whether the opening vault sequence auto-opens or waits for a
- * click gesture to satisfy browser autoplay rules for audio.
+ * Determines the entrance door mode. First-visit desktop and mobile entries both
+ * auto-open cleanly without trapping buyers behind an audio click gate.
  */
 export function resolveUnveilMode(
   isReplay: boolean,
@@ -34,12 +34,21 @@ export function resolveUnveilMode(
 ): UnveilMode {
   if (isReplay) return 'replay-auto';
   if (viewportWidth < 768 || isCoarsePointer) return 'mobile-auto';
-  return 'desktop-gate';
+  return 'desktop-auto';
+}
+
+/**
+ * Returns true only when an initial cold visit should display the entrance doors:
+ * root path `/` only, not yet seen in the current browser session.
+ */
+export function shouldShowFirstVisitUnveil(pathname: string, hasSeenSession: boolean): boolean {
+  const normalized = pathname === '' ? '/' : pathname;
+  return normalized === '/' && !hasSeenSession;
 }
 
 /**
  * Computes raw 0..100 readiness target from real browser loading milestones.
- * Applies a safety completion ceiling at UNVEIL_HARD_CAP_MS so a stalled
+ * Applies a tight safety completion ceiling at UNVEIL_HARD_CAP_MS so a stalled
  * external resource never traps a visitor behind closed vault doors.
  */
 export function computeReadinessTarget(
@@ -56,13 +65,13 @@ export function computeReadinessTarget(
   if (milestones.windowLoaded) score += 20;
 
   // Keep subtle forward motion if an individual milestone lags on a slow link
-  const floorProgress = Math.min(92, (clamp(elapsedMs, 0, hardCapMs) / hardCapMs) * 92);
+  const floorProgress = Math.min(94, (clamp(elapsedMs, 0, hardCapMs) / hardCapMs) * 94);
   return Math.round(clamp(Math.max(score, floorProgress), 0, 100));
 }
 
 /**
  * Advances displayed loader progress smoothly and monotonically toward the
- * real readiness target while honoring the minimum cinematic pacing floor.
+ * real readiness target while honoring the brisk architectural pacing floor.
  */
 export function stepUnveilProgress(
   current: number,
@@ -76,14 +85,14 @@ export function stepUnveilProgress(
   const effectiveTarget = Math.min(clampedTarget, pacedCeiling);
 
   // Move briskly when behind, softly as it approaches the ceiling
-  const next = current + (effectiveTarget - current) * 0.16;
+  const next = current + (effectiveTarget - current) * 0.24;
 
   // Guarantee strict monotonic progress (never step backwards)
   const monotonic = Math.max(current, next);
 
   // Snap cleanly to 100 once real load is complete AND minimum pacing has passed
   if (clampedTarget >= 100 && elapsedMs >= minDurationMs) {
-    if (monotonic >= 99.4 || elapsedMs >= minDurationMs + 140) {
+    if (monotonic >= 99.0 || elapsedMs >= minDurationMs + 120) {
       return 100;
     }
   }
@@ -96,7 +105,7 @@ export function stepUnveilProgress(
  */
 export function getUnveilStageLabel(progress: number, isReady: boolean): string {
   if (isReady || progress >= 100) return 'Ready';
-  if (progress >= 75) return 'Decoding visuals';
-  if (progress >= 45) return 'Loading fonts';
-  return 'Preparing interface';
+  if (progress >= 72) return 'Preparing showcase';
+  if (progress >= 40) return 'Loading assets';
+  return 'Opening FYTER Digital';
 }

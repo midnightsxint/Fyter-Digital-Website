@@ -216,6 +216,33 @@ export function GovernmentPage() {
         </div>
       </section>
 
+      {/* 4-item civic value strip */}
+      <section
+        aria-label="Key government website priorities"
+        className="border-b border-[var(--hairline)] bg-[var(--card-surface)] text-[var(--text)]"
+      >
+        <div className="container-fyter py-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ['Improve resident access', 'Searchable records & HTML agendas', '#resident-tasks'],
+            ['Streamline staff publishing', 'Draft, review & approval roles', '#staff-publishing'],
+            ['Accessibility focus', 'WCAG 2.2 AA engineering target', '#accessibility'],
+            ['Built for local government', 'Small & midsize municipal scope', '#agency-fit'],
+          ].map(([heading, desc, href]) => (
+            <a
+              key={heading}
+              href={href}
+              className="group flex flex-col gap-0.5 rounded-lg border border-transparent p-2 -m-2 transition-colors hover:border-[var(--hairline)] hover:bg-[var(--wash)]"
+            >
+              <span className="text-sm font-bold text-[var(--text)] group-hover:text-[var(--primary-text)] inline-flex items-center gap-1">
+                {heading}
+                <ArrowRight size={13} aria-hidden="true" className="opacity-70" />
+              </span>
+              <span className="text-xs text-[var(--secondary)] leading-snug">{desc}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
       {/* 2. Local pilot & staggered previews — #local-pilot */}
       <SectionRule id="local-pilot" className="bg-[var(--wash)] text-[var(--text)]">
         <div className="container-fyter space-y-8">
@@ -493,6 +520,23 @@ export function GovernmentPage() {
                 <span>Discuss a municipal project</span>
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>
+              <figure className="mt-4 overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
+                <img
+                  src={SITE_MEDIA.p09GovMeetingRoom.src}
+                  srcSet={SITE_MEDIA.p09GovMeetingRoom.srcSet}
+                  sizes={SITE_MEDIA.p09GovMeetingRoom.sizes}
+                  width={SITE_MEDIA.p09GovMeetingRoom.width}
+                  height={SITE_MEDIA.p09GovMeetingRoom.height}
+                  alt={SITE_MEDIA.p09GovMeetingRoom.alt}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="aspect-[16/10] w-full object-cover object-center"
+                />
+                <figcaption className="px-4 py-2.5 text-[11px] text-[var(--secondary)] bg-[var(--card-surface-alt)] border-t border-[var(--hairline)]">
+                  Meeting materials &amp; staff training · {SITE_MEDIA.p09GovMeetingRoom.note}
+                </figcaption>
+              </figure>
             </div>
 
             <div className="lg:col-span-7 space-y-6">

@@ -52,7 +52,7 @@ export function AuditPage() {
         label="Manual review request"
         title="Where do visitors get stuck?"
         description="Send a public website and one task you want people to complete. A person reviews the mobile experience, page speed, search basics, accessibility barriers and path to contact against your stated goal."
-        media={SITE_MEDIA.p25ProposalPlanning}
+        media={SITE_MEDIA.p99DiscoveryNotebook}
         compact
         footnote={
           <p className="text-sm font-medium text-[#d8e6f8] border-t border-[var(--ink-border)] pt-3 max-w-2xl">

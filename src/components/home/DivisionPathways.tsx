@@ -1,5 +1,24 @@
-import { ArrowRight, Landmark, Layers, Store } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  KeyRound,
+  Landmark,
+  Layers,
+  ShieldCheck,
+  Store,
+  UserCheck,
+  Workflow,
+} from 'lucide-react';
+import { SITE_MEDIA } from '../../config/media';
 import { Link } from '../../lib/router';
+
+const TRUST_PILLARS = [
+  { icon: UserCheck, label: 'Founder-Led Delivery' },
+  { icon: Workflow, label: '6-Stage Process' },
+  { icon: ShieldCheck, label: 'Security Best Practices' },
+  { icon: CheckCircle2, label: 'WCAG 2.2 AA Objective' },
+  { icon: KeyRound, label: 'Full Client Ownership' },
+] as const;
 
 const DIVISIONS = [
   {
@@ -9,6 +28,7 @@ const DIVISIONS = [
     copy: 'Help customers find your services and request a quote.',
     cta: 'Explore commercial',
     to: '/commercial',
+    media: SITE_MEDIA.p10CommercialOwners,
   },
   {
     id: 'government',
@@ -17,6 +37,7 @@ const DIVISIONS = [
     copy: 'Make town records easy to find and notices easy to publish.',
     cta: 'Explore government',
     to: '/government',
+    media: SITE_MEDIA.p06GovResidentPhone,
   },
   {
     id: 'enterprise',
@@ -25,6 +46,7 @@ const DIVISIONS = [
     copy: 'Keep hours, listings and digital displays consistent across locations.',
     cta: 'Explore enterprise',
     to: '/enterprise',
+    media: SITE_MEDIA.p04EnterpriseTablet,
   },
 ] as const;
 
@@ -42,40 +64,104 @@ export function DivisionPathways() {
       aria-label="FYTER Digital divisions and quick system links"
       className="bg-[var(--paper)] border-b border-[var(--hairline)]"
     >
-      {/* Open horizontal row divided by fine vertical lines — no boxes, no repeated photos */}
+      {/* Crisp 5-item agency trust strip */}
+      <div className="bg-[var(--wash)] border-b border-[var(--hairline)]">
+        <div className="container-fyter py-4">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
+            {TRUST_PILLARS.map(({ icon: Icon, label }) => (
+              <li
+                key={label}
+                className="flex items-center gap-2 text-[12.5px] sm:text-[13px] font-semibold text-[var(--text)]"
+              >
+                <Icon size={16} aria-hidden="true" className="shrink-0 text-[var(--primary-text)]" />
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* Open horizontal row divided by fine hairlines: 16:9 desktop images, 88×76 mobile side thumbnails */}
       <div className="container-fyter py-6 md:py-14 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 md:divide-x divide-y md:divide-y-0 divide-[var(--hairline)]">
-          {DIVISIONS.map(({ id, name, icon: Icon, copy, cta, to }) => (
-            <div
+        <div className="grid grid-cols-1 md:grid-cols-3 md:-mx-6 lg:-mx-8 md:divide-x divide-y md:divide-y-0 divide-[var(--hairline)]">
+          {DIVISIONS.map(({ id, name, icon: Icon, copy, cta, to, media }) => (
+            <article
               key={id}
-              className="py-6 first:pt-2 last:pb-2 md:py-0 md:first:pt-0 md:last:pb-0 md:px-8 lg:px-10 md:first:pl-0 md:last:pr-0 flex flex-col justify-between"
+              className="py-5 first:pt-2 last:pb-2 md:py-0 md:first:pt-0 md:last:pb-0 md:px-6 lg:px-8 flex flex-row md:flex-col items-start md:items-stretch gap-4 md:gap-5 justify-start"
             >
-              <div>
-                <div className="flex items-center gap-3">
-                  <Icon
-                    size={28}
-                    strokeWidth={1.6}
-                    aria-hidden="true"
-                    className="shrink-0 text-[var(--primary-text)]"
-                  />
-                  <h2 className="text-[22px] lg:text-[25px] font-bold tracking-[-0.03em] text-[var(--text)]">
-                    {name}
-                  </h2>
-                </div>
-                <p className="mt-3 text-[15px] leading-[1.55] text-[var(--secondary)] max-w-[310px]">
-                  {copy}
-                </p>
-              </div>
+              {/* Mobile 88×76 side thumbnail */}
               <Link
                 to={to}
-                className="mt-4 inline-flex min-h-[40px] items-center gap-2 text-[14.5px] font-bold text-[var(--primary-text)] hover:underline underline-offset-4 w-fit"
+                tabIndex={-1}
+                aria-hidden="true"
+                className="md:hidden shrink-0 w-[88px] h-[76px] overflow-hidden rounded-lg border border-[var(--hairline)] bg-[var(--wash)] block mt-0.5"
               >
-                <span>{cta}</span>
-                <ArrowRight size={15} aria-hidden="true" />
+                <img
+                  src={media.src}
+                  srcSet={'srcSet' in media ? media.srcSet : undefined}
+                  sizes="88px"
+                  width={media.width}
+                  height={media.height}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className={`h-full w-full object-cover ${media.objectPosition ?? 'object-center'}`}
+                />
               </Link>
-            </div>
+
+              {/* Desktop 16:9 photo */}
+              <Link
+                to={to}
+                tabIndex={-1}
+                aria-hidden="true"
+                className="hidden md:block shrink-0 aspect-[16/9] w-full overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--wash)] group"
+              >
+                <img
+                  src={media.src}
+                  srcSet={'srcSet' in media ? media.srcSet : undefined}
+                  sizes="(max-width: 1023px) 33vw, 380px"
+                  width={media.width}
+                  height={media.height}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] ${media.objectPosition ?? 'object-center'}`}
+                />
+              </Link>
+
+              <div className="flex-1 min-w-0 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <Icon
+                      size={22}
+                      strokeWidth={1.7}
+                      aria-hidden="true"
+                      className="shrink-0 text-[var(--primary-text)] hidden md:block"
+                    />
+                    <h2 className="text-[19px] md:text-[22px] lg:text-[24px] font-bold tracking-[-0.03em] leading-tight text-[var(--text)]">
+                      {name}
+                    </h2>
+                  </div>
+                  <p className="mt-1.5 md:mt-2.5 text-[14px] md:text-[15px] leading-[1.52] text-[var(--secondary)] max-w-[310px]">
+                    {copy}
+                  </p>
+                </div>
+                <Link
+                  to={to}
+                  className="mt-2.5 md:mt-4 inline-flex min-h-[38px] items-center gap-1.5 text-[14px] md:text-[14.5px] font-bold text-[var(--primary-text)] hover:underline underline-offset-4 w-fit"
+                >
+                  <span>{cta}</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
           ))}
         </div>
+        <p className="mt-4 text-[11px] text-[var(--secondary)]">
+          Illustrative business, resident, and operations photography. Not client endorsements.
+        </p>
 
         {/* Quiet inline navigation strip — preserves all 4 direct task links + all 7 services link */}
         <div

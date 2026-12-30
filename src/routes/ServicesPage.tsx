@@ -89,8 +89,7 @@ export function ServicesPage() {
         label="Seven scoped capabilities"
         title="What do you need your website to do?"
         description="Choose a goal to see what we can build, what you’ll need and how to try an example."
-        media={SITE_MEDIA.processBlueprint}
-        compact
+        media={SITE_MEDIA.p99GlassPartition}
         actions={
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="text-[#b7cde8] mr-1">Start by role:</span>

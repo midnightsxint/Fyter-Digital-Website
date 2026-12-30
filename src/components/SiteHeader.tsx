@@ -10,7 +10,7 @@ import { triggerCapabilityStatement } from './BuyerDialogs';
 import { triggerFyterUnveilReplay } from './FyterUnveil';
 import { triggerSoundtrackDock } from '../App';
 
-type MenuKey = 'solutions' | 'work' | 'resources' | null;
+type MenuKey = 'solutions' | 'divisions' | 'work' | 'resources' | null;
 
 export function SiteHeader() {
   const { location } = useRouter();
@@ -23,6 +23,7 @@ export function SiteHeader() {
 
   const headerRef = useRef<HTMLElement>(null);
   const solutionsBtnRef = useRef<HTMLButtonElement>(null);
+  const divisionsBtnRef = useRef<HTMLButtonElement>(null);
   const workBtnRef = useRef<HTMLButtonElement>(null);
   const resourcesBtnRef = useRef<HTMLButtonElement>(null);
   const mobileBtnRef = useRef<HTMLButtonElement>(null);
@@ -30,6 +31,7 @@ export function SiteHeader() {
   const mobileCloseRef = useRef<HTMLButtonElement>(null);
 
   const solutionsMenuId = useId();
+  const divisionsMenuId = useId();
   const workMenuId = useId();
   const resourcesMenuId = useId();
   const mobileMenuId = useId();
@@ -113,9 +115,11 @@ export function SiteHeader() {
         const trigger =
           openMenu === 'solutions'
             ? solutionsBtnRef.current
-            : openMenu === 'work'
-              ? workBtnRef.current
-              : resourcesBtnRef.current;
+            : openMenu === 'divisions'
+              ? divisionsBtnRef.current
+              : openMenu === 'work'
+                ? workBtnRef.current
+                : resourcesBtnRef.current;
         setOpenMenu(null);
         trigger?.focus();
       } else if (mobileOpen) {
@@ -270,27 +274,82 @@ export function SiteHeader() {
             )}
           </div>
 
-          <Link
-            to="/commercial"
-            aria-current={isActive('/commercial') ? 'page' : undefined}
-            className={navLinkClass(isActive('/commercial'))}
-          >
-            Commercial
-          </Link>
-          <Link
-            to="/government"
-            aria-current={isActive('/government') ? 'page' : undefined}
-            className={navLinkClass(isActive('/government'))}
-          >
-            Government
-          </Link>
-          <Link
-            to="/enterprise"
-            aria-current={isActive('/enterprise') ? 'page' : undefined}
-            className={navLinkClass(isActive('/enterprise'))}
-          >
-            Enterprise
-          </Link>
+          {/* Divisions dropdown (Commercial, Government, Procurement, Enterprise) */}
+          <div className="relative">
+            <button
+              ref={divisionsBtnRef}
+              type="button"
+              aria-expanded={openMenu === 'divisions'}
+              aria-controls={divisionsMenuId}
+              onClick={() => toggleMenu('divisions')}
+              className={navBtnClass(
+                openMenu === 'divisions' ||
+                  isActive('/commercial') ||
+                  isActive('/government') ||
+                  isActive('/enterprise'),
+              )}
+            >
+              <span>Divisions</span>
+              <ChevronDown
+                size={14}
+                aria-hidden="true"
+                className={`transition-transform duration-150 ${openMenu === 'divisions' ? 'rotate-180' : ''}`}
+              />
+            </button>
+            {openMenu === 'divisions' && (
+              <div
+                id={divisionsMenuId}
+                className="absolute left-0 top-full mt-2 w-80 rounded-xl border border-[#d6e1ee] bg-white p-3 text-[#081d3c] shadow-[0_24px_60px_-20px_rgba(2,14,34,0.45)]"
+              >
+                <ul className="space-y-0.5">
+                  <li>
+                    <Link
+                      to="/commercial"
+                      className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-[#edf4ff]"
+                    >
+                      <span className="block text-sm font-semibold text-[#081d3c]">Commercial</span>
+                      <span className="block text-xs text-[#394d67] mt-0.5">
+                        Service websites, intake flows and local search
+                      </span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/government"
+                      className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-[#edf4ff]"
+                    >
+                      <span className="block text-sm font-semibold text-[#081d3c]">Government</span>
+                      <span className="block text-xs text-[#394d67] mt-0.5">
+                        Accessible municipal sites, agendas and publishing
+                      </span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/government/procurement"
+                      className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-[#edf4ff]"
+                    >
+                      <span className="block text-sm font-semibold text-[#081d3c]">Procurement &amp; Evidence</span>
+                      <span className="block text-xs text-[#394d67] mt-0.5">
+                        Printable overview, scope controls and verification
+                      </span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/enterprise"
+                      className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-[#edf4ff]"
+                    >
+                      <span className="block text-sm font-semibold text-[#081d3c]">Enterprise</span>
+                      <span className="block text-xs text-[#394d67] mt-0.5">
+                        Multi-location standards and ONE HOUSE architecture
+                      </span>
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            )}
+          </div>
 
           {/* Work dropdown */}
           <div className="relative">
@@ -302,7 +361,7 @@ export function SiteHeader() {
               onClick={() => toggleMenu('work')}
               className={navBtnClass(openMenu === 'work' || isActive('/work') || isActive('/demo'))}
             >
-              <span>Our work</span>
+              <span>Work</span>
               <ChevronDown
                 size={14}
                 aria-hidden="true"
@@ -331,7 +390,7 @@ export function SiteHeader() {
             )}
           </div>
 
-          {/* Resources dropdown (real destinations only — no withheld /resources page) */}
+          {/* Process & Resources dropdown (real destinations only) */}
           <div className="relative">
             <button
               ref={resourcesBtnRef}
@@ -347,7 +406,7 @@ export function SiteHeader() {
                   isActive('/contact'),
               )}
             >
-              <span>Resources</span>
+              <span>Process</span>
               <ChevronDown
                 size={14}
                 aria-hidden="true"

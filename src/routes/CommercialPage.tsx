@@ -144,6 +144,38 @@ export function CommercialPage() {
         }
       />
 
+      {/* Scannable 4-step process strip */}
+      <section
+        aria-label="Simple commercial build process"
+        className="border-b border-[var(--hairline)] bg-[var(--paper)] text-[var(--text)]"
+      >
+        <div className="container-fyter py-6 md:py-7 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 flex-1">
+            {[
+              ['01', 'Consult', 'Goals, services & current site'],
+              ['02', 'Plan', 'Pages, forms & written scope'],
+              ['03', 'Build', 'Mobile-ready design & testing'],
+              ['04', 'Launch', 'Routing checks & handoff'],
+            ].map(([step, heading, desc]) => (
+              <div key={step} className="space-y-0.5">
+                <p className="text-[11px] font-mono font-bold tracking-[0.08em] text-[var(--primary-text)]">
+                  {step}
+                </p>
+                <p className="text-sm font-bold text-[var(--text)]">{heading}</p>
+                <p className="text-xs text-[var(--secondary)] leading-snug">{desc}</p>
+              </div>
+            ))}
+          </div>
+          <Link
+            to="/process"
+            className="inline-link inline-flex items-center gap-1.5 text-sm font-bold whitespace-nowrap shrink-0"
+          >
+            <span>See full 6-stage process</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
       {/* 01 · Industry selector — editable starting fits, zero budget inference */}
       <DarkSectionRule id="start-with-the-job" className="bg-[var(--ink)]">
         <div className="container-fyter space-y-8">
@@ -358,6 +390,59 @@ export function CommercialPage() {
               </li>
             ))}
           </ul>
+
+          {/* Project 99 illustrative branding & local visibility mockups */}
+          <div className="space-y-4 border-t border-[var(--hairline)] pt-8">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-[var(--text)]">
+                  Branding, local visibility &amp; mobile touchpoints
+                </h3>
+                <p className="text-sm text-[var(--secondary)]">
+                  Illustrative concept mockups showing how consistent identity connects sidewalk signage, storefront presence and mobile quote flows.
+                </p>
+              </div>
+              <p className="text-[11px] font-medium text-[var(--secondary)] shrink-0">
+                Branding mockups · Not client locations
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {[
+                {
+                  label: 'Street-level branding',
+                  media: SITE_MEDIA.p99SidewalkBoard,
+                },
+                {
+                  label: 'Storefront local visibility',
+                  media: SITE_MEDIA.p99StorefrontSign,
+                },
+                {
+                  label: 'Mobile quote & service access',
+                  media: SITE_MEDIA.p99MobileDesk,
+                },
+              ].map(({ label, media }) => (
+                <figure
+                  key={media.src}
+                  className="overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]"
+                >
+                  <img
+                    src={media.src}
+                    width={media.width}
+                    height={media.height}
+                    alt={media.alt}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className={`aspect-[16/10] w-full object-cover ${media.objectPosition ?? 'object-center'}`}
+                  />
+                  <figcaption className="px-4 py-2.5 border-t border-[var(--hairline)] text-xs space-y-0.5">
+                    <span className="block font-semibold text-[var(--text)]">{label}</span>
+                    <span className="block text-[11px] text-[var(--secondary)]">{media.note}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
 
           {/* Separate scoping honesty block for photography, video & signage */}
           <div className="rounded-xl border border-[var(--hairline)] bg-[var(--wash)] p-6 md:p-7 space-y-4">

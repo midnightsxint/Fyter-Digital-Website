@@ -290,7 +290,7 @@ export function ProposalPage() {
         label="Written scope request"
         title="Tell us what the site needs to do."
         description="Choose your organization type so we can ask the right questions."
-        media={SITE_MEDIA.p25ProposalPlanning}
+        media={SITE_MEDIA.p99ScopeNotebook}
         compact
       />
 

@@ -17,7 +17,7 @@ export function ProcessPage() {
         label="Six delivery stages"
         title="See what changes hands at each stage."
         description="You should know what we need from you, what we’ll deliver and when you can review it."
-        media={SITE_MEDIA.processBlueprint}
+        media={SITE_MEDIA.p99BriefingRoom}
         compact
       />
 

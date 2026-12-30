@@ -6,17 +6,27 @@ import {
   computeReadinessTarget,
   getUnveilStageLabel,
   resolveUnveilMode,
+  shouldShowFirstVisitUnveil,
   stepUnveilProgress,
 } from './unveilProgress';
 
-test('resolveUnveilMode selects replay-auto, mobile-auto, and desktop-gate correctly', () => {
+test('resolveUnveilMode selects replay-auto, mobile-auto, and desktop-auto cleanly', () => {
   assert.equal(resolveUnveilMode(true, 1440, false), 'replay-auto');
   assert.equal(resolveUnveilMode(true, 390, true), 'replay-auto');
   assert.equal(resolveUnveilMode(false, 390, true), 'mobile-auto');
   assert.equal(resolveUnveilMode(false, 767, false), 'mobile-auto');
   assert.equal(resolveUnveilMode(false, 1024, true), 'mobile-auto');
-  assert.equal(resolveUnveilMode(false, 768, false), 'desktop-gate');
-  assert.equal(resolveUnveilMode(false, 1440, false), 'desktop-gate');
+  assert.equal(resolveUnveilMode(false, 768, false), 'desktop-auto');
+  assert.equal(resolveUnveilMode(false, 1440, false), 'desktop-auto');
+});
+
+test('shouldShowFirstVisitUnveil runs once per session on root path only', () => {
+  assert.equal(shouldShowFirstVisitUnveil('/', false), true);
+  assert.equal(shouldShowFirstVisitUnveil('', false), true);
+  assert.equal(shouldShowFirstVisitUnveil('/', true), false);
+  assert.equal(shouldShowFirstVisitUnveil('/demo/municipal', false), false);
+  assert.equal(shouldShowFirstVisitUnveil('/proposal', false), false);
+  assert.equal(shouldShowFirstVisitUnveil('/government/procurement', false), false);
 });
 
 test('computeReadinessTarget sums real milestones accurately and caps safely on slow networks', () => {
@@ -55,7 +65,6 @@ test('computeReadinessTarget sums real milestones accurately and caps safely on 
     ),
     100,
   );
-  // Safety cap guarantees slow external assets never trap visitors
   assert.equal(
     computeReadinessTarget(
       { domReady: true, fontsReady: false, heroImagesReady: false, windowLoaded: false },
@@ -65,18 +74,15 @@ test('computeReadinessTarget sums real milestones accurately and caps safely on 
   );
 });
 
-test('stepUnveilProgress is strictly monotonic and respects the 2.8s cinematic floor', () => {
-  // Even if real page is 100% loaded at 100ms, progress must stay paced below 100
-  const early = stepUnveilProgress(0, 100, 100, UNVEIL_MIN_DURATION_MS);
-  assert.ok(early > 0 && early < 20, `expected paced early progress, got ${early}`);
+test('stepUnveilProgress is strictly monotonic and respects the brisk architectural floor', () => {
+  const early = stepUnveilProgress(0, 100, 80, UNVEIL_MIN_DURATION_MS);
+  assert.ok(early > 0 && early < 25, `expected paced early progress, got ${early}`);
 
-  // Progress never moves backwards even if target drops unexpectedly
-  const held = stepUnveilProgress(55, 25, 1000, UNVEIL_MIN_DURATION_MS);
+  const held = stepUnveilProgress(55, 25, 400, UNVEIL_MIN_DURATION_MS);
   assert.equal(held, 55);
 
-  // Reaches 100% cleanly once target is 100 and minimum duration has elapsed
   let p = 0;
-  for (let t = 0; t <= UNVEIL_MIN_DURATION_MS + 200; t += 16) {
+  for (let t = 0; t <= UNVEIL_MIN_DURATION_MS + 180; t += 16) {
     const next = stepUnveilProgress(p, 100, t, UNVEIL_MIN_DURATION_MS);
     assert.ok(next >= p, `expected monotonic step from ${p} to ${next} at ${t}ms`);
     p = next;
@@ -85,9 +91,9 @@ test('stepUnveilProgress is strictly monotonic and respects the 2.8s cinematic f
 });
 
 test('getUnveilStageLabel returns plain human stage labels', () => {
-  assert.equal(getUnveilStageLabel(10, false), 'Preparing interface');
-  assert.equal(getUnveilStageLabel(50, false), 'Loading fonts');
-  assert.equal(getUnveilStageLabel(82, false), 'Decoding visuals');
+  assert.equal(getUnveilStageLabel(10, false), 'Opening FYTER Digital');
+  assert.equal(getUnveilStageLabel(45, false), 'Loading assets');
+  assert.equal(getUnveilStageLabel(80, false), 'Preparing showcase');
   assert.equal(getUnveilStageLabel(100, false), 'Ready');
   assert.equal(getUnveilStageLabel(60, true), 'Ready');
 });

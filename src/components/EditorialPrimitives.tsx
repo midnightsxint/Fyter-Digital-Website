@@ -157,7 +157,7 @@ export function DarkPageHero({
             decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setHeroImgFailed(true)}
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-62"
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${media.objectPosition ?? 'object-center'} opacity-62`}
           />
           <div
             aria-hidden="true"
@@ -229,10 +229,14 @@ export function DarkPageHero({
             <figure className="civic-hero-photo lg:col-span-5 overflow-hidden rounded-xl border border-[#d6e1ee] bg-white shadow-[0_18px_40px_-24px_rgba(8,29,60,0.35)]">
               <img
                 src={media.src}
+                width={media.width}
+                height={media.height}
                 alt={media.alt}
                 loading="eager"
+                fetchPriority="high"
                 decoding="async"
-                className="w-full h-[260px] sm:h-[320px] lg:h-[380px] object-cover object-center"
+                referrerPolicy="no-referrer"
+                className={`w-full h-[260px] sm:h-[320px] lg:h-[380px] object-cover ${media.objectPosition ?? 'object-center'}`}
               />
               {media.note && (
                 <figcaption className="px-4 py-2.5 text-xs leading-relaxed text-[#394d67] bg-[#f8fbff] border-t border-[#e4ecf7]">

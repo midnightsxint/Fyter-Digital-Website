@@ -185,32 +185,58 @@ export function EnterprisePage() {
 
       <div id="owner-preview"><OwnerPreview /></div>
       <SectionRule id="pilot" className="bg-[var(--paper)] text-[var(--text)]">
-        <div className="container-fyter grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <FigureCaption figure="Pilot" label="Scoped rollout" />
-            <h2 className="section-heading">Start with one location.</h2>
-            <p className="text-[var(--secondary)] prose-measure">
-              Identify a repeatable task, confirm access and test the handoff before expanding. Loyalty, inventory,
-              point-of-sale connections and automated reporting require separate feasibility and data reviews.
-            </p>
-            <div className="pt-2">
+        <div className="container-fyter space-y-8">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl space-y-3">
+              <FigureCaption figure="Pilot" label="Scoped rollout" />
+              <h2 className="section-heading">Start with one location.</h2>
+              <p className="text-[var(--secondary)] prose-measure">
+                Identify a repeatable task, confirm access and test the handoff before expanding. Loyalty, inventory,
+                point-of-sale connections and automated reporting require separate feasibility and data reviews.
+              </p>
+            </div>
+            <div className="shrink-0">
               <Link to={buildProposalHref({ division: 'enterprise', service: 'multi-location' })} className="btn-primary">
                 Discuss a Multi-Location Project
               </Link>
             </div>
           </div>
-          <figure className="lg:col-span-5 overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--wash)]">
-            <img
-              src={SITE_MEDIA.p17TeamReview.src}
-              alt={SITE_MEDIA.p17TeamReview.alt}
-              loading="lazy"
-              decoding="async"
-              className="aspect-[4/3] w-full object-cover object-top"
-            />
-            <figcaption className="px-4 py-2.5 text-xs text-[var(--secondary)]">
-              {SITE_MEDIA.p17TeamReview.note}
-            </figcaption>
-          </figure>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <figure className="overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--wash)]">
+              <img
+                src={SITE_MEDIA.p17TeamReview.src}
+                width={SITE_MEDIA.p17TeamReview.width}
+                height={SITE_MEDIA.p17TeamReview.height}
+                alt={SITE_MEDIA.p17TeamReview.alt}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className={`aspect-[16/10] w-full object-cover ${SITE_MEDIA.p17TeamReview.objectPosition ?? 'object-top'}`}
+              />
+              <figcaption className="px-4 py-3 text-xs border-t border-[var(--hairline)] space-y-0.5">
+                <span className="block font-semibold text-[var(--text)]">Manager &amp; team review</span>
+                <span className="block text-[11px] text-[var(--secondary)]">{SITE_MEDIA.p17TeamReview.note}</span>
+              </figcaption>
+            </figure>
+
+            <figure className="overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--wash)]">
+              <img
+                src={SITE_MEDIA.p20SupportTeam.src}
+                width={1400}
+                height={933}
+                alt={SITE_MEDIA.p20SupportTeam.alt}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="aspect-[16/10] w-full object-cover object-top"
+              />
+              <figcaption className="px-4 py-3 text-xs border-t border-[var(--hairline)] space-y-0.5">
+                <span className="block font-semibold text-[var(--text)]">Assigned task ownership &amp; follow-up</span>
+                <span className="block text-[11px] text-[var(--secondary)]">{SITE_MEDIA.p20SupportTeam.note}</span>
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </SectionRule>
     </div>

@@ -12,6 +12,7 @@ export interface MediaAsset {
   readonly alt: string;
   readonly fallbackBg: string;
   readonly note?: string;
+  readonly objectPosition?: string;
 }
 
 export const SITE_MEDIA = {
@@ -36,16 +37,6 @@ export const SITE_MEDIA = {
     fallbackBg: '#e2e8f0',
     note: 'Illustrative retail scene · Not a FYTER client endorsement',
   },
-  p03GreenvilleCityHall: {
-    src: '/assets/media/p03-greenville-city-hall-1200.webp',
-    srcSet: '/assets/media/p03-greenville-city-hall-640.webp 640w, /assets/media/p03-greenville-city-hall-1200.webp 1200w',
-    sizes: '(max-width: 767px) 100vw, 420px',
-    width: 1200,
-    height: 900,
-    alt: 'Daytime view of Greenville City Hall rising above a brick pedestrian plaza, trees and street lamps in Greenville, South Carolina',
-    fallbackBg: '#dbeafe',
-    note: 'Greenville City Hall, 2012 photograph · Public landmark, not a FYTER client',
-  },
   p04EnterpriseTablet: {
     src: '/assets/media/p04-enterprise-tablet-1200.webp',
     srcSet: '/assets/media/p04-enterprise-tablet-640.webp 640w, /assets/media/p04-enterprise-tablet-1200.webp 1200w',
@@ -55,6 +46,7 @@ export const SITE_MEDIA = {
     alt: 'Retail staff member checking a tablet beside clothing racks inside a bright store',
     fallbackBg: '#e2e8f0',
     note: 'Illustrative multi-location operations scene',
+    objectPosition: 'object-[50%_65%]',
   },
   p05GovServiceDesk: {
     src: '/assets/media/p05-gov-service-desk-1440.webp',
@@ -75,6 +67,7 @@ export const SITE_MEDIA = {
     alt: 'Resident reading information on a smartphone while standing on a sunlit city street',
     fallbackBg: '#e2e8f0',
     note: 'Illustrative resident mobile task scene',
+    objectPosition: 'object-[50%_35%]',
   },
   p07GovStaffWorkstation: {
     src: '/assets/media/p07-gov-staff-workstation-1200.webp',
@@ -260,9 +253,12 @@ export const SITE_MEDIA = {
   // Verified P-series supporting photography (optimized WebP; P11 excluded due to unrelated non-local wall signage)
   p10CommercialOwners: {
     src: '/assets/aistudio/P10_48131a8a.webp',
+    width: 1400,
+    height: 2096,
     alt: 'Two independent shop owners smiling behind a wooden counter beside a point-of-sale tablet',
     fallbackBg: '#edf4ff',
     note: 'Illustrative small-business scene · Not a FYTER client endorsement',
+    objectPosition: 'object-[50%_26%]',
   },
   p12CafeMenuCounter: {
     src: '/assets/aistudio/P12_f7af5fb0.webp',
@@ -296,9 +292,12 @@ export const SITE_MEDIA = {
   },
   p17TeamReview: {
     src: '/assets/aistudio/P17_bf0f1560.webp',
+    width: 1400,
+    height: 2100,
     alt: 'Two colleagues reviewing printed operational notes beside an open laptop at a meeting table',
     fallbackBg: '#edf4ff',
     note: 'Illustrative team planning scene · Not FYTER staff',
+    objectPosition: 'object-[50%_22%]',
   },
   p18WorkshopLaptop: {
     src: '/assets/aistudio/P18_4c80c825.webp',
@@ -333,5 +332,96 @@ export const SITE_MEDIA = {
     alt: 'Overhead view of two people reviewing printed planning forms and taking notes in a spiral notebook',
     fallbackBg: '#edf4ff',
     note: 'Illustrative scope planning scene',
+  },
+  // Project 99 approved illustrative branding mockups (local /assets/aistudio/; never imply actual offices/clients)
+  p99StorefrontSign: {
+    src: '/assets/aistudio/01-Storefront_edc077e2.webp',
+    width: 1800,
+    height: 1200,
+    alt: 'Outdoor illuminated projecting storefront sign displaying the FYTER emblem on a dark teal facade',
+    fallbackBg: '#0b2230',
+    note: 'Illustrative branding mockup · Not an actual FYTER office or client location',
+    objectPosition: 'object-[62%_38%]',
+  },
+  p99SidewalkBoard: {
+    src: '/assets/aistudio/02-Sidewalk_06291240.webp',
+    width: 1800,
+    height: 1200,
+    alt: 'Wooden A-frame sidewalk sign outside a retail storefront showing the FYTER Digital logo',
+    fallbackBg: '#182436',
+    note: 'Illustrative branding mockup · Not an actual FYTER storefront or client',
+    objectPosition: 'object-[58%_45%]',
+  },
+  p99BriefingRoom: {
+    src: '/assets/aistudio/10-Briefing_d66f4c0b.webp',
+    width: 1800,
+    height: 1200,
+    alt: 'Wood-paneled conference room display showing the FYTER Digital logo above a walnut briefing table',
+    fallbackBg: '#1f1b18',
+    note: 'Illustrative branding mockup · Not an actual FYTER office',
+    objectPosition: 'object-[46%_42%]',
+  },
+  p99MobileDesk: {
+    src: '/assets/aistudio/16-Mobile_0fdd27f3.webp',
+    width: 1800,
+    height: 1201,
+    alt: 'Overhead desk layout pairing a matte-black laptop, dotted notebook, pen, and smartphone displaying the FYTER emblem',
+    fallbackBg: '#2b241d',
+    note: 'Illustrative branding mockup · Not a live product screen',
+    objectPosition: 'object-[58%_50%]',
+  },
+  p99CallingCard: {
+    src: '/assets/aistudio/17-Calling-card_0a1aaf86.webp',
+    width: 1800,
+    height: 2700,
+    alt: 'White printed calling card displaying the FYTER Digital logo resting on dark foliage',
+    fallbackBg: '#101815',
+    note: 'Illustrative branding mockup · Print concept',
+    objectPosition: 'object-[50%_46%]',
+  },
+  p99InHandCard: {
+    src: '/assets/aistudio/18-In-hand_9466cf10.webp',
+    width: 1800,
+    height: 1192,
+    alt: 'Hand holding a square white card printed with the FYTER emblem above a warm wood parquet floor',
+    fallbackBg: '#4f351e',
+    note: 'Illustrative branding mockup · Print concept',
+    objectPosition: 'object-[50%_42%]',
+  },
+  p99DiscoveryNotebook: {
+    src: '/assets/aistudio/19-Discovery_6a68b74a.webp',
+    width: 1800,
+    height: 1231,
+    alt: 'Open dotted planning notebook printed with the FYTER Digital logo beside drafting pens and a mechanical pencil',
+    fallbackBg: '#2c1f16',
+    note: 'Illustrative branding mockup · Discovery concept',
+    objectPosition: 'object-[54%_45%]',
+  },
+  p99ScopeNotebook: {
+    src: '/assets/aistudio/20-Scope_6cd6b8d9.webp',
+    width: 1800,
+    height: 1200,
+    alt: 'Spiral-bound off-white scope notebook displaying the FYTER Digital logo on a dark wood table',
+    fallbackBg: '#1c1815',
+    note: 'Illustrative branding mockup · Proposal concept',
+    objectPosition: 'object-[48%_48%]',
+  },
+  p99DaylightLaptop: {
+    src: '/assets/aistudio/14-Daylight_6c26697d.webp',
+    width: 1800,
+    height: 2699,
+    alt: 'Sunlit laptop beside window blinds displaying the FYTER Digital logo on a dark screen',
+    fallbackBg: '#0b182e',
+    note: 'Illustrative branding mockup · Not a live client website',
+    objectPosition: 'object-[50%_40%]',
+  },
+  p99GlassPartition: {
+    src: '/assets/aistudio/08-Glass-partition_38c7d294.webp',
+    width: 1800,
+    height: 1202,
+    alt: 'Modern glass-walled office corridor displaying the FYTER Digital logo on the left glass partition',
+    fallbackBg: '#111a28',
+    note: 'Illustrative branding mockup · Not an actual FYTER office',
+    objectPosition: 'object-[14%_42%]',
   },
 } as const satisfies Record<string, MediaAsset>;

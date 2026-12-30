@@ -159,7 +159,7 @@ export function App({ initialPath, Forms, Interior }: { initialPath?: string } &
                   ? {
                       transform: 'scale(1)',
                       transformOrigin: 'center top',
-                      transition: 'transform 1.1s cubic-bezier(0.83, 0, 0.17, 1)',
+                      transition: 'transform 0.65s cubic-bezier(0.76, 0, 0.24, 1)',
                     }
                   : undefined
             }

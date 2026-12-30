@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileText, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { COMPANY } from '../config/company';
+import { SITE_MEDIA } from '../config/media';
 import { triggerCapabilityStatement } from './BuyerDialogs';
 import { Link } from '../lib/router';
 
@@ -39,21 +40,18 @@ export function InquiryStudioRail({
     <aside className="space-y-4 lg:sticky lg:top-24" aria-label="FYTER Digital direct desk">
       <div className="branded-panel p-6 space-y-5">
         <div className="flex items-center justify-between gap-3">
-          <img
-            src={COMPANY.logo.src}
-            alt={COMPANY.logo.alt}
-            width={132}
-            height={44}
-            loading="lazy"
-            className="block h-9 w-auto object-contain"
-            style={{
-              aspectRatio: '3 / 1',
-              mixBlendMode: 'lighten',
-              maskImage: 'radial-gradient(ellipse 84% 76% at 50% 50%, #000 50%, transparent 96%)',
-              WebkitMaskImage:
-                'radial-gradient(ellipse 84% 76% at 50% 50%, #000 50%, transparent 96%)',
-            }}
-          />
+          <div className="inline-flex items-center rounded-md bg-[#04152e] px-2.5 py-1.5">
+            <img
+              src={COMPANY.logo.src}
+              alt={COMPANY.logo.alt}
+              width={114}
+              height={38}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="block h-7 w-auto object-contain aspect-[3/1]"
+            />
+          </div>
           <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--primary-text)] whitespace-nowrap">
             Direct desk
           </span>
@@ -136,6 +134,24 @@ export function InquiryStudioRail({
           </div>
         </div>
       </div>
+
+      {mode === 'contact' && (
+        <figure className="overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
+          <img
+            src={SITE_MEDIA.p99CallingCard.src}
+            width={SITE_MEDIA.p99CallingCard.width}
+            height={SITE_MEDIA.p99CallingCard.height}
+            alt={SITE_MEDIA.p99CallingCard.alt}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className={`aspect-[16/10] w-full object-cover ${SITE_MEDIA.p99CallingCard.objectPosition ?? 'object-center'}`}
+          />
+          <figcaption className="px-4 py-2 text-[11px] text-[var(--secondary)] border-t border-[var(--hairline)]">
+            {SITE_MEDIA.p99CallingCard.note}
+          </figcaption>
+        </figure>
+      )}
     </aside>
   );
 }

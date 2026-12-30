@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { BrandShowcaseBand } from '../components/home/BrandShowcaseBand';
 import { BusinessScene } from '../components/home/BusinessScene';
 import { CapabilityExplorer } from '../components/home/CapabilityExplorer';
 import { DivisionPathways } from '../components/home/DivisionPathways';
@@ -25,6 +26,7 @@ export function HomePage() {
       <BusinessScene onOpenModal={openModal} />
       <TownScene onOpenModal={openModal} />
       <OneHouseScene onOpenModal={openModal} />
+      <BrandShowcaseBand />
       <CapabilityExplorer />
       <AgencyProofBand />
       <ExploreScreensAndDiscovery onOpenModal={openModal} />

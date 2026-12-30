@@ -12,27 +12,49 @@ export function BusinessScene({ onOpenModal }: BusinessSceneProps) {
   const [state, setState] = useState<'estimate' | 'summary'>('estimate');
   const enlargeBtnRef = useRef<HTMLButtonElement>(null);
   const activeCapture = SCENE_CAPTURES[state];
+  const photo = SITE_MEDIA.p99DesktopLaptop;
 
   return (
     <section
       id="business"
       aria-labelledby="business-heading"
-      className="fy-sys-band fy-sys-business border-b border-[var(--hairline)]"
+      className="relative overflow-hidden border-b border-[var(--hairline)] bg-[var(--paper)] text-[var(--text)]"
     >
-      <div className="container-fyter relative z-10 py-12 sm:py-16 lg:py-[104px] pointer-events-none">
-        <article className="pointer-events-auto relative z-20 lg:w-[40%] space-y-4">
-          <p className="fy-sys-over">Commercial · Sample request</p>
+      {/* Desktop full-bleed background photograph — clean, unboxed FYTER desk laptop */}
+      <div className="hidden lg:block pointer-events-none absolute inset-0" aria-hidden="true">
+        <img
+          src={photo.src}
+          width={photo.width}
+          height={photo.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="h-full w-full object-cover object-[74%_50%]"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(90deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 94%, transparent) 30%, color-mix(in srgb, var(--paper) 55%, transparent) 46%, transparent 62%)',
+          }}
+        />
+      </div>
+
+      <div className="container-fyter relative z-10 py-12 sm:py-16 lg:py-24">
+        <article className="lg:w-[43%] space-y-4">
+          <p className="fy-sys-over">Commercial · FYTER Digital</p>
           <h2
             id="business-heading"
-            className="text-[clamp(2rem,3.6vw,3.5rem)] font-bold tracking-[-0.045em] leading-[1.06] text-[var(--text)]"
+            className="text-[clamp(2rem,3.6vw,3.5rem)] font-bold tracking-[-0.045em] leading-[1.06] text-[var(--text)] [text-wrap:balance]"
           >
             Start the job with
             <br />
             <span className="text-[var(--primary-text)]">the right details.</span>
           </h2>
-          <p className="text-[16px] sm:text-[18px] leading-[1.55] text-[var(--secondary)] max-w-[420px]">
-            A customer picks the appliance, describes the problem and chooses a preferred visit window. See what the
-            repair team would receive.
+          <p className="text-[16px] sm:text-[18px] leading-[1.58] text-[var(--secondary)] max-w-[440px]">
+            A customer picks the service, describes the issue, and selects a preferred visit window. Clear mobile intake
+            built to eliminate missed phone details.
           </p>
 
           <div className="fy-sys-controls pt-2" role="group" aria-label="Commercial sample request screen state">
@@ -88,30 +110,24 @@ export function BusinessScene({ onOpenModal }: BusinessSceneProps) {
         </article>
       </div>
 
-      {/* Exact desk.webp laptop scene + screen coordinate overlay */}
-      <div
-        className="fy-sys-scene"
-        aria-hidden="true"
+      {/* Mobile & tablet edge-to-edge full uncropped photograph — zero clipping, zero empty gaps */}
+      <button
+        type="button"
         onClick={() => onOpenModal(state, enlargeBtnRef.current)}
+        aria-label="Inspect the commercial sample request screen"
+        className="lg:hidden block w-full overflow-hidden bg-[#e8e4df] cursor-zoom-in p-0 border-0"
       >
-        <div
-          className="fy-sys-world-desk"
-          style={{
-            backgroundImage: `url('${SITE_MEDIA.deskScene.src}')`,
-            backgroundPosition: 'center',
-            backgroundSize: '100% 100%',
-            backgroundRepeat: 'no-repeat',
-          }}
-        >
-          <img
-            src={activeCapture.src}
-            alt=""
-            loading="eager"
-            decoding="sync"
-            className="fy-sys-screen-overlay"
-          />
-        </div>
-      </div>
+        <img
+          src={photo.src}
+          width={photo.width}
+          height={photo.height}
+          alt={photo.alt}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="block w-full aspect-[3/2] object-cover object-center"
+        />
+      </button>
     </section>
   );
 }

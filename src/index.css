@@ -2391,26 +2391,18 @@ dialog.fy-sys-dialog::backdrop {
     position: relative;
     width: 100%;
     height: auto;
-    aspect-ratio: 1.32;
+    aspect-ratio: 3 / 2;
     right: auto;
     top: auto;
   }
-  .fy-sys-world-cafe {
-    width: 158%;
-    left: 48%;
-    top: 52%;
-  }
-  .fy-sys-owner .fy-sys-scene::after {
-    background: none;
-  }
+  .fy-sys-world-cafe,
   .fy-sys-world-desk {
-    width: 174%;
+    width: 100%;
     left: 50%;
-    top: 52%;
+    top: 50%;
   }
-  .fy-sys-business .fy-sys-scene::after {
-    background: none;
-  }
+  .fy-sys-owner .fy-sys-scene::after,
+  .fy-sys-business .fy-sys-scene::after,
   html:not([data-theme="civic-paper"]) .fy-sys-business .fy-sys-scene::after {
     background: none;
   }

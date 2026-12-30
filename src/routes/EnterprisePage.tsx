@@ -86,7 +86,7 @@ export function EnterprisePage() {
         label="Concept architecture"
         title="One operating standard. Room for local decisions."
         description="ONE HOUSE is FYTER Digital’s design concept for managing digital work across locations. It grew from the practical challenge of coordinating a retail website, local listings and in-store media."
-        media={SITE_MEDIA.p15WarehouseOps}
+        media={SITE_MEDIA.enterpriseNetwork}
         footnote={
           <p className="text-sm font-medium text-[#d8e6f8] border-t border-[var(--ink-border)] pt-4 max-w-xl">
             This example illustrates a proposed workflow. It is not a live customer system.
@@ -202,25 +202,25 @@ export function EnterprisePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <figure className="overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--wash)]">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+            <figure className="overflow-hidden rounded-xl bg-transparent">
               <img
-                src={SITE_MEDIA.p17TeamReview.src}
-                width={SITE_MEDIA.p17TeamReview.width}
-                height={SITE_MEDIA.p17TeamReview.height}
-                alt={SITE_MEDIA.p17TeamReview.alt}
+                src={SITE_MEDIA.p24Consultation.src}
+                width={1400}
+                height={933}
+                alt={SITE_MEDIA.p24Consultation.alt}
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className={`aspect-[16/10] w-full object-cover ${SITE_MEDIA.p17TeamReview.objectPosition ?? 'object-top'}`}
+                className="aspect-[16/10] w-full rounded-xl object-cover object-top"
               />
-              <figcaption className="px-4 py-3 text-xs border-t border-[var(--hairline)] space-y-0.5">
+              <figcaption className="pt-3 text-xs space-y-0.5">
                 <span className="block font-semibold text-[var(--text)]">Manager &amp; team review</span>
-                <span className="block text-[11px] text-[var(--secondary)]">{SITE_MEDIA.p17TeamReview.note}</span>
+                <span className="block text-[11px] text-[var(--secondary)]">{SITE_MEDIA.p24Consultation.note}</span>
               </figcaption>
             </figure>
 
-            <figure className="overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--wash)]">
+            <figure className="overflow-hidden rounded-xl bg-transparent">
               <img
                 src={SITE_MEDIA.p20SupportTeam.src}
                 width={1400}
@@ -229,9 +229,9 @@ export function EnterprisePage() {
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="aspect-[16/10] w-full object-cover object-top"
+                className="aspect-[16/10] w-full rounded-xl object-cover object-top"
               />
-              <figcaption className="px-4 py-3 text-xs border-t border-[var(--hairline)] space-y-0.5">
+              <figcaption className="pt-3 text-xs space-y-0.5">
                 <span className="block font-semibold text-[var(--text)]">Assigned task ownership &amp; follow-up</span>
                 <span className="block text-[11px] text-[var(--secondary)]">{SITE_MEDIA.p20SupportTeam.note}</span>
               </figcaption>

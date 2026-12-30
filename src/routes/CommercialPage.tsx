@@ -40,7 +40,7 @@ const JOB_CATEGORIES: readonly IndustryExample[] = [
     fitSlug: 'growth',
     examplePath: '/demo/service',
     exampleLabel: 'Try the service estimate demo',
-    media: SITE_MEDIA.p13RepairTechnician,
+    media: SITE_MEDIA.p18WorkshopLaptop,
   },
   {
     id: 'automotive',
@@ -102,7 +102,7 @@ export function CommercialPage() {
         label="Greenville, Upstate & nationwide by scope"
         title="Make it easy to choose your business."
         description="Show people what you do, where you work and how to request a quote from their phone."
-        media={SITE_MEDIA.p10CommercialOwners}
+        media={SITE_MEDIA.commercialShowcase}
         footnote={
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
             <Link to={buildProposalHref({ division: 'commercial' })} className="inline-link-dark inline-flex items-center min-h-[44px]">
@@ -423,7 +423,7 @@ export function CommercialPage() {
               ].map(({ label, media }) => (
                 <figure
                   key={media.src}
-                  className="overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]"
+                  className="overflow-hidden rounded-xl bg-[var(--card-surface)]"
                 >
                   <img
                     src={media.src}
@@ -433,9 +433,9 @@ export function CommercialPage() {
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
-                    className={`aspect-[16/10] w-full object-cover ${media.objectPosition ?? 'object-center'}`}
+                    className={`aspect-[16/10] w-full rounded-xl object-cover ${media.objectPosition ?? 'object-center'}`}
                   />
-                  <figcaption className="px-4 py-2.5 border-t border-[var(--hairline)] text-xs space-y-0.5">
+                  <figcaption className="pt-2.5 text-xs space-y-0.5">
                     <span className="block font-semibold text-[var(--text)]">{label}</span>
                     <span className="block text-[11px] text-[var(--secondary)]">{media.note}</span>
                   </figcaption>
@@ -445,20 +445,20 @@ export function CommercialPage() {
           </div>
 
           {/* Separate scoping honesty block for photography, video & signage */}
-          <div className="rounded-xl border border-[var(--hairline)] bg-[var(--wash)] p-6 md:p-7 space-y-4">
+          <div className="border-t border-[var(--hairline)] pt-8 space-y-5">
             <h3 className="text-lg font-bold text-[var(--text)]">
               Separate scoping: photography, video and digital signage
             </h3>
             <p className="text-sm sm:text-[0.95rem] text-[var(--secondary)] leading-relaxed max-w-4xl">
               Photography, video production and digital signage are separate scoping conversations where local capability, scheduling and usage rights are confirmed before work is quoted. We do not imply on-staff production crews, an installed screen network or a bundled subscription.
             </p>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 text-sm">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 text-sm pt-2">
               {[
                 ['Content production', 'Confirmed shoot scope, licensing, edits and approved delivery format.'],
                 ['Screens & installation', 'Physical displays, mounting and site wiring quoted directly by qualified providers.'],
                 ['Player software, licenses & support', 'Ongoing player apps, renewal fees and hardware support separated from website build fees.'],
               ].map(([heading, desc]) => (
-                <div key={heading} className="rounded-lg border border-[var(--hairline)] bg-[var(--card-surface)] p-4">
+                <div key={heading} className="border-t border-[var(--hairline)] pt-4">
                   <strong className="block text-[var(--text)] mb-1">{heading}</strong>
                   <span className="text-[var(--secondary)] leading-relaxed">{desc}</span>
                 </div>

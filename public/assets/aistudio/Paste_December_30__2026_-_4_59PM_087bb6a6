@@ -1,0 +1,1062 @@
+FYTER DIGITAL — PROJECT 99
+
+Flagship Website Visual Transformation, Photography Architecture & User Experience Refinement
+
+MASTER EXECUTION DIRECTIVE
+
+Act as FYTER Digital’s senior creative director, principal UI/UX architect, brand strategist, frontend engineer, accessibility specialist and enterprise website designer.
+
+You are responsible for transforming the existing FYTER Digital website into an exceptionally polished, visually cohesive, premium digital infrastructure and GovTech corporate website.
+
+This is an implementation directive, not a request for recommendations.
+
+Inspect the entire existing application, every route, every component, every available photograph, all uploaded media assets, all existing functionality and every responsive layout before implementing changes.
+
+The website already contains substantial engineering, service offerings, interactive demonstrations, government capabilities, enterprise infrastructure concepts and branded photography.
+
+However, the current presentation does not sufficiently communicate the quality of the company or its capabilities.
+
+The website is currently too text-heavy, too box-oriented, too visually compressed and inconsistent in its photography placement.
+
+We must correct this across the entire website.
+
+Our target is a 9.7–9.9/10 flagship corporate website that is ready to represent FYTER Digital publicly.
+
+⸻
+
+01 — Preserve Everything We Have Built
+
+This is a comprehensive refinement of the existing website, not a replacement with a generic website template.
+
+Preserve all existing functional and engineering work developed throughout Phases I–X and Project 99.
+
+Do not remove or weaken:
+
+* Commercial capabilities.
+* Government capabilities.
+* Enterprise capabilities.
+* ONE HOUSE infrastructure concepts.
+* Municipal demonstrations.
+* Alder Crossing municipal pilot.
+* Interactive commercial demonstrations.
+* Government Evidence Center.
+* Procurement resources.
+* Capability statements.
+* Portfolio and case studies.
+* Pricing and service packages.
+* Contact, proposal and audit forms.
+* Existing inquiry handling and integrations.
+* Accessibility functionality.
+* Security architecture.
+* SEO foundations.
+* Privacy and legal pages.
+* Light and dark appearance modes.
+* Existing routes and functional navigation.
+
+Improve the presentation, organization and discoverability of these capabilities.
+
+Do not confuse simplifying the presentation with removing the value.
+
+Audit which functionality actually exists. Do not fabricate features, certifications, completed engineering work or successful integrations.
+
+⸻
+
+02 — Establish the New FYTER Design Language
+
+The website must feel like a premium, established digital infrastructure company capable of serving local businesses, municipalities and large multi-location organizations.
+
+Design inspiration:
+
+* Apple: photography, product presentation, spacing and simplicity.
+* CivicPlus: service clarity, government relevance and customer accessibility.
+* Stripe: sophisticated layouts and understandable technical offerings.
+* Linear: visual precision and interface consistency.
+* Modern enterprise technology companies: confidence, professionalism and scalability.
+
+These are design principles, not instructions to copy another company’s website.
+
+Maintain FYTER’s existing logo, brand identity and recognizable blue color system.
+
+Core brand positioning:
+
+FYTER Digital
+
+Engineered for Business. Built for Communities.
+
+We are a digital infrastructure company, not simply a website design agency or marketing agency.
+
+The entire website must communicate this distinction.
+
+Design characteristics:
+
+* Premium.
+* Confident.
+* Spacious.
+* Human.
+* Technologically sophisticated.
+* Trustworthy.
+* Modern.
+* Accessible.
+* Professional.
+* Intentionally composed.
+
+Remove the generic AI-generated website appearance.
+
+Avoid excessive gradients, glowing borders, repetitive rounded rectangles, unnecessary badges and decorative interface elements.
+
+Every visual component must have a purpose.
+
+⸻
+
+03 — Complete Photography and Asset Audit
+
+Locate and inspect every photograph, video, branded laptop image, desktop mockup, mobile mockup, logo asset and screenshot already uploaded into the project.
+
+Do not select images simply because they are available.
+
+Create an internal asset inventory identifying:
+
+* Filename and location.
+* Image dimensions.
+* Aspect ratio.
+* Subject matter.
+* Branding visibility.
+* Image quality.
+* Appropriate division.
+* Ideal placement.
+* Desktop composition.
+* Mobile composition.
+* Focal point.
+* Cropping requirements.
+* Potential duplicate uses.
+
+Rank all images by visual quality and strategic value.
+
+Identify the strongest FYTER-branded laptop and desktop photographs and promote them into high-visibility positions.
+
+Do not bury our best photography halfway down secondary pages.
+
+Identify images that are:
+
+* Awkwardly cropped.
+* Low resolution.
+* Repetitive.
+* Poorly positioned.
+* Displayed too small.
+* Unrelated to the surrounding content.
+* Missing or failing to render.
+* Obscuring important branding.
+* Redundant across multiple pages.
+
+Correct every identified issue.
+
+Use as many existing quality assets as are genuinely useful. Do not impose an arbitrary photo limit, but do not force every image into the website simply to use it.
+
+Every photograph must strengthen the surrounding content.
+
+⸻
+
+04 — Rebuild the Main Homepage Slideshow
+
+The homepage hero is the most important visual experience on the entire website.
+
+Completely recompose it around FYTER’s three primary divisions.
+
+The primary slideshow must contain three strategically designed slides:
+
+Slide 1 — FYTER Commercial
+
+Suggested headline:
+
+Digital infrastructure that moves your business forward.
+
+Supporting message:
+
+Websites, customer experiences and connected systems engineered to help businesses operate and grow.
+
+Primary CTA: Explore Commercial
+
+Secondary CTA: Request a Proposal
+
+Photography:
+
+Use the strongest available FYTER-branded laptop or business website photograph, preferably within a realistic professional business environment.
+
+The laptop must be properly framed.
+
+The screen must be visible.
+
+FYTER branding must remain recognizable.
+
+Do not cut the laptop in half or obscure the most important portion of the image.
+
+Slide 2 — FYTER Government
+
+Suggested headline:
+
+Better digital experiences for stronger communities.
+
+Supporting message:
+
+Accessible municipal websites, resident services and digital publishing infrastructure built for local government.
+
+Primary CTA: Explore Government
+
+Secondary CTA: View Municipal Demo
+
+Photography:
+
+Use a high-quality government-relevant photograph, municipal environment, civic architecture or professional technology photograph displaying our municipal capabilities.
+
+Where appropriate, incorporate the Alder Crossing municipal demonstration into the visual composition.
+
+Government imagery must establish trust, professionalism and community relevance.
+
+Clearly identify fictional demonstration content where applicable.
+
+Slide 3 — FYTER Enterprise
+
+Suggested headline:
+
+One connected infrastructure. Every location.
+
+Supporting message:
+
+Unified digital systems engineered for organizations managing multiple locations, teams and customer experiences.
+
+Primary CTA: Explore Enterprise
+
+Secondary CTA: Discover ONE HOUSE
+
+Photography:
+
+Use our strongest enterprise-relevant branded technology imagery.
+
+Showcase dashboards, connected operations, multiple devices or professional executive environments where appropriate.
+
+Make this division feel mature, capable and scalable without implying unverified deployments.
+
+Slideshow Requirements
+
+Create one cohesive visual system across all three slides.
+
+* Smooth transitions without flashing or layout shifts.
+* Consistent visual hierarchy.
+* Clear text contrast.
+* Responsive image focal points.
+* Manual previous and next controls.
+* Clearly visible slide indicators.
+* Pause and play functionality if autoplay is retained.
+* Swipe support on mobile.
+* Keyboard accessibility.
+* Reduced-motion support.
+* No unnecessary animation delays.
+* No excessive empty space.
+* No awkwardly cropped laptops.
+* No broken or empty image containers.
+
+On desktop, use balanced editorial split layouts or carefully composed photographic backgrounds.
+
+On mobile, adapt the composition rather than squeezing the desktop layout into a smaller screen.
+
+The first headline and primary action must be immediately understandable.
+
+Avoid placing text over important laptop screens or branded image details.
+
+Make the first slide load immediately and optimize subsequent slides intelligently.
+
+⸻
+
+05 — Eliminate the Excessive Box-Based Appearance
+
+Audit the entire website for unnecessary cards, containers, borders, nested rectangles and repetitive grids.
+
+The current website should no longer feel like a dashboard made entirely of boxes.
+
+Introduce a wider variety of section compositions:
+
+* Open editorial layouts.
+* Full-width photographic sections.
+* Alternating image-and-text compositions.
+* Large product photography.
+* Asymmetrical layouts.
+* Clean feature lists.
+* Horizontal content navigation.
+* Interactive feature selectors.
+* Spacious typography-led sections.
+* Comparison layouts.
+* Full-width demonstration previews.
+* Subtle section transitions.
+
+Reserve cards for situations where grouping genuinely improves usability.
+
+Do not place every heading, paragraph, image and button inside an individual bordered container.
+
+Reduce visual clutter while maintaining clear separation between sections.
+
+Use backgrounds, typography, photography and spacing to establish hierarchy.
+
+The website should feel designed as a continuous experience.
+
+⸻
+
+06 — Reconstruct the Homepage Narrative
+
+Reorganize the homepage into a deliberate customer journey.
+
+Recommended structure:
+
+Section 1 — Flagship Hero
+
+Three-division slideshow with exceptional photography and immediate navigation.
+
+Section 2 — Company Positioning
+
+A concise explanation of what FYTER Digital does, who we serve and why our approach is different.
+
+Use a strong headline and minimal supporting copy.
+
+Section 3 — Three Divisions
+
+Commercial, Government and Enterprise.
+
+Give each division a substantial, carefully selected visual rather than a tiny thumbnail or a text-heavy card.
+
+Each division must have:
+
+* Clear headline.
+* Short value proposition.
+* Relevant photography.
+* Direct navigation.
+* Recognizable purpose.
+
+Section 4 — Digital Infrastructure in Action
+
+Show our capabilities through branded laptop photography and real application previews.
+
+Demonstrate the relationship between websites, customers, resident services, operational systems and connected infrastructure.
+
+Section 5 — Solutions and Capabilities
+
+Make the seven core capabilities easy to understand and explore.
+
+Avoid displaying long, dense paragraphs simultaneously.
+
+Use concise summaries and interactive detail expansion.
+
+Section 6 — Commercial Experience
+
+Present a professional commercial example using the strongest relevant photography and existing interactive demonstration.
+
+Section 7 — Government Experience
+
+Show Alder Crossing and municipal capabilities through large, legible screenshots, supporting civic photography and clear resident/staff pathways.
+
+Section 8 — Enterprise and ONE HOUSE
+
+Introduce the value of unified infrastructure through a sophisticated visual demonstration.
+
+Do not overwhelm homepage visitors with all 24 modules at once.
+
+Provide direct access to the complete Enterprise experience.
+
+Section 9 — Selected Work
+
+Feature the strongest approved case studies and demonstration projects.
+
+Make the imagery the primary visual driver.
+
+Section 10 — Why FYTER
+
+Communicate founder-led delivery, ownership, accessibility, security-conscious engineering, support and long-term value.
+
+Use substantiated commitments and accurately labeled objectives.
+
+Section 11 — Delivery Process
+
+Present our delivery process using a visually clean, understandable structure.
+
+Section 12 — Final Conversion
+
+Use an exceptional branded photograph or photographic composition with a clear invitation to discuss a project.
+
+Section 13 — Footer
+
+Clean, structured navigation and contact information.
+
+Do not turn the footer into another unnecessarily large content section.
+
+The homepage must establish confidence without requiring visitors to read a complete technical document.
+
+⸻
+
+07 — Commercial Division Transformation
+
+Rebuild the Commercial page as a premium, conversion-focused business experience.
+
+Use the strongest commercial photography and branded technology visuals.
+
+The page should clearly answer:
+
+* What does FYTER provide?
+* What kinds of businesses does FYTER serve?
+* What problems does FYTER solve?
+* What does the finished product look like?
+* What is included?
+* How can a business get started?
+
+Organize commercial capabilities around customer outcomes.
+
+Examples:
+
+* Professional online presence.
+* Customer acquisition.
+* Service discovery.
+* Quote requests and lead capture.
+* Business information accessibility.
+* Local visibility.
+* Customer communication.
+* Connected business operations.
+
+Create a strong commercial hero featuring a complete, recognizable branded device or relevant business environment.
+
+Use large photographs with concise explanations.
+
+Showcase real interface demonstrations.
+
+Replace repetitive industry cards with thoughtfully composed industry sections or interactive industry selection.
+
+Make commercial packages easy to find and understand.
+
+Preserve existing pricing, proposal and audit functionality.
+
+The Commercial page should make a business owner want to explore what FYTER can build for their company.
+
+⸻
+
+08 — Government Division Transformation
+
+The Government page must feel like a credible GovTech corporate experience designed for town administrators, clerks, department leaders, procurement committees and municipal decision-makers.
+
+It must communicate competence without overwhelming visitors with technical documentation.
+
+Use professional municipal and community photography.
+
+Integrate the best branded laptop images and municipal application previews.
+
+Create a prominent hero focused on accessible public services and dependable digital infrastructure.
+
+Organize the government experience around:
+
+* Municipal website modernization.
+* Resident services.
+* Public information accessibility.
+* Department navigation.
+* Agendas and minutes.
+* Document management.
+* Public notices.
+* Emergency communications.
+* Forms and service requests.
+* Staff publishing workflows.
+* Accessibility.
+* Security and ownership.
+* Training and ongoing support.
+* Procurement and implementation.
+
+Make these capabilities visually easy to explore.
+
+Separate public-facing benefits from technical procurement details.
+
+Present the Alder Crossing municipal pilot as a flagship product demonstration rather than another small boxed case study.
+
+Create dedicated visual pathways for:
+
+For Residents
+
+For Municipal Staff
+
+For Administrators
+
+For Procurement Teams
+
+Use existing interactive demonstrations and screenshots to illustrate these experiences.
+
+Make the Government Evidence Center and Capability Statement easily accessible.
+
+Do not present fictional municipalities as paying clients.
+
+Do not make unsupported claims about accessibility certification, compliance or government experience.
+
+⸻
+
+09 — Enterprise Division Transformation
+
+The Enterprise experience must communicate the scale and strategic value of FYTER ONE HOUSE.
+
+Use premium technology photography, branded devices and sophisticated platform previews.
+
+The page should feel like a modern enterprise software company’s website.
+
+Lead with business outcomes rather than technical module names.
+
+Communicate:
+
+* Multi-location consistency.
+* Centralized ownership and oversight.
+* Connected digital infrastructure.
+* Operational visibility.
+* Brand management.
+* Customer experiences.
+* Website and domain management.
+* Location-level administration.
+* Reputation and listings.
+* Digital displays.
+* Expansion readiness.
+
+Present ONE HOUSE as a unified infrastructure concept and clearly distinguish implemented capabilities from conceptual or planned functionality.
+
+Preserve access to all 24 existing modules:
+
+1. Executive Command
+2. Store Network
+3. Live Operations
+4. ONE HOUSE Intelligence
+5. Local Growth Command
+6. Security Command
+7. POS & Revenue Intelligence
+8. Inventory Intelligence
+9. Digital Screen Command
+10. Launch Factory
+11. Manager Command
+12. Maintenance & Tasks
+13. Reputation Command
+14. Listings & Maps
+15. Customer Command
+16. Website & Domain Network
+17. ONE HOUSE Rewards
+18. Media & Brand Vault
+19. Campaign Command
+20. Expansion Command
+21. Reports & Forecasts
+22. Team Management
+23. Digital Twin
+24. System Settings & Integrations
+
+Do not display these as 24 identical boxes in a long uninterrupted grid.
+
+Organize them into meaningful categories.
+
+Use interactive selectors, expandable groups and application previews.
+
+Create a clear visual progression from the executive overview into detailed capabilities.
+
+⸻
+
+10 — Portfolio and Demonstration Presentation
+
+Transform the Work, Portfolio, Case Studies and Demonstrations experiences into a premium product showcase.
+
+Every featured project must have:
+
+* A strong lead image.
+* Clear project classification.
+* Concise problem statement.
+* Relevant visual demonstration.
+* Explanation of the solution.
+* Accurately described outcomes.
+* Clear next action.
+
+Use high-quality photographs of laptops, desktops and mobile devices to present websites naturally.
+
+Include direct screenshots where interface legibility is important.
+
+Do not put tiny website screenshots inside unnecessarily small image containers.
+
+Allow detailed screenshots to expand to full-screen viewing when useful.
+
+Maintain the distinction between:
+
+* Approved client work.
+* Internal engineering projects.
+* Fictional municipal demonstrations.
+* Commercial concepts.
+* Enterprise concepts.
+
+Do not publish private client assets without authorization.
+
+⸻
+
+11 — Improve Typography and Reduce Text Density
+
+Audit every page for unnecessary wording, repeated explanations and oversized blocks of text.
+
+Rewrite for clarity without deleting substantive capabilities.
+
+Each section should have one primary message.
+
+Use:
+
+* Strong headlines.
+* Short supporting descriptions.
+* Concise feature explanations.
+* Clearly defined calls to action.
+* Optional expandable technical information.
+* Appropriate links to deeper resources.
+
+Avoid placing multiple lengthy paragraphs directly beneath each other.
+
+As a general target:
+
+* Hero descriptions: approximately 15–35 words.
+* Section introductions: approximately 20–50 words.
+* Individual feature explanations: approximately 10–30 words.
+* Detailed technical information: accessible through dedicated sections or expansion.
+
+These are editorial targets, not absolute restrictions.
+
+Government procurement and technical evidence must remain complete where necessary.
+
+Do not simply increase the overall page length to make the site feel spacious.
+
+Reduce redundancy, then introduce appropriate breathing room.
+
+⸻
+
+12 — Professional Photography Composition System
+
+Create reusable responsive image components that intelligently support different asset types.
+
+Branded device photography
+
+Use natural aspect ratios and preserve the entire important device and screen.
+
+Do not use indiscriminate object-fit: cover behavior.
+
+Use contain, adaptive aspect ratios, purpose-built crops or image-specific positioning where appropriate.
+
+Environmental photography
+
+Use editorial cropping that preserves people, architecture and other important subjects.
+
+Product screenshots
+
+Maintain legibility and accurate proportions.
+
+Use full-size viewing options when appropriate.
+
+Portrait photography
+
+Frame faces and people naturally.
+
+Do not cut off heads or important subject details.
+
+Full-width banners
+
+Use carefully selected high-resolution photography with appropriate overlays for readability.
+
+Every important image must have an individually considered focal point.
+
+Check both desktop and mobile rendering.
+
+Avoid unnecessary image duplication between adjacent sections.
+
+Do not stretch or distort photographs.
+
+Do not apply excessive dark overlays that obscure the image.
+
+Do not substitute generic stock imagery for higher-quality available branded photography.
+
+Do not add fake logos or fabricate photographs of actual customer installations.
+
+⸻
+
+13 — Create a Consistent Spatial Design System
+
+Establish consistent spacing throughout the website.
+
+Use a shared spacing scale rather than arbitrary margins and padding on individual components.
+
+Suggested starting points:
+
+* Mobile horizontal page gutters: 20–24px.
+* Desktop horizontal gutters: responsive to content width.
+* Desktop section spacing: approximately 80–120px where appropriate.
+* Mobile section spacing: approximately 48–72px where appropriate.
+* Internal component spacing: consistent and purposeful.
+* Comfortable paragraph line heights.
+* Constrained text widths for readability.
+
+Adapt these values according to section requirements.
+
+Remove unnecessary gaps created by fixed-height containers.
+
+Avoid tightly compressed headings, buttons and paragraphs.
+
+Avoid excessive vertical scrolling caused by oversized sections with minimal content.
+
+Whitespace should create clarity, not emptiness.
+
+⸻
+
+14 — Navigation and Website Discoverability
+
+Refine the navigation so customers can quickly understand and access everything FYTER offers.
+
+Prioritize the three divisions:
+
+* Commercial
+* Government
+* Enterprise
+
+Provide intuitive access to:
+
+* Solutions and Services
+* Work and Demonstrations
+* Pricing
+* Resources
+* Procurement
+* About
+* Contact
+
+Improve desktop and mobile navigation independently.
+
+The mobile menu should feel clean, purposeful and uncluttered.
+
+Maintain direct access to proposal requests and contact actions.
+
+Ensure customers can navigate to relevant services without scrolling through the entire homepage.
+
+Avoid excessive nested menus.
+
+Use descriptive navigation labels.
+
+⸻
+
+15 — Refine All Remaining Pages
+
+Do not stop after improving the homepage.
+
+Apply the same design system and photography strategy to every existing route, including:
+
+* Home
+* Commercial
+* Government
+* Enterprise
+* Solutions and Services
+* Work
+* Portfolio
+* Case Studies
+* Demonstrations
+* Pricing
+* About
+* Contact
+* Request a Proposal
+* Website Audit
+* Procurement
+* Government Evidence Center
+* Capability resources
+* Legal and privacy pages
+
+Use appropriate imagery on conversion pages without distracting users from completing forms.
+
+Ensure the About page communicates a professional founder-led organization.
+
+Ensure Pricing is clear, consistent and easy to understand.
+
+Ensure Contact and Proposal pages feel welcoming rather than administrative.
+
+Every page must feel part of the same corporate website.
+
+⸻
+
+16 — Light and Dark Mode Refinement
+
+Maintain and refine both appearance modes.
+
+Dark mode must feel like sophisticated enterprise technology, not a collection of dark rectangular boxes.
+
+Light mode must feel clean, open and professionally appropriate for commercial and government audiences.
+
+Ensure:
+
+* Consistent brand colors.
+* Accessible contrast.
+* Legible typography.
+* Visible photographs.
+* Appropriate image backgrounds.
+* Readable interface screenshots.
+* Consistent button hierarchy.
+* No unintended color combinations.
+* No flashing during appearance changes.
+
+Do not allow either appearance mode to feel unfinished.
+
+⸻
+
+17 — Motion and Interaction Quality
+
+Use subtle, professional motion to create continuity.
+
+Appropriate interactions include:
+
+* Smooth slideshow transitions.
+* Refined image reveals.
+* Subtle hover states.
+* Gentle section transitions.
+* Interactive capability exploration.
+* Responsive demonstration controls.
+
+Avoid:
+
+* Excessive parallax.
+* Constant animation.
+* Delayed content visibility.
+* Heavy animation libraries when unnecessary.
+* Jarring movement.
+* Scroll hijacking.
+* Performance-heavy decorative effects.
+
+Motion must improve comprehension or visual quality.
+
+Honor reduced-motion preferences.
+
+⸻
+
+18 — Mobile-First Acceptance
+
+The website must look exceptional on an iPhone.
+
+Do not treat mobile as a secondary adaptation.
+
+Inspect every page at representative viewport widths:
+
+* 320px
+* 375px
+* 390px
+* 430px
+* 768px
+* 1024px
+* 1440px
+* 1920px
+
+Verify:
+
+* No horizontal overflow.
+* No cut-off headlines.
+* No awkward image cropping.
+* No overlapping buttons.
+* No empty image containers.
+* No broken assets.
+* No unreadable text.
+* No unstable slideshow heights.
+* No excessively narrow cards.
+* No cramped mobile navigation.
+* No inaccessible interactive elements.
+
+Specifically inspect the branded laptop photographs on mobile.
+
+Ensure the strongest visual elements remain recognizable and properly framed.
+
+⸻
+
+19 — Performance and Publishing Constraints
+
+The website must remain lightweight, fast and publishable through the current AI Studio environment.
+
+We previously encountered a project publishing size constraint of approximately 250 MB.
+
+Treat that as an upper boundary to verify against the actual publishing environment, not a target.
+
+Optimize the existing assets rather than adding unnecessary duplicates.
+
+Implement where supported:
+
+* WebP or AVIF image optimization.
+* Responsive image sizes.
+* Appropriate compression.
+* Lazy loading below the fold.
+* Prioritized hero image loading.
+* Explicit image dimensions.
+* Layout shift prevention.
+* Efficient video delivery.
+* Removal of unused duplicate assets.
+* Efficient code splitting.
+* Minimal runtime overhead.
+
+Preserve the visual quality of our strongest photography.
+
+Do not add unnecessary large libraries or unoptimized videos.
+
+Target strong Core Web Vitals:
+
+* LCP: 2.5 seconds or less.
+* CLS: 0.1 or less.
+* INP: 200 milliseconds or less.
+
+Measure rather than claim achievement.
+
+⸻
+
+20 — Accessibility, Security and Engineering Protection
+
+The visual transformation must not regress existing engineering quality.
+
+Maintain:
+
+* Semantic HTML.
+* Accessible navigation.
+* Keyboard interaction.
+* Visible focus states.
+* Meaningful alternative text.
+* Accessible slideshow controls.
+* Appropriate heading hierarchy.
+* Screen reader compatibility.
+* Form labels and validation.
+* WCAG 2.2 AA accessibility objectives.
+* Existing privacy protections.
+* Existing backend and inquiry handling.
+* Existing security controls.
+* Existing route architecture.
+* SEO metadata.
+* Structured data.
+* Sitemap and robots configuration.
+
+Do not introduce new paid dependencies, external services or production configuration changes without authorization.
+
+Do not expose private credentials or private operational interfaces.
+
+⸻
+
+21 — Final Website Inspection
+
+After implementation, inspect the actual rendered website.
+
+Do not assess quality exclusively through source code.
+
+Capture or inspect desktop and mobile screenshots of all major pages.
+
+Evaluate:
+
+1. Photography placement.
+2. Photography quality.
+3. Hero slideshow composition.
+4. Branding consistency.
+5. Visual hierarchy.
+6. Typography.
+7. Content density.
+8. Spacing.
+9. Section continuity.
+10. Commercial presentation.
+11. Government presentation.
+12. Enterprise presentation.
+13. Navigation.
+14. Portfolio presentation.
+15. Conversion pathways.
+16. Mobile responsiveness.
+17. Accessibility.
+18. Performance.
+19. Functional integrity.
+20. Overall corporate professionalism.
+
+Identify weak sections and correct them before declaring completion.
+
+If a photograph appears in a secondary location but would be substantially stronger in a flagship section, move it.
+
+If a section feels repetitive, restructure it.
+
+If a section is text-heavy, improve its content hierarchy and composition.
+
+If an image is cropped poorly, correct its responsive framing.
+
+If a page feels generic, redesign its visual composition.
+
+⸻
+
+22 — Internal Quality Acceptance Matrix
+
+Evaluate the final result against these target scores:
+
+Category	Target
+Brand identity	99/100
+Homepage presentation	99/100
+Photography placement	99/100
+Hero slideshow	99/100
+Commercial experience	98/100
+Government experience	98/100
+Enterprise experience	98/100
+Typography and spacing	99/100
+Navigation and usability	98/100
+Mobile experience	99/100
+Content clarity	98/100
+Conversion design	98/100
+Accessibility	98/100
+Performance	98/100
+Visual consistency	99/100
+Overall presentation	99/100
+
+These are aspirational acceptance targets.
+
+Do not assign inflated scores to incomplete work.
+
+Provide evidence for your assessment and clearly identify anything that remains unresolved.
+
+⸻
+
+23 — Final Execution Report
+
+After completing implementation, provide a concise report containing:
+
+* Pages inspected.
+* Pages modified.
+* Components redesigned.
+* Photographs relocated.
+* Hero slideshow changes.
+* Asset inventory and placement mapping.
+* Cropping issues corrected.
+* Content simplified.
+* Unnecessary containers removed.
+* Mobile improvements.
+* Performance measurements, if available.
+* Accessibility results, if available.
+* Functional regression testing results.
+* Remaining deficiencies.
+* Actual publishing package size.
+* Deployment readiness.
+
+Clearly distinguish completed implementation, verified testing and recommendations.
+
+⸻
+
+FINAL DIRECTIVE
+
+Do not perform a superficial styling update.
+
+Do not simply add more photographs.
+
+Do not simply increase the padding.
+
+Do not simply change the colors.
+
+Do not replace existing functionality with decorative mockups.
+
+Recompose the entire website into a coherent, beautifully designed, premium digital infrastructure corporate experience.
+
+Use our existing assets intelligently.
+
+Make our strongest photography impossible to overlook.
+
+Make Commercial, Government and Enterprise exceptionally easy to understand.
+
+Make every section flow naturally into the next.
+
+Make every page feel intentionally designed.
+
+Make the website communicate the scale of our vision while accurately representing our current capabilities.
+
+Our website must be our strongest demonstration of what FYTER Digital can deliver.
+
+Execute the complete transformation now.
+
+FYTER DIGITAL — PROJECT 99
+
+Three divisions. One company. One connected standard of excellence.

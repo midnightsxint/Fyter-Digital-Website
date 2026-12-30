@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HERO_SLIDES, shouldAutoAdvanceHero, wrapSlideIndex } from './heroSlides';
 
-test('HERO_SLIDES defines 4 cohesive slides with complete copy and media', () => {
-  assert.equal(HERO_SLIDES.length, 4);
+test('HERO_SLIDES defines 3 flagship division slides with complete copy and media', () => {
+  assert.equal(HERO_SLIDES.length, 3);
   const ids = new Set(HERO_SLIDES.map((s) => s.id));
-  assert.equal(ids.size, 4);
+  assert.equal(ids.size, 3);
 
   for (const slide of HERO_SLIDES) {
     assert.ok(slide.headlineTop.length > 0);
@@ -13,16 +13,16 @@ test('HERO_SLIDES defines 4 cohesive slides with complete copy and media', () =>
     assert.ok(slide.description.length > 0);
     assert.ok(slide.primaryCta.href.length > 0);
     assert.ok(slide.secondaryCta.href.length > 0);
-    assert.ok(slide.media.src.startsWith('/assets/'));
+    assert.ok(slide.media.src.startsWith('/assets/') || slide.media.src.startsWith('/src/assets/'));
   }
 });
 
 test('wrapSlideIndex wraps cleanly in both directions', () => {
-  assert.equal(wrapSlideIndex(0, 4), 0);
-  assert.equal(wrapSlideIndex(3, 4), 3);
-  assert.equal(wrapSlideIndex(4, 4), 0);
-  assert.equal(wrapSlideIndex(-1, 4), 3);
-  assert.equal(wrapSlideIndex(-5, 4), 3);
+  assert.equal(wrapSlideIndex(0, 3), 0);
+  assert.equal(wrapSlideIndex(2, 3), 2);
+  assert.equal(wrapSlideIndex(3, 3), 0);
+  assert.equal(wrapSlideIndex(-1, 3), 2);
+  assert.equal(wrapSlideIndex(-4, 3), 2);
   assert.equal(wrapSlideIndex(2, 0), 0);
 });
 

@@ -46,7 +46,7 @@ export function ProcessPage() {
             ].map((phase) => (
               <li
                 key={phase.num}
-                className="rounded-xl border border-[var(--hairline)] bg-[var(--paper)] p-5 space-y-1.5 shadow-[0_8px_24px_-18px_rgba(3,10,20,0.18)]"
+                className="border-t-2 border-[var(--hairline)] pt-4 space-y-1.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="figure-label text-[var(--primary-text)]">{phase.num}</span>
@@ -58,7 +58,7 @@ export function ProcessPage() {
             ))}
           </ol>
 
-          <ol className="divide-y divide-[var(--hairline)] border border-[var(--hairline)] bg-[var(--paper)] rounded-xl overflow-hidden shadow-[0_14px_34px_-24px_rgba(3,10,20,0.22)]">
+          <ol className="divide-y divide-[var(--hairline)] border-y border-[var(--hairline)] bg-transparent">
             {PROCESS_STAGES.map((stage) => (
               <li key={stage.number} className="p-6 md:p-8">
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
@@ -129,7 +129,7 @@ export function ProcessPage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)] p-5 space-y-2"
+                className="border-t border-[var(--hairline)] pt-5 space-y-2"
               >
                 <h3 className="text-base font-bold text-[var(--text)]">{item.title}</h3>
                 <p className="text-sm leading-relaxed text-[var(--secondary)]">{item.body}</p>
@@ -166,7 +166,7 @@ export function ProcessPage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)] p-5 space-y-2"
+                className="border-t border-[var(--hairline)] pt-5 space-y-2"
               >
                 <h3 className="text-base font-bold text-[var(--text)]">{item.title}</h3>
                 <p className="text-sm leading-relaxed text-[var(--secondary)]">{item.body}</p>

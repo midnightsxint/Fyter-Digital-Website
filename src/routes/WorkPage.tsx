@@ -25,19 +25,21 @@ export function WorkPage() {
                 </Link>
               </nav>
             </div>
-            <figure className="lg:col-span-5 overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
-              <img
-                src={hero.src}
-                width={hero.width}
-                height={hero.height}
-                alt={hero.alt}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className={`aspect-[16/10] w-full object-cover ${hero.objectPosition ?? 'object-center'}`}
-              />
-              <figcaption className="px-4 py-2 text-[11px] text-[var(--secondary)] border-t border-[var(--hairline)]">
+            <figure className="lg:col-span-5 flex flex-col items-center lg:items-end">
+              <div className="w-full max-w-[320px] sm:max-w-[350px] overflow-hidden rounded-2xl bg-[#071426] shadow-[0_24px_56px_-28px_rgba(0,0,0,0.65)]">
+                <img
+                  src={hero.src}
+                  width={hero.width}
+                  height={hero.height}
+                  alt={hero.alt}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="aspect-[2/3] w-full object-cover object-center"
+                />
+              </div>
+              <figcaption className="mt-2.5 w-full max-w-[320px] sm:max-w-[350px] text-[11.5px] leading-relaxed text-[#b9cde6]">
                 {hero.note}
               </figcaption>
             </figure>

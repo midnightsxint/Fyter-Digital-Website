@@ -150,8 +150,12 @@ export function EvidenceCenter() {
             </article>
           </div>
 
-          <figure className="lg:col-span-6 overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
-            <a href={'/' + active.image} aria-label={'Open full screenshot: ' + active.alt}>
+          <figure className="lg:col-span-6 overflow-hidden rounded-xl bg-transparent">
+            <a
+              href={'/' + active.image}
+              aria-label={'Open full screenshot: ' + active.alt}
+              className="block overflow-hidden rounded-xl shadow-[0_18px_42px_-28px_rgba(7,27,58,0.3)]"
+            >
               <img
                 src={'/' + active.image}
                 alt={active.alt}
@@ -161,7 +165,7 @@ export function EvidenceCenter() {
                 className="w-full h-auto object-cover object-top"
               />
             </a>
-            <figcaption className="px-4 py-2.5 text-xs text-[var(--secondary)] bg-[var(--card-surface-alt)] border-t border-[var(--hairline)]">
+            <figcaption className="pt-2.5 text-xs text-[var(--secondary)]">
               Still · {active.label} — Fictional Alder Crossing synthetic local pilot.
             </figcaption>
           </figure>

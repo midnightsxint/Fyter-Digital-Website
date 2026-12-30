@@ -125,7 +125,7 @@ export function ServicesPage() {
           {/* Filter controls — visible by default on desktop, disclosed on mobile */}
           <div
             id="service-filter-panel"
-            className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)] p-5 sm:p-6 space-y-5`}
+            className={`${mobileFiltersOpen ? 'block' : 'hidden'} md:block border-y border-[var(--hairline)] py-6 space-y-5`}
           >
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
               <fieldset className="lg:col-span-4 space-y-2.5">

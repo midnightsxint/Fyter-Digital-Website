@@ -33,11 +33,11 @@ export function AgencyProofBand() {
             </div>
 
             {/* Founder portrait slots — automatically swap to real <img> when COMPANY.coFounders[].portrait is set */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2 border-t border-[var(--hairline)]">
               {COMPANY.coFounders.map((person) => (
                 <div
                   key={person.initials}
-                  className="flex items-center gap-3.5 rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)] p-4"
+                  className="flex items-center gap-3.5 pt-2"
                 >
                   {person.portrait ? (
                     <img
@@ -53,13 +53,13 @@ export function AgencyProofBand() {
                   ) : (
                     <div
                       aria-hidden="true"
-                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-[#071b3a] font-mono text-base font-semibold tracking-[0.04em] text-white"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#071b3a] font-mono text-sm font-semibold tracking-[0.04em] text-white"
                     >
                       {person.initials}
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="truncate text-[14.5px] font-bold text-[var(--text)]">{person.name}</p>
+                    <p className="truncate text-[15px] font-bold text-[var(--text)]">{person.name}</p>
                     <p className="text-xs text-[var(--secondary)]">{person.role}</p>
                   </div>
                 </div>
@@ -84,7 +84,7 @@ export function AgencyProofBand() {
           </div>
 
           {/* Right: Editorial asymmetric studio visual frame ready for Greenville office photography */}
-          <figure className="lg:col-span-7 flex flex-col overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--card-surface)]">
+          <figure className="lg:col-span-7 flex flex-col overflow-hidden rounded-2xl bg-[var(--card-surface)] shadow-[0_20px_50px_-34px_rgba(7,27,58,0.3)]">
             <div
               className="relative flex-1 min-h-[260px] sm:min-h-[340px] overflow-hidden"
               style={{ backgroundColor: studio.fallbackBg }}
@@ -98,7 +98,7 @@ export function AgencyProofBand() {
                 className="h-full w-full object-cover object-center"
               />
             </div>
-            <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] px-5 py-3.5 text-xs text-[var(--secondary)]">
+            <figcaption className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-xs text-[var(--secondary)] bg-[var(--card-surface)]">
               <span className="font-semibold text-[var(--text)]">
                 {COMPANY.legalName} · {COMPANY.locationFull}
               </span>
@@ -168,27 +168,36 @@ export function AgencyProofBand() {
 }
 
 export function ClosingConversionBand() {
+  const closingVisual = SITE_MEDIA.p99GlassPartition;
+
   return (
     <section
       id="closing-cta"
       aria-labelledby="closing-banner-heading"
-      className="bg-[var(--paper)] py-12 sm:py-16 lg:py-20"
+      className="bg-[var(--paper)] py-12 sm:py-16 lg:py-22"
     >
       <div className="container-fyter">
         <div
-          className="fy-closing-band on-dark relative overflow-hidden rounded-2xl px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14 text-white shadow-[0_24px_60px_-28px_rgba(7,27,58,0.5)]"
+          className="fy-closing-band on-dark relative overflow-hidden rounded-2xl px-6 py-12 sm:px-10 sm:py-14 lg:px-14 lg:py-16 text-white shadow-[0_24px_60px_-28px_rgba(7,27,58,0.5)]"
           style={{
-            background: 'linear-gradient(115deg, #020e22 0%, #073899 62%, #0755e9 100%)',
+            background: '#020e22',
           }}
         >
           <img
-            src="/assets/aistudio/fyter-emblem-closing.webp"
+            src={closingVisual.src}
             alt=""
             aria-hidden="true"
             decoding="async"
             loading="lazy"
-            className="pointer-events-none select-none absolute -right-10 sm:right-4 -bottom-10 sm:-bottom-8 h-48 sm:h-60 w-auto opacity-[0.16]"
-            style={{ mixBlendMode: 'lighten' }}
+            className="pointer-events-none select-none absolute inset-y-0 right-0 h-full w-full lg:w-[58%] object-cover object-[22%_42%] opacity-42"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(100deg, #020e22 0%, #06255c 46%, rgba(7, 56, 153, 0.72) 76%, rgba(2, 14, 34, 0.56) 100%)',
+            }}
           />
 
           <div className="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">

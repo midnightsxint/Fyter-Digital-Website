@@ -115,21 +115,48 @@ export function GovernmentPage() {
 
   return (
     <div className="bg-[var(--paper)] text-[var(--text)]">
-      {/* 1. Bright civic editorial hero with P05 */}
-      <section className="border-b border-[var(--hairline)] bg-[var(--paper)]">
-        <div className="container-fyter py-8 sm:py-12 lg:py-14 space-y-6">
+      {/* 1. Dignified twilight civic flagship hero */}
+      <section className="on-dark relative overflow-hidden bg-[#030a15] text-white border-b border-[var(--ink-border)]">
+        <img
+          src={SITE_MEDIA.municipalCivic.src}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          loading="eager"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_46%] opacity-58"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(3,10,21,0.95) 0%, rgba(4,16,35,0.78) 54%, rgba(3,10,21,0.38) 100%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(0deg, rgba(3,10,21,0.9) 0%, transparent 45%, rgba(3,10,21,0.3) 100%)',
+          }}
+        />
+
+        <div className="container-fyter relative z-10 py-10 sm:py-14 lg:py-20 space-y-6">
           {meta?.breadcrumb && meta.breadcrumb.length > 0 && (
-            <nav aria-label="Breadcrumb" className="text-xs font-medium text-[var(--secondary)]">
+            <nav aria-label="Breadcrumb" className="text-xs font-medium text-[#c5d7ee]">
               <ol className="flex flex-wrap items-center gap-2">
                 {meta.breadcrumb.map((crumb, idx) => (
                   <li key={crumb.path} className="inline-flex items-center gap-2">
-                    {idx > 0 && <span aria-hidden="true">/</span>}
+                    {idx > 0 && <span aria-hidden="true" className="text-[#7898c0]">/</span>}
                     {idx === meta.breadcrumb.length - 1 ? (
-                      <span aria-current="page" className="text-[var(--text)] font-semibold">
+                      <span aria-current="page" className="text-white font-semibold">
                         {crumb.label}
                       </span>
                     ) : (
-                      <Link to={crumb.path} className="hover:underline underline-offset-2">
+                      <Link to={crumb.path} className="hover:text-white hover:underline underline-offset-2">
                         {crumb.label}
                       </Link>
                     )}
@@ -139,106 +166,82 @@ export function GovernmentPage() {
             </nav>
           )}
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
-            <div className="lg:col-span-6 space-y-4">
-              <p className="figure-label text-[var(--primary-text)]">
-                Government · Municipalities, counties &amp; public agencies
-              </p>
-              <h1 className="page-display font-bold text-[var(--text)]">
-                A town website residents can use and staff can keep current.
-              </h1>
-              <p className="text-base sm:text-[1.08rem] leading-[1.6] text-[var(--secondary)] max-w-[54ch]">
-                Find a meeting agenda, publish a notice or see how a department could handle a request. Try it with
-                the fictional Town of Alder Crossing.
-              </p>
-              <div className="hero-actions flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
-                <Link to="/demo/municipal" className="btn-primary gap-2 justify-center">
-                  <span>Try the resident demo</span>
-                  <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-                <Link to="/government/procurement" className="btn-secondary justify-center">
-                  Review procurement information
-                </Link>
-              </div>
-              <p className="text-xs text-[var(--secondary)]">
-                Evaluating an RFP?{' '}
-                <Link
-                  to={buildProposalHref({ division: 'government', service: 'municipal-websites' })}
-                  className="inline-link font-semibold"
-                >
-                  Open the government proposal form
-                </Link>
-                .
-              </p>
+          <div className="max-w-3xl space-y-5">
+            <FigureCaption figure="Government" label="Municipalities, counties & public agencies" tone="dark" />
+            <h1 className="page-display font-bold text-white [text-wrap:balance]">
+              A town website residents can use and staff can keep current.
+            </h1>
+            <p className="text-base sm:text-[1.125rem] leading-[1.6] text-[#d6e4f7] max-w-[58ch]">
+              Find a meeting agenda, publish a notice or see how a department could handle a request. Try it with
+              the fictional Town of Alder Crossing.
+            </p>
+            <div className="hero-actions flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
+              <Link to="/demo/municipal" className="btn-on-dark gap-2 justify-center">
+                <span>Try the resident demo</span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+              <Link to="/government/procurement" className="btn-ghost-dark justify-center">
+                Review procurement information
+              </Link>
             </div>
-
-            <div className="lg:col-span-6">
-              <figure className="overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)]">
-                <img
-                  src={SITE_MEDIA.p05GovServiceDesk.src}
-                  srcSet={SITE_MEDIA.p05GovServiceDesk.srcSet}
-                  sizes={SITE_MEDIA.p05GovServiceDesk.sizes}
-                  width={SITE_MEDIA.p05GovServiceDesk.width}
-                  height={SITE_MEDIA.p05GovServiceDesk.height}
-                  alt={SITE_MEDIA.p05GovServiceDesk.alt}
-                  fetchPriority="high"
-                  decoding="async"
-                  className="aspect-[16/9] w-full object-cover object-top"
-                />
-                <figcaption className="px-4 py-2 text-[11px] text-[var(--secondary)] bg-[var(--card-surface-alt)] border-t border-[var(--hairline)]">
-                  {SITE_MEDIA.p05GovServiceDesk.note}
-                </figcaption>
-              </figure>
-            </div>
+            <p className="text-xs text-[#c5d7ee]">
+              Evaluating an RFP?{' '}
+              <Link
+                to={buildProposalHref({ division: 'government', service: 'municipal-websites' })}
+                className="inline-link-dark font-semibold"
+              >
+                Open the government proposal form
+              </Link>
+              .
+            </p>
           </div>
 
-          {/* Concise task links immediately after hero */}
           <nav
             aria-label="Common government website tasks"
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-4 text-sm font-semibold"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/15 pt-5 text-sm font-semibold"
           >
-            <Link to="/demo/municipal?view=meetings" className="inline-link inline-flex items-center gap-1 min-h-[36px]">
+            <Link to="/demo/municipal?view=meetings" className="inline-link-dark inline-flex items-center gap-1 min-h-[36px]">
               <span>Find an agenda</span>
               <ArrowRight size={14} aria-hidden="true" />
             </Link>
             <Link
               to="/demo/municipal?view=publishing"
-              className="inline-link inline-flex items-center gap-1 min-h-[36px]"
+              className="inline-link-dark inline-flex items-center gap-1 min-h-[36px]"
             >
               <span>Publish a notice</span>
               <ArrowRight size={14} aria-hidden="true" />
             </Link>
-            <Link to="/government/procurement" className="inline-link inline-flex items-center gap-1 min-h-[36px]">
-              <span>Evaluate the project</span>
+            <Link to="/government/procurement#evidence" className="inline-link-dark inline-flex items-center gap-1 min-h-[36px]">
+              <span>Inspect evidence center</span>
               <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </nav>
         </div>
       </section>
 
-      {/* 4-item civic value strip */}
+      {/* 4-audience civic pathway strip */}
       <section
-        aria-label="Key government website priorities"
-        className="border-b border-[var(--hairline)] bg-[var(--card-surface)] text-[var(--text)]"
+        aria-label="Key government website pathways"
+        className="border-b border-[var(--hairline)] bg-[var(--paper)] text-[var(--text)]"
       >
-        <div className="container-fyter py-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="container-fyter py-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            ['Improve resident access', 'Searchable records & HTML agendas', '#resident-tasks'],
-            ['Streamline staff publishing', 'Draft, review & approval roles', '#staff-publishing'],
-            ['Accessibility focus', 'WCAG 2.2 AA engineering target', '#accessibility'],
-            ['Built for local government', 'Small & midsize municipal scope', '#agency-fit'],
+            ['For Residents', 'Searchable records & readable HTML agendas', '/demo/municipal'],
+            ['For Municipal Staff', 'Draft, review & approval publishing roles', '/demo/municipal?view=publishing'],
+            ['For Administrators', 'WCAG 2.2 AA target & ownership clarity', '#accessibility'],
+            ['For Procurement Teams', '13 stages, scope boundaries & evidence', '/government/procurement'],
           ].map(([heading, desc, href]) => (
-            <a
+            <Link
               key={heading}
-              href={href}
-              className="group flex flex-col gap-0.5 rounded-lg border border-transparent p-2 -m-2 transition-colors hover:border-[var(--hairline)] hover:bg-[var(--wash)]"
+              to={href}
+              className="group flex flex-col gap-1 border-t-2 border-[var(--hairline)] pt-3 transition-colors hover:border-[var(--primary)]"
             >
-              <span className="text-sm font-bold text-[var(--text)] group-hover:text-[var(--primary-text)] inline-flex items-center gap-1">
+              <span className="text-sm font-bold text-[var(--text)] group-hover:text-[var(--primary-text)] inline-flex items-center gap-1.5">
                 {heading}
                 <ArrowRight size={13} aria-hidden="true" className="opacity-70" />
               </span>
               <span className="text-xs text-[var(--secondary)] leading-snug">{desc}</span>
-            </a>
+            </Link>
           ))}
         </div>
       </section>
@@ -270,11 +273,11 @@ export function GovernmentPage() {
             {PILOT_SHOTS.map((shot, idx) => (
               <figure
                 key={shot.src}
-                className={`overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--card-surface)] ${
+                className={`overflow-hidden rounded-xl bg-transparent ${
                   idx === 1 ? 'md:mt-10' : ''
                 }`}
               >
-                <a href={shot.src} className="block">
+                <a href={shot.src} className="block overflow-hidden rounded-xl shadow-[0_18px_40px_-28px_rgba(7,27,58,0.32)]">
                   <img
                     src={shot.src}
                     alt={shot.alt}
@@ -285,7 +288,7 @@ export function GovernmentPage() {
                     className="h-auto w-full object-cover object-top"
                   />
                 </a>
-                <figcaption className="p-4 space-y-2 border-t border-[var(--hairline)] text-sm">
+                <figcaption className="pt-3.5 space-y-1.5 text-sm">
                   <p className="font-semibold text-[var(--text)]">
                     {shot.title} · <span className="font-normal text-[var(--secondary)]">Fictional Alder Crossing</span>
                   </p>

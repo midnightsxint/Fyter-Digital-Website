@@ -68,11 +68,15 @@ const locations = [
 
 export function OwnerPreview() {
   const [selection, setSelection] = useState(0);
+  const [moduleGroup, setModuleGroup] = useState<string>('All 24');
   const site = locations[selection];
   const [reviewed, setReviewed] = useState<number[]>([]);
+  const visibleGroups =
+    moduleGroup === 'All 24' ? modules : modules.filter(([group]) => group === moduleGroup);
+
   return (
     <SectionRule className="bg-[var(--wash)]">
-      <div className="container-fyter space-y-6">
+      <div className="container-fyter space-y-8">
         <FigureCaption figure="02" label="Owner dashboard · simulated data" />
         <h2 className="section-heading">Which location needs a decision?</h2>
         <p className="text-[var(--secondary)] max-w-2xl">
@@ -142,24 +146,55 @@ export function OwnerPreview() {
             </p>
           </div>
         </div>
-        <details className="border-y border-[var(--hairline)]">
-          <summary className="py-5 text-lg font-bold cursor-pointer">
-            Explore the 24 proposed ONE HOUSE modules
-          </summary>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 pb-6">
-            {modules.map(([group, ...items]) => (
-              <div key={group}>
-                <h3 className="font-bold mb-2">{group}</h3>
+
+        {/* Categorized interactive explorer for all 24 proposed ONE HOUSE modules */}
+        <div className="border-t border-[var(--hairline)] pt-8 space-y-6">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="space-y-1.5">
+              <p className="figure-label">Proposed architecture · Not live software</p>
+              <h3 className="text-2xl font-bold text-[var(--text)]">The 24 ONE HOUSE modules</h3>
+            </div>
+            <div role="group" aria-label="Filter ONE HOUSE module categories" className="flex flex-wrap gap-2">
+              {['All 24', ...modules.map(([group]) => group)].map((label) => {
+                const active = moduleGroup === label;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setModuleGroup(label)}
+                    className={`min-h-[38px] rounded-md px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[var(--primary)] text-white'
+                        : 'bg-[var(--card-surface)] text-[var(--text)] hover:bg-[var(--primary-soft)]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div
+            className={`grid gap-8 ${
+              visibleGroups.length === 1 ? 'grid-cols-1' : 'sm:grid-cols-2 lg:grid-cols-4'
+            }`}
+          >
+            {visibleGroups.map(([group, ...items]) => (
+              <div key={group} className="border-t border-[var(--hairline)] pt-4 space-y-2.5">
+                <h4 className="font-bold text-[var(--text)]">{group}</h4>
                 <ul className="text-sm space-y-2 text-[var(--secondary)]">
                   {items.map((item) => (
-                    <li key={item}>{item}</li>
+                    <li key={item} className="leading-snug">{item}</li>
                   ))}
                 </ul>
               </div>
             ))}
           </div>
-        </details>
-        <p className="prose-measure">
+        </div>
+
+        <p className="prose-measure text-sm text-[var(--secondary)]">
           An illustrative rollout could cover up to 50 locations and 150 screens. Capacity would need testing. The
           operator retains ownership of accounts and data, delegates permissions by role and reviews exceptions
           before expanding.

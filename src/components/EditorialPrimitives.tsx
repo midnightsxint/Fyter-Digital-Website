@@ -107,6 +107,75 @@ export function DarkSectionRule({
   );
 }
 
+export type MediaFrameMode = 'editorial' | 'branded-device' | 'portrait' | 'screenshot' | 'banner';
+
+export function FramedMedia({
+  media,
+  mode = 'editorial',
+  className = '',
+  imgClassName = '',
+  caption,
+  loading = 'lazy',
+  fetchPriority,
+  aspectClass,
+}: {
+  media: MediaAsset;
+  mode?: MediaFrameMode;
+  className?: string;
+  imgClassName?: string;
+  caption?: React.ReactNode;
+  loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
+  aspectClass?: string;
+}) {
+  const frameClass =
+    aspectClass ??
+    (mode === 'portrait'
+      ? 'aspect-[4/5]'
+      : mode === 'banner'
+        ? 'aspect-[16/9]'
+        : mode === 'screenshot'
+          ? 'aspect-[16/10]'
+          : mode === 'branded-device'
+            ? ''
+            : 'aspect-[3/2]');
+
+  const fitClass =
+    mode === 'branded-device'
+      ? 'w-full h-auto object-contain'
+      : mode === 'screenshot'
+        ? 'w-full h-full object-cover object-top'
+        : `w-full h-full object-cover ${media.objectPosition ?? 'object-center'}`;
+
+  return (
+    <figure className={`overflow-hidden rounded-xl bg-[var(--card-surface)] ${className}`}>
+      <div
+        className={`relative w-full overflow-hidden ${frameClass}`}
+        style={{ backgroundColor: media.fallbackBg }}
+      >
+        <img
+          src={media.src}
+          srcSet={media.srcSet}
+          sizes={media.sizes}
+          width={media.width}
+          height={media.height}
+          alt={media.alt}
+          loading={loading}
+          fetchPriority={fetchPriority}
+          decoding={loading === 'eager' ? 'sync' : 'async'}
+          referrerPolicy="no-referrer"
+          className={`${fitClass} ${imgClassName}`}
+        />
+      </div>
+      {(caption ?? media.note) && (
+        <figcaption className="pt-2.5 text-[11.5px] leading-relaxed text-[var(--secondary)]">
+          {caption ?? media.note}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
 /**
  * High-contrast obsidian/navy interior page hero with optional atmospheric
  * photography and electric-blue hairline registration edge.
@@ -118,6 +187,7 @@ export function DarkPageHero({
   title,
   description,
   media,
+  mediaMode = 'editorial',
   aside,
   actions,
   footnote,
@@ -131,6 +201,7 @@ export function DarkPageHero({
   title: React.ReactNode;
   description?: React.ReactNode;
   media?: MediaAsset;
+  mediaMode?: MediaFrameMode;
   aside?: React.ReactNode;
   actions?: React.ReactNode;
   footnote?: React.ReactNode;
@@ -143,6 +214,13 @@ export function DarkPageHero({
   React.useEffect(() => {
     setHeroImgFailed(false);
   }, [media?.src]);
+
+  const photoHeightClass =
+    mediaMode === 'portrait'
+      ? 'aspect-[4/5] max-h-[460px] mx-auto w-full max-w-[380px] object-cover'
+      : mediaMode === 'branded-device'
+        ? 'w-full h-auto object-contain'
+        : 'w-full aspect-[16/10] sm:aspect-[16/10] lg:h-[380px] lg:aspect-auto object-cover';
 
   return (
     <section className="on-dark relative overflow-hidden bg-[var(--obsidian)] text-white border-b border-[var(--ink-border)]">
@@ -157,14 +235,14 @@ export function DarkPageHero({
             decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setHeroImgFailed(true)}
-            className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${media.objectPosition ?? 'object-center'} opacity-62`}
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${media.objectPosition ?? 'object-center'} opacity-58`}
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'linear-gradient(90deg, color-mix(in srgb, var(--obsidian) 93%, transparent) 0%, color-mix(in srgb, var(--ink) 72%, transparent) 58%, color-mix(in srgb, var(--obsidian) 38%, transparent) 100%)',
+                'linear-gradient(90deg, color-mix(in srgb, var(--obsidian) 94%, transparent) 0%, color-mix(in srgb, var(--ink) 74%, transparent) 58%, color-mix(in srgb, var(--obsidian) 36%, transparent) 100%)',
             }}
           />
           <div
@@ -191,7 +269,7 @@ export function DarkPageHero({
 
       <div
         className={`container-fyter relative z-10 ${
-          compact ? 'pt-7 pb-9 md:pt-12 md:pb-14' : 'pt-8 pb-11 md:pt-14 md:pb-20'
+          compact ? 'pt-8 pb-10 md:pt-14 md:pb-16' : 'pt-9 pb-12 md:pt-16 md:pb-22'
         }`}
       >
         {breadcrumbs && <Breadcrumbs items={breadcrumbs} tone="dark" />}
@@ -200,7 +278,7 @@ export function DarkPageHero({
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-8 space-y-5">
               <FigureCaption figure={figure} label={label} tone="dark" />
-              <h1 className="page-display text-white">{title}</h1>
+              <h1 className="page-display text-white [text-wrap:balance]">{title}</h1>
               {description && (
                 <p className="text-[1.125rem] md:text-[1.1875rem] leading-[1.58] text-[#cddbf0] max-w-[65ch]">
                   {description}
@@ -213,12 +291,12 @@ export function DarkPageHero({
             <div className="lg:col-span-4">{aside}</div>
           </div>
         ) : media && !heroImgFailed ? (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
             <div className="lg:col-span-7 space-y-5">
               <FigureCaption figure={figure} label={label} tone="dark" />
-              <h1 className="page-display text-white">{title}</h1>
+              <h1 className="page-display text-white [text-wrap:balance]">{title}</h1>
               {description && (
-                <p className="text-[1.125rem] md:text-[1.1875rem] leading-[1.58] text-[#cddbf0] max-w-[60ch]">
+                <p className="text-[1.125rem] md:text-[1.1875rem] leading-[1.58] text-[#cddbf0] max-w-[58ch]">
                   {description}
                 </p>
               )}
@@ -226,7 +304,7 @@ export function DarkPageHero({
               {footnote && <div className="pt-2">{footnote}</div>}
               {children}
             </div>
-            <figure className="civic-hero-photo lg:col-span-5 overflow-hidden rounded-xl border border-[#d6e1ee] bg-white shadow-[0_18px_40px_-24px_rgba(8,29,60,0.35)]">
+            <figure className="civic-hero-photo lg:col-span-5 overflow-hidden rounded-2xl bg-[#071426] shadow-[0_22px_50px_-28px_rgba(8,29,60,0.42)]">
               <img
                 src={media.src}
                 width={media.width}
@@ -236,10 +314,10 @@ export function DarkPageHero({
                 fetchPriority="high"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className={`w-full h-[260px] sm:h-[320px] lg:h-[380px] object-cover ${media.objectPosition ?? 'object-center'}`}
+                className={`${photoHeightClass} ${media.objectPosition ?? 'object-center'}`}
               />
               {media.note && (
-                <figcaption className="px-4 py-2.5 text-xs leading-relaxed text-[#394d67] bg-[#f8fbff] border-t border-[#e4ecf7]">
+                <figcaption className="px-4 py-2.5 text-[11.5px] leading-relaxed text-[#394d67] bg-[#f8fbff] border-t border-[#e4ecf7]">
                   {media.note}
                 </figcaption>
               )}
@@ -248,7 +326,7 @@ export function DarkPageHero({
         ) : (
           <div className={`${maxWidthClass} space-y-5`}>
             <FigureCaption figure={figure} label={label} tone="dark" />
-            <h1 className="page-display text-white">{title}</h1>
+            <h1 className="page-display text-white [text-wrap:balance]">{title}</h1>
             {description && (
               <p className="text-[1.125rem] md:text-[1.1875rem] leading-[1.58] text-[#cddbf0]">
                 {description}

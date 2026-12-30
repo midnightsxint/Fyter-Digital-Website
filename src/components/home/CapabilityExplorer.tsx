@@ -125,7 +125,7 @@ export function CapabilityExplorer() {
             role="tablist"
             aria-label="FYTER Digital services"
             aria-orientation="vertical"
-            className="lg:col-span-4 flex flex-col gap-1.5"
+            className="lg:col-span-4 flex flex-col divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]"
           >
             {SERVICE_DETAILS.map((service, index) => {
               const Icon = SERVICE_META[service.slug].icon;
@@ -144,10 +144,10 @@ export function CapabilityExplorer() {
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => setSelectedSlug(service.slug)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
-                  className={`fy-clean-btn group flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-all cursor-pointer ${
+                  className={`fy-clean-btn group flex items-center justify-between gap-3 px-4 py-4 text-left transition-colors cursor-pointer ${
                     isSelected
-                      ? 'border-[#0755e9] bg-[#0755e9] text-white shadow-[0_12px_28px_-16px_rgba(7,85,233,0.55)]'
-                      : 'border-[var(--hairline)] bg-[var(--card-surface)] text-[var(--text)] hover:border-[#0755e9]/60'
+                      ? 'bg-[#0755e9] text-white'
+                      : 'bg-transparent text-[var(--text)] hover:bg-[var(--wash)]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -191,7 +191,7 @@ export function CapabilityExplorer() {
             role="tabpanel"
             id={`cap-panel-${activeService.slug}`}
             aria-labelledby={`cap-tab-${activeService.slug}`}
-            className="lg:col-span-8 flex flex-col overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--card-surface)] shadow-[0_20px_48px_-32px_rgba(7,27,58,0.28)]"
+            className="lg:col-span-8 flex flex-col overflow-hidden rounded-2xl bg-[var(--card-surface)] shadow-[0_18px_46px_-32px_rgba(7,27,58,0.28)]"
           >
             <div className="relative h-[220px] xl:h-[250px] overflow-hidden bg-[#071b3a]">
               <img

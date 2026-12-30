@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import {
   HERO_SLIDES,
@@ -15,6 +15,7 @@ export function HomeHero() {
   const [isFocusedWithin, setIsFocusedWithin] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const touchStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -60,17 +61,33 @@ export function HomeHero() {
     }
   };
 
+  const handleTouchStart = (event: TouchEvent<HTMLElement>) => {
+    touchStartXRef.current = event.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (event: TouchEvent<HTMLElement>) => {
+    if (touchStartXRef.current === null) return;
+    const endX = event.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const deltaX = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(deltaX) > 48) {
+      selectSlide(deltaX < 0 ? activeIndex + 1 : activeIndex - 1);
+    }
+  };
+
   const activeSlide = HERO_SLIDES[activeIndex];
   const progressActive = canAutoAdvance && !prefersReducedMotion;
 
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="FYTER Digital featured overview slideshow"
+      aria-label="FYTER Digital featured divisions slideshow"
       aria-labelledby="home-hero-heading"
       className="fy-sys-hero fy-hero-carousel border-b border-[var(--hairline)]"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
       onFocus={() => setIsFocusedWithin(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {

@@ -25,28 +25,28 @@ const DIVISIONS = [
     id: 'commercial',
     name: 'Commercial',
     icon: Store,
-    copy: 'Help customers find your services and request a quote.',
+    copy: 'Websites, estimate requests, and local visibility fundamentals built to turn searches into qualified jobs.',
     cta: 'Explore commercial',
     to: '/commercial',
-    media: SITE_MEDIA.p10CommercialOwners,
+    media: SITE_MEDIA.p18WorkshopLaptop,
   },
   {
     id: 'government',
     name: 'Government',
     icon: Landmark,
-    copy: 'Make town records easy to find and notices easy to publish.',
+    copy: 'Searchable town records, readable HTML agendas, and staff publishing workflows built toward WCAG 2.2 AA.',
     cta: 'Explore government',
     to: '/government',
-    media: SITE_MEDIA.p06GovResidentPhone,
+    media: SITE_MEDIA.p05GovServiceDesk,
   },
   {
     id: 'enterprise',
     name: 'Enterprise',
     icon: Layers,
-    copy: 'Keep hours, listings and digital displays consistent across locations.',
+    copy: 'Shared templates, branch-level hours, and owner oversight workflows designed for multi-location teams.',
     cta: 'Explore enterprise',
     to: '/enterprise',
-    media: SITE_MEDIA.p04EnterpriseTablet,
+    media: SITE_MEDIA.p99BriefingRoom,
   },
 ] as const;
 
@@ -61,7 +61,7 @@ export function DivisionPathways() {
   return (
     <section
       id="audiences"
-      aria-label="FYTER Digital divisions and quick system links"
+      aria-label="FYTER Digital positioning, divisions and quick system links"
       className="bg-[var(--paper)] border-b border-[var(--hairline)]"
     >
       {/* Crisp 5-item agency trust strip */}
@@ -81,76 +81,65 @@ export function DivisionPathways() {
         </div>
       </div>
 
-      {/* Open horizontal row divided by fine hairlines: 16:9 desktop images, 88×76 mobile side thumbnails */}
-      <div className="container-fyter py-6 md:py-14 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 md:-mx-6 lg:-mx-8 md:divide-x divide-y md:divide-y-0 divide-[var(--hairline)]">
+      {/* Company positioning intro + open three-division visual showcase */}
+      <div className="container-fyter py-10 sm:py-14 lg:py-18 space-y-10">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7 space-y-2.5">
+            <p className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--primary-text)]">
+              Greenville, SC · Engineered digital infrastructure
+            </p>
+            <h2 className="text-[clamp(1.85rem,3.1vw,2.6rem)] font-bold tracking-[-0.035em] leading-[1.09] text-[var(--text)] [text-wrap:balance]">
+              Three divisions. One disciplined standard.
+            </h2>
+          </div>
+          <p className="lg:col-span-5 text-[15.5px] leading-[1.6] text-[var(--secondary)]">
+            Every website, civic portal, and multi-location system is scoped directly with the founders—structured for clear ownership, accessibility, and practical day-to-day maintenance.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-7 lg:gap-9">
           {DIVISIONS.map(({ id, name, icon: Icon, copy, cta, to, media }) => (
-            <article
-              key={id}
-              className="py-5 first:pt-2 last:pb-2 md:py-0 md:first:pt-0 md:last:pb-0 md:px-6 lg:px-8 flex flex-row md:flex-col items-start md:items-stretch gap-4 md:gap-5 justify-start"
-            >
-              {/* Mobile 88×76 side thumbnail */}
+            <article key={id} className="flex flex-col gap-4 group">
               <Link
                 to={to}
                 tabIndex={-1}
                 aria-hidden="true"
-                className="md:hidden shrink-0 w-[88px] h-[76px] overflow-hidden rounded-lg border border-[var(--hairline)] bg-[var(--wash)] block mt-0.5"
+                className="block shrink-0 aspect-[16/10] w-full overflow-hidden rounded-xl bg-[var(--wash)]"
               >
                 <img
                   src={media.src}
                   srcSet={'srcSet' in media ? media.srcSet : undefined}
-                  sizes="88px"
+                  sizes="(max-width: 767px) 100vw, (max-width: 1023px) 33vw, 400px"
                   width={media.width}
                   height={media.height}
                   alt=""
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className={`h-full w-full object-cover ${media.objectPosition ?? 'object-center'}`}
+                  className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] ${'objectPosition' in media && media.objectPosition ? media.objectPosition : 'object-center'}`}
                 />
               </Link>
 
-              {/* Desktop 16:9 photo */}
-              <Link
-                to={to}
-                tabIndex={-1}
-                aria-hidden="true"
-                className="hidden md:block shrink-0 aspect-[16/9] w-full overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--wash)] group"
-              >
-                <img
-                  src={media.src}
-                  srcSet={'srcSet' in media ? media.srcSet : undefined}
-                  sizes="(max-width: 1023px) 33vw, 380px"
-                  width={media.width}
-                  height={media.height}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] ${media.objectPosition ?? 'object-center'}`}
-                />
-              </Link>
-
-              <div className="flex-1 min-w-0 flex flex-col justify-between">
-                <div>
+              <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
+                <div className="space-y-2">
                   <div className="flex items-center gap-2.5">
                     <Icon
-                      size={22}
-                      strokeWidth={1.7}
+                      size={20}
+                      strokeWidth={1.8}
                       aria-hidden="true"
-                      className="shrink-0 text-[var(--primary-text)] hidden md:block"
+                      className="shrink-0 text-[var(--primary-text)]"
                     />
-                    <h2 className="text-[19px] md:text-[22px] lg:text-[24px] font-bold tracking-[-0.03em] leading-tight text-[var(--text)]">
+                    <h3 className="text-[21px] lg:text-[23px] font-bold tracking-[-0.03em] leading-tight text-[var(--text)]">
                       {name}
-                    </h2>
+                    </h3>
                   </div>
-                  <p className="mt-1.5 md:mt-2.5 text-[14px] md:text-[15px] leading-[1.52] text-[var(--secondary)] max-w-[310px]">
+                  <p className="text-[14.5px] sm:text-[15px] leading-[1.58] text-[var(--secondary)]">
                     {copy}
                   </p>
                 </div>
                 <Link
                   to={to}
-                  className="mt-2.5 md:mt-4 inline-flex min-h-[38px] items-center gap-1.5 text-[14px] md:text-[14.5px] font-bold text-[var(--primary-text)] hover:underline underline-offset-4 w-fit"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 text-[14.5px] font-bold text-[var(--primary-text)] hover:underline underline-offset-4 w-fit"
                 >
                   <span>{cta}</span>
                   <ArrowRight size={15} aria-hidden="true" />
@@ -159,14 +148,15 @@ export function DivisionPathways() {
             </article>
           ))}
         </div>
-        <p className="mt-4 text-[11px] text-[var(--secondary)]">
-          Illustrative business, resident, and operations photography. Not client endorsements.
+
+        <p className="text-[11.5px] text-[var(--secondary)]">
+          Illustrative workspace, service-desk, and branding visuals. Not client locations or endorsements.
         </p>
 
         {/* Quiet inline navigation strip — preserves all 4 direct task links + all 7 services link */}
         <div
           id="try-the-work"
-          className="mt-8 md:mt-11 pt-5 border-t border-[var(--hairline)] flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
+          className="pt-6 border-t border-[var(--hairline)] flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
         >
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <span className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--secondary)]">
@@ -184,7 +174,7 @@ export function DivisionPathways() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13.5px]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px]">
             <a href="#owner" className="font-semibold text-[var(--text)] hover:text-[var(--primary-text)] hover:underline underline-offset-4">
               Owner scene
             </a>

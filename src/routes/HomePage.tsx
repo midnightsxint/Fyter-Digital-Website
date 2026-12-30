@@ -22,11 +22,11 @@ export function HomePage() {
     <div className="fy-home bg-[var(--paper)] text-[var(--text)]">
       <HomeHero />
       <DivisionPathways />
-      <OneHouseScene onOpenModal={openModal} />
-      <TownScene onOpenModal={openModal} />
       <BusinessScene onOpenModal={openModal} />
-      <AgencyProofBand />
+      <TownScene onOpenModal={openModal} />
+      <OneHouseScene onOpenModal={openModal} />
       <CapabilityExplorer />
+      <AgencyProofBand />
       <ExploreScreensAndDiscovery onOpenModal={openModal} />
       <ClosingConversionBand />
       <ProductSceneModal
